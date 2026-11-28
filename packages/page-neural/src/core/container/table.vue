@@ -18,6 +18,7 @@
   import type { TableColumn, TableModelValue } from '@neural/types/table';
   import Column from 'primevue/column';
   import DataTable from 'primevue/datatable';
+  import type { DataTablePageEvent } from 'primevue/datatable';
   import { computed, ref } from 'vue';
 
   defineOptions({
@@ -31,15 +32,18 @@
   const props = defineProps<ContainerProps>();
 
   // 容器统一入口 index.vue 已触发数据加载，此处仅消费
-  const { container, data, loading, extraFieldsData } = useData(props.id, {
-    autoLoad: false,
-    extraFields: ['total'],
-  });
+  const { container, data, loadData, loading, getExtraFieldData } = useData(props.id);
 
   /** 容器级配置（列 / 空文案 / 选择模式 等） */
   const containerModel = computed<TableModelValue>(
     () => (container.value?.props.containerModel as TableModelValue) || ({} as TableModelValue)
   );
+
+  /** 总记录数 */
+  const totalRecords = computed<number>(() => {
+    if (!containerModel.value.totalField) return null;
+    return getExtraFieldData(containerModel.value.totalField) || null;
+  });
 
   /** 列配置数组 */
   const columns = computed<TableColumn[]>(() => containerModel.value.columns || []);
@@ -57,6 +61,15 @@
   function isEmptyFieldValue(value: unknown): boolean {
     return value === undefined || value === null || value === '';
   }
+
+  /** 分页改变时触发 */
+  function handlePageChange(event: DataTablePageEvent) {
+    loadData({
+      // PrimeVue page 从 0 开始，接口分页从 1 开始
+      page: event.page + 1,
+      pageSize: event.rows,
+    });
+  }
 </script>
 
 <template>
@@ -67,9 +80,10 @@
     class="page-table-container h-full w-full"
     :loading="loading"
     :first="0"
-    :totalRecords="extraFieldsData.total as number"
+    :totalRecords="totalRecords"
     :selection-mode="selectionMode"
     v-model:selection="selectedRows"
+    @page="handlePageChange"
   >
     <template v-if="!loading" #empty>
       <div

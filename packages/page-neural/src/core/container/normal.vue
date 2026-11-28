@@ -20,7 +20,7 @@
 
   const props = defineProps<ContainerProps>();
   // 容器统一入口 index.vue 已触发数据加载，此处仅消费
-  const { container, data, loading, loadData } = useData(props.id, { autoLoad: false });
+  const { data, loadData } = useData(props.id);
 
   const loadPage = async () => {
     page.value++;

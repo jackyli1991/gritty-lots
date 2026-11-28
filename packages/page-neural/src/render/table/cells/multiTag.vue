@@ -17,7 +17,10 @@
 
   const props = defineProps<Props>();
 
-  const { fieldData, prefix, suffix } = useColumnData(props.row, props.column);
+  const { fieldData, prefix, suffix } = useColumnData(
+    () => props.row,
+    () => props.column
+  );
 
   // 列不是容器，直接指定数据模型配置，枚举数据以列 id 为键写入缓存
   const { data } = useData(props.column.id, { dataModel: props.column.tagOptions });
@@ -38,7 +41,7 @@
 
   /** 每个值的展示文本与标签属性：均从枚举数据中匹配，文本未命中时回退原始值 */
   const tags = computed(() =>
-    parseValues(fieldData).map((value) => ({
+    parseValues(fieldData.value).map((value) => ({
       label: getEnumLabel(data.value, value) ?? String(value),
       props: getEnumProps(data.value, value) ?? {},
     }))

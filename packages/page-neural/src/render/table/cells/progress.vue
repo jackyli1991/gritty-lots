@@ -14,11 +14,14 @@
 
   const props = defineProps<Props>();
 
-  const { fieldData } = useColumnData(props.row, props.column);
+  const { fieldData } = useColumnData(
+    () => props.row,
+    () => props.column
+  );
 
   /** 进度值：非数字时为 null，determinate 模式下不渲染进度条 */
   const value = computed<number | null>(() => {
-    const raw = fieldData;
+    const raw = fieldData.value;
     const num = typeof raw === 'number' ? raw : Number(raw);
     if (!Number.isFinite(num)) return null;
     return Math.min(100, Math.max(0, num));

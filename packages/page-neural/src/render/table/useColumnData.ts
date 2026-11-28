@@ -5,11 +5,12 @@ import {
   resolveFieldSuffix,
 } from '@neural/render/utils/table';
 import type { TableColumn } from '@neural/types/table';
+import { computed, toValue, type ComputedRef, type MaybeRefOrGetter } from 'vue';
 
 /**
  * 从数据行解析出列绑定字段的原始值
- * @param row 当前行数据
- * @param column 列配置
+ * @param row 当前行数据（响应式）
+ * @param column 列配置（响应式）
  * @returns
  *  field: 列绑定字段
  *  fieldData: 列绑定字段的原始值
@@ -17,18 +18,18 @@ import type { TableColumn } from '@neural/types/table';
  *  suffix: 列后缀
  */
 export function useColumnData(
-  row: Record<string, any>,
-  column: TableColumn
+  row: MaybeRefOrGetter<Record<string, any>>,
+  column: MaybeRefOrGetter<TableColumn>
 ): {
-  field: string | undefined;
-  fieldData: any;
-  prefix: string;
-  suffix: string;
+  field: ComputedRef<string | undefined>;
+  fieldData: ComputedRef<any>;
+  prefix: ComputedRef<string>;
+  suffix: ComputedRef<string>;
 } {
   return {
-    field: resolveField(column.field),
-    fieldData: resolveFieldOriginData(row, column.field),
-    prefix: resolveFieldPrefix(column.field),
-    suffix: resolveFieldSuffix(column.field),
+    field: computed(() => resolveField(toValue(column).field)),
+    fieldData: computed(() => resolveFieldOriginData(toValue(row), toValue(column).field)),
+    prefix: computed(() => resolveFieldPrefix(toValue(column).field)),
+    suffix: computed(() => resolveFieldSuffix(toValue(column).field)),
   };
 }

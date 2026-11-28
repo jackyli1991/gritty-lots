@@ -13,7 +13,10 @@
 
   const props = defineProps<Props>();
 
-  const { fieldData, prefix, suffix } = useColumnData(props.row, props.column);
+  const { fieldData, prefix, suffix } = useColumnData(
+    () => props.row,
+    () => props.column
+  );
 
   /** 是否显示颜色值文本，未配置时默认显示 */
   const showColorValue = computed(() => props.column.showColorValue !== false);

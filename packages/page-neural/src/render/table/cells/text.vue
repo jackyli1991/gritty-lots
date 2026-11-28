@@ -14,7 +14,10 @@
 
   const props = defineProps<Props>();
 
-  const { fieldData, prefix, suffix } = useColumnData(props.row, props.column);
+  const { fieldData, prefix, suffix } = useColumnData(
+    () => props.row,
+    () => props.column
+  );
 
   /** 最多显示行数：未配置或非法时回退 1（单行） */
   const rows = computed(() => {

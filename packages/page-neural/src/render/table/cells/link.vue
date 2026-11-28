@@ -13,15 +13,17 @@
 
   const props = defineProps<Props>();
 
-  const { fieldData, prefix, suffix } = useColumnData(props.row, props.column);
+  const { fieldData, prefix, suffix } = useColumnData(
+    () => props.row,
+    () => props.column
+  );
 
   /** 链接文本：未配置或为空时回退为链接地址，过长时保留首尾各 12 个字符 */
   const text = computed(() => {
     const linkText = props.column.linkText?.trim();
     if (linkText) return linkText;
-    return fieldData.length > 24
-      ? `${fieldData.slice(0, 12)}···${fieldData.slice(-12)}`
-      : fieldData;
+    const value = fieldData.value;
+    return value?.length > 24 ? `${value.slice(0, 12)}···${value.slice(-12)}` : value;
   });
 </script>
 

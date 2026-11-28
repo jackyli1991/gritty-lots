@@ -13,7 +13,10 @@
 
   const props = defineProps<Props>();
 
-  const { fieldData } = useColumnData(props.row, props.column);
+  const { fieldData } = useColumnData(
+    () => props.row,
+    () => props.column
+  );
 
   const imageStyle = computed(() => ({
     display: 'inline-block',
