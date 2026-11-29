@@ -5,6 +5,7 @@
 -->
 <script setup lang="ts">
   import { useData } from '@neural/composables/useData';
+  import { columnsHasDataModel } from '@neural/core/forms/table-column';
   import { getColumnMeta, isDataColumn } from '@neural/data/table';
   import ActionColumn from '@neural/render/table/cells/action.vue';
   import {
@@ -15,38 +16,85 @@
     resolveFieldPrefix,
     resolveFieldSuffix,
   } from '@neural/render/utils/table';
-  import type { TableColumn, TableModelValue } from '@neural/types/table';
+  import { useDataSourceStore } from '@neural/store/dataSource';
+  import type { Container } from '@neural/types';
+  import type { TableColumn, TableColumnRender, TableModelValue } from '@neural/types/table';
   import Column from 'primevue/column';
   import DataTable from 'primevue/datatable';
   import type { DataTablePageEvent } from 'primevue/datatable';
-  import { computed, ref } from 'vue';
+  import { computed, ref, watch } from 'vue';
 
   defineOptions({
     name: 'PageTableContainer',
   });
 
   interface ContainerProps {
-    id?: string;
+    container: Container;
   }
 
   const props = defineProps<ContainerProps>();
 
-  // 容器统一入口 index.vue 已触发数据加载，此处仅消费
-  const { container, data, loadData, loading, getExtraFieldData } = useData(props.id);
+  const dataSourceStore = useDataSourceStore();
 
   /** 容器级配置（列 / 空文案 / 选择模式 等） */
   const containerModel = computed<TableModelValue>(
-    () => (container.value?.props.containerModel as TableModelValue) || ({} as TableModelValue)
+    () => (props.container?.props.containerModel as TableModelValue) || ({} as TableModelValue)
   );
+
+  const pageField = computed(() => containerModel.value.pageField || 'page');
+  const pageSizeField = computed(() => containerModel.value.pageSizeField || 'pageSize');
+  const totalField = computed(() => containerModel.value.totalField || 'total');
 
   /** 总记录数 */
   const totalRecords = computed<number>(() => {
-    if (!containerModel.value.totalField) return null;
-    return getExtraFieldData(containerModel.value.totalField) || null;
+    if (!totalField.value) return null;
+    return getExtraFieldData(totalField.value) || null;
+  });
+
+  const { data, loading, getExtraFieldData, fetchData } = useData(props.container, {
+    params: () => ({
+      _flag: 1,
+      [pageField.value]: 1,
+      [pageSizeField.value]: 10,
+    }),
   });
 
   /** 列配置数组 */
   const columns = computed<TableColumn[]>(() => containerModel.value.columns || []);
+
+  /** 表格层统一预取列数据源，单元格只读缓存，避免每个单元格重复请求 */
+  watch(
+    columns,
+    (list) => {
+      list.forEach((col) => {
+        if (!columnsHasDataModel.has(col.type) || !col.dataModel) {
+          return;
+        }
+        void dataSourceStore.fetchDataByModel(col.id, col.dataModel);
+      });
+    },
+    { immediate: true, deep: true }
+  );
+
+  /** 每个配置了数据源的列，按列 id 读取一次解析结果，供单元格直接消费 */
+  const columnDataMap = computed<Record<string, Record<string, any> | null>>(() => {
+    const map: Record<string, Record<string, any> | null> = {};
+    columns.value.forEach((col) => {
+      if (!columnsHasDataModel.has(col.type) || !col.dataModel) {
+        return;
+      }
+      map[col.id] = dataSourceStore.applyDataByModel(col.id, col.dataModel);
+    });
+    return map;
+  });
+
+  /** 渲染用列：仅给带数据源的列注入 options，其余列保持原引用以减少重渲染 */
+  const renderColumns = computed<TableColumnRender[]>(() =>
+    columns.value.map((col) => {
+      if (!(col.id in columnDataMap.value)) return col;
+      return { ...col, options: columnDataMap.value[col.id] };
+    })
+  );
 
   /** 映射到 DataTable 的 selectionMode prop */
   const selectionMode = computed(() => resolveSelectionMode(columns.value));
@@ -64,11 +112,14 @@
 
   /** 分页改变时触发 */
   function handlePageChange(event: DataTablePageEvent) {
-    loadData({
-      // PrimeVue page 从 0 开始，接口分页从 1 开始
-      page: event.page + 1,
-      pageSize: event.rows,
-    });
+    fetchData(
+      {
+        // PrimeVue page 从 0 开始，接口分页从 1 开始
+        [pageField.value]: event.page + 1,
+        [pageSizeField.value]: event.rows,
+      },
+      { force: true }
+    );
   }
 </script>
 
@@ -94,7 +145,7 @@
     </template>
 
     <!-- 动态列：按配置顺序渲染，属性映射由 resolveColumnProps 统一处理 -->
-    <Column v-for="col in columns" :key="col.id" v-bind="resolveColumnProps(col)">
+    <Column v-for="col in renderColumns" :key="col.id" v-bind="resolveColumnProps(col)">
       <!-- 自动序号列 -->
       <template v-if="col.type === 'index'" #body="slotProps">{{ slotProps.index + 1 }}</template>
       <!-- 数据列 -->

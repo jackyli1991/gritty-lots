@@ -143,16 +143,6 @@ const schema: FormItemProps[] = [
         help: ['关闭后，分页器仅在页数超过1时显示。'],
       },
       {
-        fieldName: 'rows',
-        label: '默认每页数量',
-        component: 'InputNumber',
-        class: 'col-span-2',
-        componentProps: {
-          min: 10,
-          max: 100,
-        },
-      },
-      {
         fieldName: 'paginatorPosition',
         label: '位置',
         component: 'Select',
@@ -163,12 +153,43 @@ const schema: FormItemProps[] = [
         },
       },
       {
-        fieldName: 'totalField',
-        label: '总页数字段',
+        fieldName: 'pageField',
+        label: '当前页码字段',
         component: 'InputText',
         class: 'col-span-2',
         componentProps: {
-          placeholder: '取数据源中的字段',
+          placeholder: '默认page',
+        },
+        tips: '请求接口中当前页码的字段',
+      },
+      {
+        fieldName: 'pageSizeField',
+        label: '每页数量字段',
+        component: 'InputText',
+        class: 'col-span-2',
+        componentProps: {
+          placeholder: '默认pageSize',
+        },
+        tips: '请求接口中每页数量的字段',
+      },
+      {
+        fieldName: 'totalField',
+        label: '总记录数字段',
+        component: 'InputText',
+        class: 'col-span-2',
+        componentProps: {
+          placeholder: '默认total',
+        },
+        tips: '取数据源中的总数字段',
+      },
+      {
+        fieldName: 'rows',
+        label: '默认每页数量',
+        component: 'InputNumber',
+        class: 'col-span-2',
+        componentProps: {
+          min: 10,
+          max: 100,
         },
       },
       {
@@ -294,6 +315,8 @@ export function createTable(): TableModelValue {
     actionBtns: [],
     paginator: true,
     rows: 20,
+    pageField: 'page',
+    pageSizeField: 'pageSize',
     totalField: '',
     alwaysShowPaginator: true,
     paginatorPosition: 'bottom-right',

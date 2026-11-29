@@ -17,7 +17,10 @@ declare module 'vue' {
     CodeMirror: typeof import('./src/components/codeMirror/CodeMirror.vue')['default']
     ColorPicker: typeof import('./src/components/colorPicker/ColorPicker.vue')['default']
     Cropper: typeof import('./src/components/cropper/cropper.vue')['default']
+    DataSourcePicker: typeof import('./src/components/dataSourcePicker/dataSourcePicker.vue')['default']
     Divider: typeof import('./src/components/divider/Divider.vue')['default']
+    EditorTable: typeof import('./src/components/editorTable/editorTable.vue')['default']
+    FieldsSelect: typeof import('./src/components/fieldsSelect/fieldsSelect.vue')['default']
     Form: typeof import('./src/components/form/Form.vue')['default']
     FormItem: typeof import('./src/components/form/FormItem.vue')['default']
     Icon: typeof import('./src/components/icon/icon.vue')['default']
@@ -25,6 +28,8 @@ declare module 'vue' {
     InputNumberSelectGroup: typeof import('./src/components/InputNumberSelectGroup/InputNumberSelectGroup.vue')['default']
     LayoutModel: typeof import('./src/components/layoutModel/layoutModel.vue')['default']
     ObjectEditor: typeof import('./src/components/objectEditor/ObjectEditor.vue')['default']
+    SelectButton: typeof import('./src/components/selectButton/selectButton.vue')['default']
+    TagTypes: typeof import('./src/components/tagTypes/tagTypes.vue')['default']
     Toolbar: typeof import('./src/components/toolbar/Toolbar.vue')['default']
   }
 }

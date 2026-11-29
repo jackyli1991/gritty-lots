@@ -67,7 +67,7 @@
     @click.stop="handleActive"
   >
     <DroppableItem :id="props.id || ''" :active="pageNeuralStore.activeContainerId === props.id">
-      <component :is="containerComponent" :id="props.id" />
+      <component :is="containerComponent" :container="container" />
     </DroppableItem>
   </div>
 </template>

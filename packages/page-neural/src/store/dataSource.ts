@@ -10,6 +10,16 @@ export { pickByResponseField, resolveDataModelMode };
 /** 三种缓存模式 */
 type CacheMode = 'reference' | 'source' | 'custom';
 
+/** 取数可选配置 */
+interface FetchDataOptions {
+  /** 请求参数 */
+  params?: Record<string, string>;
+  /** 是否强制刷新数据；reference 模式会沿引用链重新请求被引用实体的数据 */
+  force?: boolean;
+  /** 内部使用：避免引用环导致递归死循环 */
+  visited?: Set<string>;
+}
+
 /** 缓存条目，以 originId 为键存储，按 mode 携带不同的附加信息 */
 interface DataSourceResponseEntry {
   mode: CacheMode;
@@ -29,6 +39,70 @@ export function parseJson(json?: string): unknown {
   } catch {
     return null;
   }
+}
+
+/**
+ * 按实体 id 读取数据模型配置：页面 / 容器 / 节点均可能挂载 props.dataModel
+ * @param id 页面 / 容器 / 节点 id
+ */
+function findEntityDataModel(id: string): DataModelOptions | undefined {
+  if (!id) return undefined;
+  const store = usePageNeuralStore();
+
+  const page = store.pages.find((item) => item.id === id);
+  if (page) return page.props?.dataModel as DataModelOptions | undefined;
+
+  const container = store.getContainer(id);
+  if (container) return container.props?.dataModel as DataModelOptions | undefined;
+
+  const node = (store.nodes as Array<{ id?: string; props?: Record<string, any> }>).find(
+    (item) => item.id === id
+  );
+  return node?.props?.dataModel as DataModelOptions | undefined;
+}
+
+/** 正在进行的请求，key 为请求指纹，避免同一份数据并发重复请求 */
+const pendingRequests = new Map<string, Promise<void>>();
+
+/** 简单字符串哈希，避免把大段 JSON 直接作为缓存 key */
+function hashString(value: string): string {
+  let hash = 0;
+  for (let i = 0; i < value.length; i++) {
+    hash = (hash * 31 + value.charCodeAt(i)) | 0;
+  }
+  return String(hash);
+}
+
+/**
+ * 生成取数指纹：originId + 模式 + 引用/数据源配置 + 合并后的请求参数
+ * 用于缓存命中判断与并发请求去重
+ */
+function buildFetchKey(
+  originId: string,
+  dataModel: DataModelOptions,
+  params: Record<string, string>
+): string {
+  const mode = resolveDataModelMode(dataModel) ?? 'none';
+  const source =
+    mode === 'source'
+      ? usePageNeuralStore().dataSources.find((item) => item.id === dataModel.sourceId)
+      : undefined;
+  const mergedParams = { ...dataModel.params, ...params };
+  const paramKey = Object.entries(mergedParams)
+    .map(([key, value]) => `${key}=${String(value)}`)
+    .join('&');
+
+  return JSON.stringify([
+    originId,
+    mode,
+    dataModel.referenceId ?? '',
+    dataModel.sourceId ?? '',
+    dataModel.customJson ? hashString(dataModel.customJson) : '',
+    source?.type ?? '',
+    source?.url ?? '',
+    source?.json ? hashString(source.json) : '',
+    paramKey,
+  ]);
 }
 
 /** 读取条目的原始数据：source 模式实时从数据源配置解析或返回缓存的原始响应；custom 直接返回缓存数据 */
@@ -100,6 +174,8 @@ export const useDataSourceStore = defineStore('page-neural-data-source', {
   state: () => ({
     /** 以 originId 为键，值为带 mode 的条目 */
     responses: {} as Record<string, DataSourceResponseEntry>,
+    /** 以 originId 为键，记录最近一次成功取数的指纹，用于跳过重复请求 */
+    requestKeys: {} as Record<string, string>,
   }),
   getters: {
     /**
@@ -108,7 +184,7 @@ export const useDataSourceStore = defineStore('page-neural-data-source', {
      * @param dataModel 容器上的数据模型配置
      * @returns 可直接用于 DataTable 的行数组；无缓存或数据源不匹配时返回 null
      */
-    getDataByModel:
+    applyDataByModel:
       (state) =>
       (originId: string, dataModel: DataModelOptions = {}): any => {
         const entry = state.responses[originId];
@@ -124,7 +200,7 @@ export const useDataSourceStore = defineStore('page-neural-data-source', {
         }
         // resolveCachedData 已按每一跳的 responseField 解析
         const data = resolveCachedData(state.responses, originId, dataModel, new Set());
-        // console.log('getData------------>', originId, dataModel, data);
+        console.log('applyData --------->', originId, dataModel, data);
         return data;
       },
 
@@ -156,56 +232,94 @@ export const useDataSourceStore = defineStore('page-neural-data-source', {
     /**
      * 基于容器 dataModel 查询数据，并将结果写入缓存
      * - custom：解析 JSON 后写入 data
-     * - reference：递归确保被引用实体已缓存，仅存 referenceId（读取时递归解析并应用每一跳 responseField）
+     * - reference：仅存 referenceId（读取时递归解析并应用每一跳 responseField）；force 时沿引用链重新取数
      * - source+http：发起请求后存入原始响应；source+json：不发起请求，data 置空（读取时实时解析）
      * @param originId 发起请求的容器 / 组件 / 页面 id
      * @param dataModel 容器上的数据模型配置
      * @param params 额外请求参数，同名字段覆盖 dataModel.params
+     * @param options 取数配置，force 用于强制刷新引用链数据
      */
     async fetchDataByModel(
       originId: string,
       dataModel: DataModelOptions,
-      params: Record<string, string> = {}
+      options: FetchDataOptions = {}
     ): Promise<void> {
-      const mode = resolveDataModelMode(dataModel);
-      // console.log('fetchData------------>', mode);
+      const { force = false, params = {} } = options;
+      // 引用链防环：同一次刷新中重复访问同一实体时直接跳过
+      const visited = options.visited ?? new Set<string>();
+      if (visited.has(originId)) return;
+      visited.add(originId);
+      console.log('fetchData --------->', originId, dataModel);
 
-      if (!mode) {
-        this.setCustom(originId, null);
+      const requestKey = buildFetchKey(originId, dataModel, params);
+      // 非强制刷新时，命中同一份数据直接复用缓存
+      if (!force && this.requestKeys[originId] === requestKey) return;
+
+      // 同一份数据正在请求中，复用同一个 Promise，避免并发重复请求
+      const pending = pendingRequests.get(requestKey);
+      if (pending) {
+        await pending;
         return;
       }
 
-      // 自定义：解析 JSON 并缓存
-      if (mode === 'custom') {
-        this.setCustom(originId, parseJson(dataModel.customJson));
-        return;
-      }
+      const task = (async () => {
+        const mode = resolveDataModelMode(dataModel);
 
-      // 引用：只存 referenceId
-      if (mode === 'reference') {
-        this.setReference(originId, dataModel.referenceId);
-        return;
-      }
+        if (!mode) {
+          this.setCustom(originId, null);
+          return;
+        }
 
-      // source 模式
-      const source = usePageNeuralStore().dataSources.find(
-        (item) => item.id === dataModel.sourceId
-      );
-      if (!source) {
-        this.setSource(originId, dataModel.sourceId, null);
-        return;
-      }
+        // 自定义：解析 JSON 并缓存
+        if (mode === 'custom') {
+          this.setCustom(originId, parseJson(dataModel.customJson));
+          return;
+        }
 
-      if (source.type === 'http') {
-        try {
-          const raw = await fetchDataSource(source, { ...dataModel.params, ...params });
-          this.setSource(originId, dataModel.sourceId, raw);
-        } catch {
+        // 引用：登记引用关系；force 时沿引用链重新请求真正取数的实体
+        if (mode === 'reference') {
+          this.setReference(originId, dataModel.referenceId);
+          if (force && dataModel.referenceId) {
+            const referencedModel = findEntityDataModel(dataModel.referenceId);
+            if (referencedModel) {
+              await this.fetchDataByModel(dataModel.referenceId, referencedModel, {
+                params,
+                force: true,
+                visited,
+              });
+            }
+          }
+          return;
+        }
+
+        // source 模式
+        const source = usePageNeuralStore().dataSources.find(
+          (item) => item.id === dataModel.sourceId
+        );
+        if (!source) {
+          this.setSource(originId, dataModel.sourceId, null);
+          return;
+        }
+
+        if (source.type === 'http') {
+          try {
+            const raw = await fetchDataSource(source, { ...dataModel.params, ...params });
+            this.setSource(originId, dataModel.sourceId, raw);
+          } catch {
+            this.setSource(originId, dataModel.sourceId, null);
+          }
+        } else {
+          // JSON 数据源不发请求，data 置空；读取时由 applyDataByModel 实时解析
           this.setSource(originId, dataModel.sourceId, null);
         }
-      } else {
-        // JSON 数据源不发请求，data 置空；读取时由 getDataByModel 实时解析
-        this.setSource(originId, dataModel.sourceId, null);
+      })();
+
+      pendingRequests.set(requestKey, task);
+      try {
+        await task;
+        this.requestKeys[originId] = requestKey;
+      } finally {
+        pendingRequests.delete(requestKey);
       }
     },
   },

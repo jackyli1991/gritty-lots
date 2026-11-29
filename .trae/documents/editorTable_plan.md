@@ -20,7 +20,7 @@
 1. **独立组件，不依赖 `useData`**：editorTable 是业务侧直接使用的组件，通过 `v-model` 接收数据，不通过容器 index.vue 的数据管线。
 2. **列配置直接复用 `TableColumn` 类型**：利用已有的索引签名，新增 `editConfig` 字段，避免重复造类型。
 3. **编辑组件映射**：通过 `editConfig.component` 字符串 key 映射到 PrimeVue 组件，内置 `InputText`、`InputNumber`、`Select`，同时支持 `editConfig.component` 直接传 Component 对象（扩展能力）。
-4. **Select 的 options 来源**：`editConfig.options` 或 `editConfig.tagOptions`（复用现有字段）。
+4. **Select 的 options 来源**：`editConfig.options` 或 `editConfig.dataModel`（复用现有字段）。
 
 ## Files and Modules
 
@@ -139,8 +139,8 @@ const EDIT_COMPONENT_MAP: Record<string, Component> = {
 
 ## Risks
 
-| 风险                                                                                              | 处理                                                                                                                                                                      |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PrimeVue 5 Select options 格式与现有 `tagOptions`（来自 `@neural/core/models/dataModel`）格式不同 | editConfig.options 独立字段，调用方按 PrimeVue Select 要求传入；或在 resolveEditProps 中做自动转换（可作为后续优化）                                                      |
-| 编辑组件直接修改 slotProps.data 可能触发深层响应式问题                                            | slotProps.data 就是行对象引用，Vue 3 reactive 数组内对象属性修改可被 v-model 正确追踪；若外部传入非 reactive 数组则无法触发更新，组件文档中注明建议使用 reactive/ref 包裹 |
-| Column 的 body 插槽在 frozen 列场景下渲染两次（PrimeVue 机制）                                    | 与现有 table.vue 容器行为一致，不额外处理                                                                                                                                 |
+| 风险                                                                                             | 处理                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PrimeVue 5 Select options 格式与现有 `dataModel`（来自 `@neural/core/models/dataModel`）格式不同 | editConfig.options 独立字段，调用方按 PrimeVue Select 要求传入；或在 resolveEditProps 中做自动转换（可作为后续优化）                                                      |
+| 编辑组件直接修改 slotProps.data 可能触发深层响应式问题                                           | slotProps.data 就是行对象引用，Vue 3 reactive 数组内对象属性修改可被 v-model 正确追踪；若外部传入非 reactive 数组则无法触发更新，组件文档中注明建议使用 reactive/ref 包裹 |
+| Column 的 body 插槽在 frozen 列场景下渲染两次（PrimeVue 机制）                                   | 与现有 table.vue 容器行为一致，不额外处理                                                                                                                                 |

@@ -353,7 +353,7 @@
     previewLoading.value = true;
     try {
       await dataSourceStore.fetchDataByModel(PREVIEW_ORIGIN_ID, dataModel);
-      previewData.value = dataSourceStore.getDataByModel(PREVIEW_ORIGIN_ID, dataModel);
+      previewData.value = dataSourceStore.applyDataByModel(PREVIEW_ORIGIN_ID, dataModel);
     } catch {
       previewData.value = null;
     } finally {
@@ -377,19 +377,21 @@
         :form-control="nestedFormControl"
         @update:model-value="onModeChange"
       />
-
-      <!-- 预览按钮：三种模式均可预览当前配置的数据 -->
-      <Button
-        text
-        rounded
-        v-tooltip.top="{ value: '预览数据' }"
-        :size="size"
-        severity="secondary"
-        :disabled="!canPreview"
-        @click="openPreview"
-      >
-        <NeuralIcon name="Eye" :size="14" />
-      </Button>
+      <div class="flex-1 flex justify-end items-center gap-2">
+        <!-- 预览按钮：三种模式均可预览当前配置的数据 -->
+        <Button
+          text
+          rounded
+          v-tooltip.top="{ value: '预览数据' }"
+          :size="size"
+          severity="secondary"
+          :disabled="!canPreview"
+          @click="openPreview"
+        >
+          <NeuralIcon name="Eye" :size="14" />
+          <span>预览</span>
+        </Button>
+      </div>
 
       <Dialog
         v-model:visible="previewVisible"

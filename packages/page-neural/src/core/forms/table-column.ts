@@ -1,5 +1,5 @@
 import type { FormItemProps } from '@neural/components/form';
-import { useData } from '@neural/composables/useData';
+import { useApplyData } from '@neural/composables/useData';
 import {
   ALIGN_OPTIONS,
   ALL_TYPE_VALUES,
@@ -19,6 +19,9 @@ import { cloneDeep } from 'lodash-es';
 //   }),
 // };
 
+// 记录哪些列有数据模型
+const columnsHasDataModel = new Set<TableColumnType>();
+
 /** 各列类型通过 registerTableColumn 追加的配置表单项 */
 const COLUMN_FORM_SCHEMA = new Map<TableColumnType, FormItemProps[]>();
 
@@ -28,12 +31,17 @@ const COLUMN_DEFAULTS = new Map<TableColumnType, Record<string, unknown>>();
 /** 注册某列类型追加的配置表单项 */
 export function registerColumnFormSchema(type: TableColumnType, schema: FormItemProps[]): void {
   COLUMN_FORM_SCHEMA.set(type, [...schema]);
+  if (schema.some((item) => item.fieldName === 'dataModel')) {
+    columnsHasDataModel.add(type);
+  }
 }
 
 /** 注册某列类型新增列时的默认值 */
 export function registerColumnDefaults(type: TableColumnType, defaults: Record<string, unknown>) {
   COLUMN_DEFAULTS.set(type, { ...defaults });
 }
+
+export { columnsHasDataModel };
 
 export const tableColumnSchema: FormItemProps[] = [
   {
@@ -69,7 +77,9 @@ export const tableColumnSchema: FormItemProps[] = [
       // filterInputAutoFocus: true,
       data: () => {
         const pageNeuralStore = usePageNeuralStore();
-        const { data: containerData } = useData(pageNeuralStore.activeContainerId);
+        const activeContainer = pageNeuralStore.getContainer(pageNeuralStore.activeContainerId);
+        if (!activeContainer) return {};
+        const { data: containerData } = useApplyData(activeContainer);
         // 传入数组项用于获取字段
         return Array.isArray(containerData.value) && containerData.value.length > 0
           ? containerData.value[0]

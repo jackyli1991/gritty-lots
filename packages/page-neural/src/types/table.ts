@@ -87,7 +87,7 @@ export interface TableColumn {
   /** 是否可排序（仅数据类型列有效） */
   sortable?: boolean;
   /** 标签 / 多标签列：枚举数据的数据模型配置 */
-  tagOptions?: DataModelOptions;
+  dataModel?: DataModelOptions;
   /** 标签类型 */
   severity?: string;
   /** 文本列：最多显示行数，超出省略；未配置时单行省略 */
@@ -116,6 +116,12 @@ export interface TableColumn {
   [key: string]: unknown;
 }
 
+/** 渲染用列类型：在列配置基础上携带表格容器注入的运行时数据 */
+export type TableColumnRender = TableColumn & {
+  /** 列 dataModel 解析后的数据，由表格容器统一取数后注入，仅用于渲染，不落库 */
+  options?: Record<string, any> | null;
+};
+
 export interface TableModelValue {
   size: string;
   showGridlines?: boolean;
@@ -134,6 +140,8 @@ export interface TableModelValue {
   // 分页配置
   paginator?: boolean;
   rows?: number;
+  pageField?: string;
+  pageSizeField?: string;
   totalField?: string;
   alwaysShowPaginator?: boolean;
   paginatorPosition?:

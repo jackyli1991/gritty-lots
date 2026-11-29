@@ -30,7 +30,7 @@ registerTableColumn(
   { type: 'tag', title: '标签', single: false, icon: 'Tag', isData: true, component: TagColumn },
   [
     {
-      fieldName: 'tagOptions',
+      fieldName: 'dataModel',
       label: '枚举数据',
       component: 'DataSourcePicker',
       class: 'col-span-full',
@@ -47,7 +47,7 @@ registerTableColumn(
   ],
   {
     severity: 'info',
-    tagOptions: {
+    dataModel: {
       mode: 'source',
       params: undefined,
       responseField: '',
@@ -67,7 +67,7 @@ registerTableColumn(
   },
   [
     {
-      fieldName: 'tagOptions',
+      fieldName: 'dataModel',
       label: '枚举数据',
       component: 'DataSourcePicker',
       class: 'col-span-full',
@@ -93,7 +93,7 @@ registerTableColumn(
   {
     maxTags: 2,
     severity: 'info',
-    tagOptions: {
+    dataModel: {
       mode: 'source',
       params: undefined,
       responseField: '',

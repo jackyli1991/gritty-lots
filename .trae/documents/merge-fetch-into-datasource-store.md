@@ -5,7 +5,7 @@
 将 [fetch.ts](file:///d:/workspace/gritty-lots/packages/page-neural/src/render/utils/fetch.ts) 中的全部功能（`parseCustomJson`、`fetchDataSource`、`resolveDataByDataModel`、`fetchByDataModel` 及对 shared 工具的重导出）迁移到 [dataSource.ts](file:///d:/workspace/gritty-lots/packages/page-neural/src/store/dataSource.ts)，并删除 `fetch.ts`。同时在 store 上提供两个明确入口：
 
 - `fetchDataByModel(originId, dataModel)`：**查询**数据并写入缓存（原 `fetchByDataModel` 改为 store action，内部自行读取 `usePageNeuralStore().dataSources`，不再需要调用方传 `dataSources`）。
-- `getDataByModel(originId, sourceId?)`：**获取**数据（原 getter `getResponse` 重命名）。
+- `applyDataByModel(originId, sourceId?)`：**获取**数据（原 getter `getResponse` 重命名）。
 
 所有调用方改为从 `@neural/store/dataSource` 导入。
 
@@ -36,13 +36,13 @@
    export { findDataModelByOriginId, pickByResponseField, resolveDataModelMode };
    export { parseCustomJson, fetchDataSource, resolveDataByDataModel };
    ```
-4. **getter 重命名**：`getResponse` → `getDataByModel`，签名与返回值不变（`state => (originId: string, sourceId = '') => DataSourceResponse | undefined`）。
+4. **getter 重命名**：`getResponse` → `applyDataByModel`，签名与返回值不变（`state => (originId: string, sourceId = '') => DataSourceResponse | undefined`）。
 5. **新增 action `fetchDataByModel(originId: string, dataModel: DataModelOptions): Promise<void>`**：逻辑同原 `fetchByDataModel`，差异点：
    - 去掉第三个参数 `dataSources`，改为方法体内 `const dataSources = usePageNeuralStore().dataSources;`；
    - 使用 `this.setCustom` / `this.setReference` / `this.setSource` 代替外部 store 实例；
    - 引用模式递归调用 `this.fetchDataByModel(dataModel.referenceId!, referencedModel)`；
    - source 模式仍区分 http（请求后 `setSource`）与 json（`setSource(..., null)`，读取时实时解析）。
-   - 更新文件末尾注释中的 `store.getResponse` 为 `store.getDataByModel`。
+   - 更新文件末尾注释中的 `store.getResponse` 为 `store.applyDataByModel`。
 6. 文件顶部注释更新为「数据源响应缓存 + 取数/查询入口」。
 
 ### 2. 删除 `packages/page-neural/src/render/utils/fetch.ts`
@@ -52,14 +52,14 @@
 ### 3. `packages/page-neural/src/composables/useData.ts`
 
 - 第 1-2 行导入改为 `@neural/store/dataSource`（类型 `DataModelOptions`、`resolveDataByDataModel`）。
-- 第 61 行 `dataSourceStore.getResponse(...)` → `dataSourceStore.getDataByModel(...)`。
+- 第 61 行 `dataSourceStore.getResponse(...)` → `dataSourceStore.applyDataByModel(...)`。
 - 第 76 行 `await fetchByDataModel(originId.value, dataModel.value, pageNeuralStore.dataSources)` → `await dataSourceStore.fetchDataByModel(originId.value, dataModel.value)`。
 - `usePageNeuralStore` 仍用于 `getContainer`，保留。
 
 ### 4. `packages/page-neural/src/render/utils/dataSourcePreview.ts`
 
 - 删除 `import { findDataModelByOriginId, resolveDataByDataModel } from './fetch';`，合并到 `@neural/store/dataSource` 的导入中。
-- 第 40 行 `getResponse` → `getDataByModel`。
+- 第 40 行 `getResponse` → `applyDataByModel`。
 
 ### 5. `packages/page-neural/src/components/dataSourcePicker/dataSourcePicker.vue`
 
@@ -90,7 +90,7 @@
 - **`fetchDataByModel` 为 store action 且移除 `dataSources` 参数**：数据源列表统一从 `usePageNeuralStore()` 读取，调用方更简洁。
 - **`fetchDataSource` / `parseCustomJson` / `resolveDataByDataModel` / shared 工具仍作为具名导出**：UI 预览与组合函数需要直接调用，不强行塞进 store action。
 - **`shared.ts` 保持不变**：本次只整合 `fetch.ts`，不扩大范围；`dataSource.ts` 继续从 shared 引入并重导出。
-- **`getDataByModel` 保持原 `getResponse` 的签名与一致性校验逻辑**。
+- **`applyDataByModel` 保持原 `getResponse` 的签名与一致性校验逻辑**。
 
 ## Verification
 

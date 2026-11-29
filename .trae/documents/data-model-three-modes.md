@@ -180,10 +180,10 @@ const model = {
 2. 引用模式把目标实体的 `sourceId` 存入共享 `sourceId`，确保 `table.vue` 的缓存读取键一致；切到数据源模式时该值仍可作为当前数据源选择。
 3. 仅数据源模式使用 `params / responseField`；引用模式与自定义模式在运行时忽略这两个字段。
 4. JSON 数据源从引用树移除，只能通过数据源模式选择。
-5. 无 `mode` 的旧数据：`enable: true + sourceId` 视为数据源模式；`enable: false` 或空配置视为未启用；`originId` 存在视为引用（兼容 `tagOptions` 旧值）。
+5. 无 `mode` 的旧数据：`enable: true + sourceId` 视为数据源模式；`enable: false` 或空配置视为未启用；`originId` 存在视为引用（兼容 `dataModel` 旧值）。
 6. 预览按钮仅保留在引用模式；数据源/自定义模式本次不新增预览。
 7. 不新增必填校验，保持页面/容器原有校验规则不变。
-8. `tagOptions` 等旧调用方不再传入 `mode` 时仍可正常工作；选中后值中会多出 `mode` 等新字段。
+8. `dataModel` 等旧调用方不再传入 `mode` 时仍可正常工作；选中后值中会多出 `mode` 等新字段。
 
 ## Verification
 
