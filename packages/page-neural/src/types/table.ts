@@ -97,6 +97,8 @@ export interface TableColumn {
   align?: TableColumnAlign;
   /** 固定列位置 */
   fixed?: TableColumnFixed;
+  /** 是否隐藏 */
+  hide?: boolean;
   /** 是否可排序（仅数据类型列有效） */
   sortable?: boolean;
   /** 标签 / 多标签列：枚举数据的数据模型配置 */

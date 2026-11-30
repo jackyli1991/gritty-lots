@@ -129,7 +129,7 @@
 <template>
   <DataTable
     v-if="container"
-    :value="data as any[]"
+    :value="data as unknown as any[]"
     v-bind="resolveTableProps(containerModel)"
     class="page-table-container h-full w-full"
     :loading="loading"
@@ -148,7 +148,11 @@
     </template>
 
     <!-- 动态列：按配置顺序渲染，属性映射由 resolveColumnProps 统一处理 -->
-    <Column v-for="col in renderColumns" :key="col.id" v-bind="resolveColumnProps(col)">
+    <Column
+      v-for="col in renderColumns.filter((col) => !col.hide)"
+      :key="col.id"
+      v-bind="resolveColumnProps(col)"
+    >
       <!-- 自动序号列 -->
       <template v-if="col.type === 'index'" #body="slotProps">{{ slotProps.index + 1 }}</template>
       <!-- 数据列 -->
@@ -157,7 +161,7 @@
         <!-- multiField 列没有绑定字段 -->
         <template
           v-if="
-            col.type !== 'multiField' &&
+            col.type !== 'multiFields' &&
             isEmptyFieldValue(resolveFieldOriginData(slotProps.data, col.field))
           "
         >

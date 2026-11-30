@@ -5,7 +5,6 @@
     createMultiFieldLeaf,
     DATA_COLUMN_TYPES,
   } from '@neural/data/table';
-  import { resolveField } from '@neural/render/utils/table';
   import { usePageNeuralStore } from '@neural/store';
   import type { MultiFieldLayoutNode, TableColumn } from '@neural/types/table';
   import Button from 'primevue/button';
@@ -131,11 +130,6 @@
     commit();
   }
 
-  /** 列选项取值：取列绑定的字段名 */
-  function getColumnField(column: TableColumn): string {
-    return resolveField(column.field) ?? '';
-  }
-
   /** 同步选中叶子绑定的字段 */
   function updateField(value: string | null | undefined) {
     if (!selected.value) return;
@@ -146,7 +140,6 @@
 
 <template>
   <div class="flex flex-col gap-2">
-    {{ columns.length }}
     <!-- 工具条：对选中叶子拆分/追加，选中容器时设置间距 -->
     <div class="flex flex-wrap items-center gap-2">
       <Button size="small" label="水平拆分" :disabled="!isLeafSelected" @click="splitLeaf('x')" />
@@ -181,7 +174,7 @@
           :model-value="selected?.field ?? ''"
           :options="columns"
           option-label="title"
-          :option-value="getColumnField"
+          option-value="id"
           placeholder="选择字段"
           size="small"
           :form-control="nestedFormControl"

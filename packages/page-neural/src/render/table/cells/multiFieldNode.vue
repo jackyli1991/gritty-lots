@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import { resolveField } from '@neural/render/utils/table';
   import type { MultiFieldLayoutNode, TableColumnRender } from '@neural/types/table';
   import type { Component } from 'vue';
   import { computed } from 'vue';
@@ -37,9 +36,7 @@
   };
 
   /** 叶子字段匹配到的同表列 */
-  const matchedColumn = computed(() =>
-    props.columns.find((col) => resolveField(col.field) === props.node.field)
-  );
+  const matchedColumn = computed(() => props.columns.find((col) => col.id === props.node.field));
 
   /** 叶子字段对应的单元格组件 */
   const cellComponent = computed(() =>

@@ -120,6 +120,13 @@ export const tableColumnSchema: FormItemProps[] = [
     component: 'ToggleSwitch',
     componentProps: {},
   },
+  {
+    fieldName: 'hide',
+    label: '隐藏',
+    component: 'ToggleSwitch',
+    componentProps: {},
+    tips: '隐藏后该列将不会在表格中显示',
+  },
 ];
 
 /**
@@ -167,6 +174,7 @@ export function createTableColumn(type: TableColumnType): TableColumn {
     align: 'left',
     fixed: null,
     sortable: false,
+    hide: false,
     ...defaults,
   };
 }

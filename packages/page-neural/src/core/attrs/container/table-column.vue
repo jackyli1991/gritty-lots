@@ -106,7 +106,7 @@
               <div class="inline-block relative px-1.5 py-1 pb-3 overflow-hidden">
                 <Button size="small" severity="secondary" :raised="activeId === col.id">
                   <NeuralIcon :name="TYPE_ICON[col.type]" :size="14" />
-                  <span class="truncate font-medium"
+                  <span :class="['truncate font-medium', col.hide && 'line-through']"
                     >{{ col.title || '未命名'
                     }}{{
                       col.field?.length
