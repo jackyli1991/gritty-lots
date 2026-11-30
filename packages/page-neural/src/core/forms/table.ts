@@ -163,6 +163,19 @@ const schema: FormItemProps[] = [
         tips: '请求接口中当前页码的字段',
       },
       {
+        fieldName: 'pageStartWith',
+        label: '页码起始值',
+        component: 'SelectButton',
+        class: 'col-span-2',
+        componentProps: {
+          options: [
+            { label: '从1开始', value: 1 },
+            { label: '从0开始', value: 0 },
+          ],
+        },
+        tips: '请求接口中页码的起始值',
+      },
+      {
         fieldName: 'pageSizeField',
         label: '每页数量字段',
         component: 'InputText',
@@ -173,16 +186,6 @@ const schema: FormItemProps[] = [
         tips: '请求接口中每页数量的字段',
       },
       {
-        fieldName: 'totalField',
-        label: '总记录数字段',
-        component: 'InputText',
-        class: 'col-span-2',
-        componentProps: {
-          placeholder: '默认total',
-        },
-        tips: '取数据源中的总数字段',
-      },
-      {
         fieldName: 'rows',
         label: '默认每页数量',
         component: 'InputNumber',
@@ -191,6 +194,16 @@ const schema: FormItemProps[] = [
           min: 10,
           max: 100,
         },
+      },
+      {
+        fieldName: 'totalField',
+        label: '总记录数字段',
+        component: 'InputText',
+        class: 'col-span-2',
+        componentProps: {
+          placeholder: '默认total',
+        },
+        tips: '取数据源中的总数字段',
       },
       {
         fieldName: 'paginatorTemplate',
@@ -316,6 +329,7 @@ export function createTable(): TableModelValue {
     paginator: true,
     rows: 20,
     pageField: 'page',
+    pageStartWith: 0,
     pageSizeField: 'pageSize',
     totalField: '',
     alwaysShowPaginator: true,

@@ -22,7 +22,7 @@
   import Column from 'primevue/column';
   import DataTable from 'primevue/datatable';
   import type { DataTablePageEvent } from 'primevue/datatable';
-  import { computed, ref, watch } from 'vue';
+  import { computed, provide, ref, watch } from 'vue';
 
   defineOptions({
     name: 'PageTableContainer',
@@ -44,18 +44,19 @@
   const pageField = computed(() => containerModel.value.pageField || 'page');
   const pageSizeField = computed(() => containerModel.value.pageSizeField || 'pageSize');
   const totalField = computed(() => containerModel.value.totalField || 'total');
+  const rows = computed(() => containerModel.value.rows || 10);
+  const pageStartWith = computed(() => containerModel.value.pageStartWith || 0);
 
   /** 总记录数 */
   const totalRecords = computed<number>(() => {
-    if (!totalField.value) return null;
-    return getExtraFieldData(totalField.value) || null;
+    if (!totalField.value) return 0;
+    return getExtraFieldData(totalField.value) ?? 0;
   });
 
   const { data, loading, getExtraFieldData, fetchData } = useData(props.container, {
     params: () => ({
-      _flag: 1,
-      [pageField.value]: 1,
-      [pageSizeField.value]: 10,
+      [pageField.value]: pageStartWith.value,
+      [pageSizeField.value]: rows.value,
     }),
   });
 
@@ -96,6 +97,9 @@
     })
   );
 
+  /** 供单元格（如多字段列）按字段反查同表列配置及其单元格组件 */
+  provide('page-table-columns', renderColumns);
+
   /** 映射到 DataTable 的 selectionMode prop */
   const selectionMode = computed(() => resolveSelectionMode(columns.value));
 
@@ -114,8 +118,7 @@
   function handlePageChange(event: DataTablePageEvent) {
     fetchData(
       {
-        // PrimeVue page 从 0 开始，接口分页从 1 开始
-        [pageField.value]: event.page + 1,
+        [pageField.value]: event.page + Number(pageStartWith.value), // PrimeVue page 从 0 开始
         [pageSizeField.value]: event.rows,
       },
       { force: true }
@@ -125,8 +128,8 @@
 
 <template>
   <DataTable
-    v-if="container && Array.isArray(data)"
-    :value="data"
+    v-if="container"
+    :value="data as any[]"
     v-bind="resolveTableProps(containerModel)"
     class="page-table-container h-full w-full"
     :loading="loading"
@@ -151,7 +154,13 @@
       <!-- 数据列 -->
       <template v-else-if="isDataColumn(col.type)" #body="slotProps">
         <!-- 字段为 undefined / null / '' 时展示缺省占位 -->
-        <template v-if="isEmptyFieldValue(resolveFieldOriginData(slotProps.data, col.field))">
+        <!-- multiField 列没有绑定字段 -->
+        <template
+          v-if="
+            col.type !== 'multiField' &&
+            isEmptyFieldValue(resolveFieldOriginData(slotProps.data, col.field))
+          "
+        >
           {{ emptyCellPlaceholder }}
         </template>
         <!-- 列类型注册了渲染组件时，用组件渲染自定义单元格 -->

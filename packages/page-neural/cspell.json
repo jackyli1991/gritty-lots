@@ -69,7 +69,8 @@
     "checkmark",
     "pcrowperpagedropdown",
     "pcjumptopagedropdown",
-    "pcjumptopageinputtext"
+    "pcjumptopageinputtext",
+    "uniqid"
   ],
   "ignoreWords": [],
   "dictionaries": ["vue", "typescript"],

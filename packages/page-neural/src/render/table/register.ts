@@ -1,15 +1,20 @@
+import TableCellMultiFields from '@neural/core/attrs/container/table-cell-multi-fields.vue';
 import { registerTableColumn } from '@neural/core/tools/registerTableColumn';
+import { createMultiFieldLayout } from '@neural/data/table';
 import type { TableColumn } from '@neural/types/table';
 
 import ColorColumn from './cells/color.vue';
 import ImageColumn from './cells/image.vue';
 import LinkColumn from './cells/link.vue';
+import MultiFieldColumn from './cells/multiFields.vue';
 import MultiTagColumn from './cells/multiTag.vue';
 import ProgressColumn from './cells/progress.vue';
 import TagColumn from './cells/tag.vue';
 import TextColumn from './cells/text.vue';
 
-// 内置数据列通过统一注册入口落地，保证元数据顺序与配置面板一致
+// 内置数据列通过统一注册入口落地
+
+// 文本列
 registerTableColumn(
   { type: 'text', title: '文本', single: false, icon: 'Type', isData: true, component: TextColumn },
   [
@@ -26,6 +31,7 @@ registerTableColumn(
   }
 );
 
+// 标签列
 registerTableColumn(
   { type: 'tag', title: '标签', single: false, icon: 'Tag', isData: true, component: TagColumn },
   [
@@ -56,6 +62,7 @@ registerTableColumn(
   }
 );
 
+// 多标签列
 registerTableColumn(
   {
     type: 'multiTag',
@@ -102,6 +109,7 @@ registerTableColumn(
   }
 );
 
+// 图片列
 registerTableColumn(
   {
     type: 'image',
@@ -131,6 +139,7 @@ registerTableColumn(
   }
 );
 
+// 链接列
 registerTableColumn(
   {
     type: 'link',
@@ -153,6 +162,7 @@ registerTableColumn(
   }
 );
 
+// 进度条列
 registerTableColumn(
   {
     type: 'progress',
@@ -222,6 +232,7 @@ registerTableColumn(
   }
 );
 
+// 颜色列
 registerTableColumn(
   {
     type: 'color',
@@ -242,5 +253,29 @@ registerTableColumn(
   ],
   {
     showColorValue: true,
+  }
+);
+
+// 多字段列
+registerTableColumn(
+  {
+    type: 'multiFields',
+    title: '多字段',
+    single: false,
+    icon: 'Columns',
+    isData: true,
+    component: MultiFieldColumn,
+  },
+  [
+    {
+      fieldName: 'fields',
+      label: '字段布局及配置',
+      renderComponent: TableCellMultiFields,
+      class: 'col-span-full',
+      componentProps: {},
+    },
+  ],
+  {
+    fields: createMultiFieldLayout(),
   }
 );

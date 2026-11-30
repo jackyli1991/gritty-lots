@@ -397,7 +397,7 @@
         v-model:visible="previewVisible"
         modal
         header="数据预览"
-        class="!w-[42rem] max-w-[92vw]"
+        class="w-2xl! max-w-[80vw]"
         :pt="{ header: { class: 'py-2!' }, title: { class: 'text-sm!' } }"
       >
         <div

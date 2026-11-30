@@ -28,10 +28,23 @@ export type BuiltinTableColumnType =
   | 'link' // 链接
   | 'progress' // 进度条
   | 'color' // 颜色
+  | 'multiFields' // 多字段
   | 'action'; // 操作列
 
 /** 表格列类型：内置类型 + 通过 registerTableColumn 注册的自定义类型 */
 export type TableColumnType = BuiltinTableColumnType | (string & {});
+
+/** 多字段列布局节点：flex 布局树，children 为空表示叶子字段块 */
+export interface MultiFieldLayoutNode {
+  /** 子节点排列方向：x 水平 / y 垂直 */
+  direction: 'x' | 'y';
+  /** 子节点间距（px），仅容器节点生效 */
+  gap: number;
+  /** 关联字段，叶子节点用于展示字段 */
+  field: string;
+  /** 子节点 */
+  children: MultiFieldLayoutNode[];
+}
 
 /** 水平对齐 */
 export type TableColumnAlign = 'left' | 'center' | 'right';
@@ -141,6 +154,7 @@ export interface TableModelValue {
   paginator?: boolean;
   rows?: number;
   pageField?: string;
+  pageStartWith?: number;
   pageSizeField?: string;
   totalField?: string;
   alwaysShowPaginator?: boolean;

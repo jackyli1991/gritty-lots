@@ -62,9 +62,9 @@ export function useApplyData(container: Container | TableColumn): UseApplyDataRe
    * 原始数据不做 responseField 解析，字段路径支持 a.b 形式
    */
   function getExtraFieldData(extraField: string): any {
-    if (!extraField) return {};
+    if (!extraField) return null;
     const raw = dataSourceStore.getRawData(originId.value);
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    if (!raw || typeof raw !== 'object') return null;
     return getObjectValueByPath(raw as Record<string, unknown>, extraField);
   }
 

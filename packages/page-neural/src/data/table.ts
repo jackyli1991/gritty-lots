@@ -1,4 +1,9 @@
-import type { TableColumnAlign, TableColumnFixed, TableColumnType } from '@neural/types/table';
+import type {
+  MultiFieldLayoutNode,
+  TableColumnAlign,
+  TableColumnFixed,
+  TableColumnType,
+} from '@neural/types/table';
 import type { Component } from 'vue';
 
 import { ALIGN_OPTIONS, FIXED_OPTIONS } from './options';
@@ -160,6 +165,21 @@ export function isColumnTypeBlocked(
 /** 根据类型键获取完整元数据 */
 export function getColumnMeta(type: TableColumnType): TableColumnMeta | undefined {
   return META_BY_TYPE.get(type);
+}
+
+/** 创建多字段列空白叶子节点 */
+export function createMultiFieldLeaf(): MultiFieldLayoutNode {
+  return { direction: 'x', gap: 8, field: '', children: [] };
+}
+
+/** 创建多字段列默认布局：水平排列的两个叶子节点 */
+export function createMultiFieldLayout(): MultiFieldLayoutNode {
+  return {
+    direction: 'x',
+    gap: 8,
+    field: '',
+    children: [createMultiFieldLeaf(), createMultiFieldLeaf()],
+  };
 }
 
 // ---------- 以下为与列类型无关的其他配置（已迁移至 options.ts） ----------
