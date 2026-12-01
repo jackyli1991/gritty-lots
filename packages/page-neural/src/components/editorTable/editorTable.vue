@@ -4,10 +4,13 @@
 -->
 <script setup lang="ts">
   import ColorPicker from '@neural/components/colorPicker';
+  import TagTypes from '@neural/components/tagTypes';
   import { nestedFormControl } from '@neural/composables/useForm';
   import { getColumnMeta } from '@neural/data/table';
   import { resolveColumnProps } from '@neural/render/utils/table';
   import type { BuiltinEditComponentType, TableColumn } from '@neural/types/table';
+  import { computedAsync } from '@vueuse/core';
+  import { isEqual, isFunction } from 'lodash-es';
   import Button from 'primevue/button';
   import Column from 'primevue/column';
   import type { DataTableCellEditCompleteEvent } from 'primevue/datatable';
@@ -15,7 +18,8 @@
   import InputNumber from 'primevue/inputnumber';
   import InputText from 'primevue/inputtext';
   import Select from 'primevue/select';
-  import { computed, watch, type Component } from 'vue';
+  import ToggleSwitch from 'primevue/toggleswitch';
+  import { computed, shallowRef, watch, type Component } from 'vue';
 
   import NeuralIcon from '../icon';
 
@@ -29,6 +33,8 @@
     InputNumber: InputNumber,
     Select: Select,
     ColorPicker: ColorPicker,
+    TagTypes: TagTypes,
+    ToggleSwitch: ToggleSwitch,
   };
 
   /** 编辑配置中需要剥离的字段，不作为 props 透传给编辑组件 */
@@ -39,13 +45,33 @@
   const modelValue = defineModel<Record<string, unknown>[]>('modelValue');
 
   const props = defineProps<{
-    /** 列配置数组 */
-    columns: TableColumn[];
+    /** 列配置数组，或返回列配置的函数（支持异步） */
+    columns: TableColumn[] | (() => TableColumn[] | Promise<TableColumn[]>);
   }>();
 
   // ---------- 工具方法 ----------
 
-  const columns = computed<TableColumn[]>(() => props.columns || []);
+  /** 兼容数组与函数（支持异步）两种 columns 传参形式 */
+  const asyncColumns = computedAsync<TableColumn[]>(async () => {
+    const raw = props.columns;
+    if (isFunction(raw)) return (await raw()) || [];
+    return raw || [];
+  }, []);
+
+  /**
+   * 对外使用的列配置：内容未变化时保持原数组引用。
+   * 表单每次重渲染都会重新生成等值的函数型 columns，若直接替换引用，
+   * DataTable 会重建列，导致正在编辑的单元格（如颜色选择 Popover）被卸载而无法显示。
+   */
+  const tableColumns = shallowRef<TableColumn[]>([]);
+  watch(
+    asyncColumns,
+    (next) => {
+      if (isEqual(next, tableColumns.value)) return;
+      tableColumns.value = next;
+    },
+    { immediate: true }
+  );
 
   /** 末尾操作列配置：固定宽度、内容居中 */
   const ACTION_COLUMN: TableColumn = {
@@ -114,7 +140,7 @@
    */
   function buildEmptyRow(): Record<string, unknown> {
     const row: Record<string, unknown> = {};
-    for (const col of columns.value) {
+    for (const col of tableColumns.value) {
       if (!col.field) continue;
       if (!isEditable(col)) continue;
       const cfg = col.editConfig;
@@ -199,7 +225,12 @@
         </div>
       </template>
 
-      <Column v-for="col in columns" :key="col.id" v-bind="resolveColumnProps(col)" :header="''">
+      <Column
+        v-for="col in tableColumns"
+        :key="col.id"
+        v-bind="resolveColumnProps(col)"
+        :header="''"
+      >
         <!-- 表头：可编辑列在标题后追加编辑图标 -->
         <template #header>
           <span class="p-datatable-column-title">

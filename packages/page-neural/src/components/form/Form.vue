@@ -357,10 +357,39 @@
     return defaultProps[component] ?? {};
   };
 
+  /**
+   * 解析 componentProps：属性值为函数时不执行，仅透传包装函数
+   * 包装函数被组件调用时，会把表单上下文作为第一个参数注入，
+   * 组件自身传入的参数从第二个参数开始，交给原函数处理。
+   */
+  const resolveComponentProps = (item: FormItemProps): Record<string, any> => {
+    const raw = item.componentProps;
+    if (!raw) return {};
+    const attrs: Record<string, any> = {};
+    for (const key in raw) {
+      const value = raw[key];
+      if (typeof value !== 'function') {
+        attrs[key] = value;
+        continue;
+      }
+      // 调用时再取最新表单值，保证异步/延迟执行时上下文是最新的
+      attrs[key] = (...args: any[]) =>
+        value(
+          {
+            values: formValues.value,
+            schema: item,
+            formContextApi,
+          },
+          ...args
+        );
+    }
+    return attrs;
+  };
+
   /** 组件绑定属性：默认属性 → componentProps → 额外双向绑定 → 顶层 disabled */
   const getComponentAttrs = (item: FormItemProps) => ({
     ...getComponentDefaultProps(item.component),
-    ...item.componentProps,
+    ...resolveComponentProps(item),
     ...getExtraModelValues(item),
     ...(item.disabled !== undefined ? { disabled: item.disabled } : {}),
     formValues: formValues.value,

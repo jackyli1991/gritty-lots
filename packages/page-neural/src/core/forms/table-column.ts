@@ -152,7 +152,7 @@ export function getColumnSchema(params: {
   // 动态计算类型选项
   const typeSchema = tableColumnSchemaCopy.find((item) => item.fieldName === 'type');
   typeSchema!.componentProps = {
-    optionDisabled: (option: { disabled: boolean }) => option.disabled,
+    optionDisabled: (_context, option: { disabled: boolean }) => option.disabled,
     options: ALL_TYPE_VALUES.map((type) => ({
       label: TABLE_COLUMN_TYPE_LABEL[type],
       value: type,

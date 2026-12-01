@@ -38,10 +38,34 @@
     return value === undefined || value === null || value === '' ? [] : [value];
   }
 
-  /** 每个值的展示文本与标签属性：均从枚举数据中匹配，文本未命中时回退原始值 */
+  /** 自定义枚举标签类型映射：[{ value: '1', severity: 'info' }] */
+  const severityMaps = computed<{ value?: unknown; severity?: string }[]>(() =>
+    Array.isArray(props.column.severityMaps)
+      ? (props.column.severityMaps as { value?: unknown; severity?: string }[])
+      : []
+  );
+
+  /** 列默认标签类型（severityMaps 未命中时回退） */
+  const defaultSeverity = computed(() => props.column.defaultSeverity as string | undefined);
+
+  /**
+   * 按枚举值匹配标签类型：统一转字符串比较，兼容枚举值数字与字符串混用；空值不参与匹配
+   */
+  function resolveSeverity(value: unknown): string | undefined {
+    const matched =
+      value == null
+        ? undefined
+        : severityMaps.value.find(
+            (item) => item?.value != null && String(item.value) === String(value)
+          );
+    return matched?.severity ?? defaultSeverity.value;
+  }
+
+  /** 每个值的展示文本、标签类型与其余属性：均从枚举数据中匹配，文本未命中时回退原始值 */
   const tags = computed(() =>
     parseValues(fieldData.value).map((value) => ({
       label: getEnumLabel(data.value, value) ?? String(value),
+      severity: resolveSeverity(value),
       props: getEnumProps(data.value, value) ?? {},
     }))
   );
@@ -76,19 +100,17 @@
       v-for="(tag, index) in visibleTags"
       :key="index"
       :value="tag.label"
+      :severity="tag.severity"
       size="small"
       class="mr-1 mb-1"
-      v-bind="{
-        severity: props.column.severity,
-        ...tag.props,
-      }"
+      v-bind="tag.props"
     />
     <Tag
       v-if="overflowCount > 0"
       v-tooltip.top="tooltipValue"
       :value="`+${overflowCount}`"
       size="small"
-      :severity="props.column.severity"
+      :severity="defaultSeverity"
     />
     <span>{{ suffix }}</span>
   </span>

@@ -109,12 +109,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -148,12 +166,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -569,12 +605,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -607,12 +661,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -666,12 +738,12 @@ export const initialDataSources: DataSource[] = [
     id: 'd-40708f69-3570-4ed6-807d-dd9b41dc5d98',
     name: '发票来源',
     type: 'json',
-    json: '[\n  { "label": "手工录入", "value": 1 },\n  { "label": "API采集", "value": 2, "severity": "danger" },\n  { "label": "OCR识别", "value": 3, "severity": "info" }\n]',
+    json: '[\n  { "label": "手工录入", "value": 1 },\n  { "label": "API采集", "value": 2 },\n  { "label": "OCR识别", "value": 3 }\n]',
   },
   {
     id: 'd-d700ac0a-de65-473e-9c98-cd6e8d210244',
     name: '是否绑定',
     type: 'json',
-    json: '{\n  "1": "是",\n  "0": {\n    "label": "否",\n    "severity": "warn"\n  }\n}',
+    json: '{\n  "1": "是",\n  "0": {\n    "label": "否"\n  }\n}',
   },
 ];

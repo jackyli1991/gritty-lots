@@ -17,6 +17,18 @@ export interface FormItemDependencies {
   resolve: (context: FormDependencyContext) => Partial<FormItemProps> | void; // 返回当前表单项的配置更新
 }
 
+/** componentProps 的单个属性值：普通值，或由组件调用的函数（第一个参数为表单上下文） */
+export type FormComponentProp =
+  | string
+  | number
+  | boolean
+  | bigint
+  | symbol
+  | object
+  | null
+  | undefined
+  | ((context: FormDependencyContext, ...args: any[]) => any);
+
 export interface FormItemProps {
   label: string; // 表单项的标签
   showLabel?: boolean; // 是否显示标签
@@ -27,7 +39,14 @@ export interface FormItemProps {
   component?: FormComponentName; // 表单项的组件类型
   renderComponent?: Component; // 自定义渲染的 VNode（h() 生成），优先级高于 component
   class?: string; // 表单项的类名（可选）
-  componentProps?: Record<string, any>; // 表单项的组件属性
+  /**
+   * 表单项的组件属性（对象形式），其中某个属性值可以是函数：
+   * (context: FormDependencyContext, ...args: any[]) => any
+   * 函数形式不做预执行，仅包装透传给组件；组件调用时会把表单上下文
+   * 作为第一个参数注入，组件自身传入的参数接在其后。
+   * 适用于需要由组件自行触发的动态属性（如 EditorTable 的 columns）。
+   */
+  componentProps?: Record<string, FormComponentProp>;
   help?: string[]; // 表单项的帮助信息（可选）
   required?: boolean; // 是否必填项
   tips?: string | Component | (() => Component); // 表单项的提示信息，支持字符串、Component 或渲染函数

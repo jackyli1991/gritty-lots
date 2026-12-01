@@ -1,6 +1,9 @@
 import TableCellMultiFields from '@neural/core/attrs/container/table-cell-multi-fields.vue';
+import dataModel from '@neural/core/models/dataModel';
 import { registerTableColumn } from '@neural/core/tools/registerTableColumn';
 import { createMultiFieldLayout } from '@neural/data/table';
+import { normalizeEnumOptions } from '@neural/render/utils/common';
+import { useDataSourceStore } from '@neural/store/dataSource';
 import type { TableColumn } from '@neural/types/table';
 
 import ColorColumn from './cells/color.vue';
@@ -9,6 +12,7 @@ import LinkColumn from './cells/link.vue';
 import MultiFieldColumn from './cells/multiFields.vue';
 import MultiTagColumn from './cells/multiTag.vue';
 import ProgressColumn from './cells/progress.vue';
+import StatusColumn from './cells/status.vue';
 import TagColumn from './cells/tag.vue';
 import TextColumn from './cells/text.vue';
 
@@ -43,21 +47,71 @@ registerTableColumn(
       componentProps: {},
     },
     {
-      fieldName: 'severity',
-      label: '标签默认类型',
+      fieldName: 'severityMaps',
+      label: '枚举显示标签类型',
+      component: 'EditorTable',
+      class: 'col-span-full',
+      componentProps: {
+        columns: async ({ values }) => {
+          const PREVIEW_ORIGIN_ID = '__data-source-preview__';
+          const dataSourceStore = useDataSourceStore();
+          let options = [];
+          try {
+            await dataSourceStore.fetchDataByModel(PREVIEW_ORIGIN_ID, values.dataModel);
+            options =
+              (await dataSourceStore.applyDataByModel(PREVIEW_ORIGIN_ID, values.dataModel)) || [];
+          } catch {
+            options = [];
+          }
+          return [
+            {
+              field: 'value',
+              title: '枚举值',
+              type: 'text',
+              align: 'center',
+              width: 100,
+              editConfig: {
+                enable: true,
+                component: 'Select',
+                fluid: true,
+                placeholder: '请选择枚举值',
+                options: normalizeEnumOptions(options),
+                optionLabel: 'label',
+                optionValue: 'value',
+              },
+            },
+            {
+              field: 'severity',
+              title: '标签类型',
+              type: 'text',
+              align: 'center',
+              width: 100,
+              editConfig: {
+                enable: true,
+                component: 'TagTypes',
+                class: 'col-span-full',
+                componentProps: {},
+              },
+            },
+          ] as Omit<TableColumn, 'id'>[];
+        },
+      },
+      tips: '配置枚举值要显示的标签类型',
+    },
+    {
+      fieldName: 'defaultSeverity',
+      label: '默认标签类型',
       component: 'TagTypes',
       class: 'col-span-full',
       componentProps: {},
-      tips: '在枚举数据中没有指定标签类型时，使用此类型',
+      tips: '在枚举数据没有指定标签类型时，使用此类型',
     },
   ],
   {
-    severity: 'info',
+    defaultSeverity: 'info',
+    severityMaps: [],
     dataModel: {
-      mode: 'source',
-      params: undefined,
-      responseField: '',
-      sourceId: '',
+      ...dataModel.model,
     },
   }
 );
@@ -81,12 +135,64 @@ registerTableColumn(
       componentProps: {},
     },
     {
-      fieldName: 'severity',
-      label: '标签默认类型',
+      fieldName: 'severityMaps',
+      label: '枚举显示标签类型',
+      component: 'EditorTable',
+      class: 'col-span-full',
+      componentProps: {
+        columns: async ({ values }) => {
+          const PREVIEW_ORIGIN_ID = '__data-source-preview__';
+          const dataSourceStore = useDataSourceStore();
+          let options = [];
+          try {
+            await dataSourceStore.fetchDataByModel(PREVIEW_ORIGIN_ID, values.dataModel);
+            options =
+              (await dataSourceStore.applyDataByModel(PREVIEW_ORIGIN_ID, values.dataModel)) || [];
+          } catch {
+            options = [];
+          }
+          return [
+            {
+              field: 'value',
+              title: '枚举值',
+              type: 'text',
+              align: 'center',
+              width: 100,
+              editConfig: {
+                enable: true,
+                component: 'Select',
+                fluid: true,
+                placeholder: '请选择枚举值',
+                options: normalizeEnumOptions(options),
+                optionLabel: 'label',
+                optionValue: 'value',
+              },
+            },
+            {
+              field: 'severity',
+              title: '标签类型',
+              type: 'text',
+              align: 'center',
+              width: 100,
+              editConfig: {
+                enable: true,
+                component: 'TagTypes',
+                class: 'col-span-full',
+                componentProps: {},
+              },
+            },
+          ] as Omit<TableColumn, 'id'>[];
+        },
+      },
+      tips: '配置枚举值要显示的标签类型',
+    },
+    {
+      fieldName: 'defaultSeverity',
+      label: '默认标签类型',
       component: 'TagTypes',
-      class: 'col-span-2',
+      class: 'col-span-full',
       componentProps: {},
-      tips: '在枚举数据中没有指定标签类型时，使用此类型',
+      tips: '在枚举数据没有指定标签类型时，使用此类型',
     },
     {
       fieldName: 'maxTags',
@@ -99,12 +205,10 @@ registerTableColumn(
   ],
   {
     maxTags: 2,
-    severity: 'info',
+    defaultSeverity: 'info',
+    severityMaps: [],
     dataModel: {
-      mode: 'source',
-      params: undefined,
-      responseField: '',
-      sourceId: '',
+      ...dataModel.model,
     },
   }
 );
@@ -136,6 +240,98 @@ registerTableColumn(
   {
     imageSize: 28,
     imageBorderRadius: 6,
+  }
+);
+
+// 状态列
+registerTableColumn(
+  {
+    type: 'status',
+    title: '状态',
+    single: false,
+    icon: 'CircleDot',
+    isData: true,
+    component: StatusColumn,
+  },
+  [
+    {
+      fieldName: 'dataModel',
+      label: '枚举数据',
+      component: 'DataSourcePicker',
+      class: 'col-span-full',
+      componentProps: {},
+    },
+    {
+      fieldName: 'statusMaps',
+      label: '状态显示颜色',
+      component: 'EditorTable',
+      class: 'col-span-full',
+      componentProps: {
+        columns: async ({ values }) => {
+          const PREVIEW_ORIGIN_ID = '__data-source-preview__';
+          const dataSourceStore = useDataSourceStore();
+          let options = [];
+          try {
+            await dataSourceStore.fetchDataByModel(PREVIEW_ORIGIN_ID, values.dataModel);
+            options =
+              (await dataSourceStore.applyDataByModel(PREVIEW_ORIGIN_ID, values.dataModel)) || [];
+          } catch {
+            options = [];
+          }
+          return [
+            {
+              field: 'value',
+              title: '枚举值',
+              type: 'text',
+              align: 'center',
+              width: 100,
+              editConfig: {
+                enable: true,
+                component: 'Select',
+                fluid: true,
+                placeholder: '请选择枚举值',
+                options: normalizeEnumOptions(options),
+                optionLabel: 'label',
+                optionValue: 'value',
+              },
+            },
+            {
+              field: 'color',
+              title: '颜色',
+              type: 'color',
+              align: 'center',
+              width: 100,
+              editConfig: {
+                enable: true,
+                component: 'ColorPicker',
+              },
+            },
+            {
+              field: 'animation',
+              title: '动画',
+              type: 'text',
+              align: 'center',
+              width: 100,
+              editConfig: {
+                enable: true,
+                component: 'ToggleSwitch',
+                class: 'col-span-full',
+                componentProps: {
+                  fluid: true,
+                },
+              },
+            },
+          ] as Omit<TableColumn, 'id'>[];
+        },
+      },
+      tips: '配置状态值对应的颜色和动画效果',
+    },
+  ],
+  {
+    dataModel: {
+      ...dataModel.model,
+    },
+    statusMaps: [],
   }
 );
 
