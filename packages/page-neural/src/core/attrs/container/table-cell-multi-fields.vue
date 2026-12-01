@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { NeuralIcon } from '@neural/components';
   import { nestedFormControl } from '@neural/composables/useForm';
   import {
     createMultiFieldLayout,
@@ -38,9 +39,14 @@
   const columns = computed(() => {
     const activeId = pageNeuralStore.activeContainerId;
     const cols = pageNeuralStore.getContainer(activeId)?.props?.containerModel?.columns || [];
-    return cols.filter(
-      (item: TableColumn) => DATA_COLUMN_TYPES.has(item.type) && item.type !== 'multiFields'
-    );
+    return cols
+      .filter(
+        (item: TableColumn) => DATA_COLUMN_TYPES.has(item.type) && item.type !== 'multiFields'
+      )
+      .map((item: TableColumn) => ({
+        label: item.title || '未命名',
+        value: item.id || '',
+      }));
   });
 
   /** 提交布局变更：以新根对象回写 modelValue，触发 v-model 更新 */
@@ -142,16 +148,22 @@
   <div class="flex flex-col gap-2">
     <!-- 工具条：对选中叶子拆分/追加，选中容器时设置间距 -->
     <div class="flex flex-wrap items-center gap-2">
-      <Button size="small" label="水平拆分" :disabled="!isLeafSelected" @click="splitLeaf('x')" />
-      <Button size="small" label="垂直拆分" :disabled="!isLeafSelected" @click="splitLeaf('y')" />
-      <Button size="small" label="追加行/列" :disabled="!isLeafSelected" @click="appendLeaf" />
-      <Button
-        size="small"
-        severity="danger"
-        label="删除"
-        :disabled="!isLeafSelected"
-        @click="removeLeaf"
-      />
+      <Button size="small" text :disabled="!isLeafSelected" @click="splitLeaf('x')">
+        <NeuralIcon name="StretchVertical" />
+        横向拆分
+      </Button>
+      <Button size="small" text :disabled="!isLeafSelected" @click="splitLeaf('y')">
+        <NeuralIcon name="StretchHorizontal" />
+        纵向拆分
+      </Button>
+      <Button size="small" text :disabled="!isLeafSelected" @click="appendLeaf">
+        <NeuralIcon name="Grid2x2Plus" />
+        追加子项
+      </Button>
+      <Button size="small" severity="danger" text :disabled="!isLeafSelected" @click="removeLeaf">
+        <NeuralIcon name="Delete" />
+        删除
+      </Button>
       <div v-if="isContainerSelected" class="ml-auto flex items-center gap-2">
         <span class="text-xs whitespace-nowrap text-gray-500 dark:text-gray-400">间距</span>
         <InputNumber
@@ -173,8 +185,8 @@
           class="w-40"
           :model-value="selected?.field ?? ''"
           :options="columns"
-          option-label="title"
-          option-value="id"
+          option-label="label"
+          option-value="value"
           placeholder="选择字段"
           size="small"
           :form-control="nestedFormControl"
@@ -187,7 +199,12 @@
       v-if="modelValue"
       class="flex min-h-40 rounded-md bg-gray-50 dark:border-gray-700 dark:bg-gray-900/40"
     >
-      <LayoutEditorNode :node="modelValue" :selected="selected" @select="selected = $event" />
+      <LayoutEditorNode
+        :node="modelValue"
+        :selected="selected"
+        :columns="columns"
+        @select="selected = $event"
+      />
     </div>
     <p class="text-xs text-gray-400 dark:text-gray-500">
       点击字段块后可拆分或追加，点击父容器可设置间距

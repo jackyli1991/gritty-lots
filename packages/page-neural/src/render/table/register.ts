@@ -260,7 +260,7 @@ registerTableColumn(
 registerTableColumn(
   {
     type: 'multiFields',
-    title: '多字段',
+    title: '多字段合并显示',
     single: false,
     icon: 'Columns',
     isData: true,

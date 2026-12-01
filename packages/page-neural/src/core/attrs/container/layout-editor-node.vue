@@ -7,6 +7,7 @@
   const props = defineProps<{
     node: MultiFieldLayoutNode;
     selected: MultiFieldLayoutNode | null;
+    columns: { label: string; value: string }[];
   }>();
 
   const emit = defineEmits<{
@@ -23,6 +24,12 @@
   const isChildSelected = computed(
     () => !!props.selected && props.node.children.includes(props.selected)
   );
+
+  /** 获取字段标题 */
+  function getColumnTitle(value: string | null | undefined) {
+    const column = props.columns?.find((item) => item.value === value);
+    return column?.label || value || '';
+  }
 </script>
 
 <template>
@@ -42,7 +49,7 @@
   >
     <!-- 叶子字段块：暂仅展示占位文案，字段绑定后续实现 -->
     <span v-if="isLeaf" class="truncate px-2 text-xs text-gray-400 dark:text-gray-500">
-      {{ node.field || '字段' }}
+      {{ getColumnTitle(node.field) }}
     </span>
     <!-- 递归渲染子节点 -->
     <LayoutEditorNode
@@ -50,6 +57,7 @@
       :key="index"
       :node="child"
       :selected="selected"
+      :columns="columns"
       @select="emit('select', $event)"
     />
   </div>
