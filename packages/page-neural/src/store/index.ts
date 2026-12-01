@@ -1,5 +1,6 @@
 import { createContainer } from '@neural/core/forms/container';
 import { generateSplitterNode } from '@neural/core/layout/utils';
+import { preId } from '@neural/data/preId';
 import type {
   Container,
   DataSource,
@@ -102,7 +103,7 @@ export const usePageNeuralStore = defineStore('page-neural', {
     //   }
     //   const newContainer = createContainer({
     //     ...container,
-    //     id: generateId('c'),
+    //     id: generateId(preId.container),
     //   });
     //   this.addContainer(newContainer);
     // },
@@ -194,7 +195,7 @@ export const usePageNeuralStore = defineStore('page-neural', {
       for (const panel of leafPanels) {
         // 确保 panel.containerId 有值
         if (!panel.containerId) {
-          panel.containerId = generateId('c');
+          panel.containerId = generateId(preId.container);
         }
         const containerExit = this.getContainer(panel.containerId);
         // 容器不存在才生成

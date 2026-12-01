@@ -106,14 +106,10 @@
               <div class="inline-block relative px-1.5 py-1 pb-3 overflow-hidden">
                 <Button size="small" severity="secondary" :raised="activeId === col.id">
                   <NeuralIcon :name="TYPE_ICON[col.type]" :size="14" />
-                  <span :class="['truncate font-medium', col.hide && 'line-through']"
-                    >{{ col.title || '未命名'
-                    }}{{
-                      col.field?.length
-                        ? `(${resolveFieldPrefix(col.field)}${resolveField(col.field)}${resolveFieldSuffix(col.field)})`
-                        : ''
-                    }}</span
-                  >
+                  <span :class="['truncate font-medium', col.hide && 'line-through']">
+                    {{ col.title || '未命名' }}
+                    {{ col.field?.length ? `(${resolveField(col.field)})` : '' }}
+                  </span>
                 </Button>
                 <!-- 推拽排序时若点击到↑按钮上，会阻止排序操作。增加此透明层以实现正常拖拽 -->
                 <div
@@ -162,6 +158,7 @@
   import type { FormItemProps } from '@neural/components/form';
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import { createTableColumn, getColumnSchema } from '@neural/core/forms/table-column';
+  import { preId } from '@neural/data/preId';
   import {
     ALL_TYPE_VALUES,
     TABLE_COLUMN_TYPE_LABEL,
@@ -313,7 +310,7 @@
       )
     )
       return;
-    const column: TableColumn = { ...source, id: generateId('col') };
+    const column: TableColumn = { ...source, id: generateId(preId.column) };
     model.value.splice(index + 1, 0, column);
     activeId.value = column.id;
     commit();

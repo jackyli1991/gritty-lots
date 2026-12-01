@@ -2,6 +2,7 @@ import type { FormItemProps } from '@neural/components/form';
 import type { OpenModal } from '@neural/composables/userModal';
 // import requestFormConfig from '@neural/core/forms/request';
 import { createRequest } from '@neural/core/forms/request';
+import { preId } from '@neural/data/preId';
 import { usePageNeuralStore } from '@neural/store';
 import type { DataSource } from '@neural/types';
 import { generateId } from '@neural/utils';
@@ -37,7 +38,7 @@ function handleAddDataSource(openModal: OpenModal | null) {
       submitText: '新增',
       onSubmit: (data: DataSource) => {
         const dataSource: DataSource = {
-          id: generateId('d'),
+          id: generateId(preId.data),
           ...data,
         };
         usePageNeuralStore().addDataSource(dataSource);

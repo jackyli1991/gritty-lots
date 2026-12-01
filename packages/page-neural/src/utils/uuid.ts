@@ -1,4 +1,5 @@
-import { v4 as uuidv4 } from 'uuid';
+// import { v4 as uuidv4 } from 'uuid';
+import { nanoid } from 'nanoid';
 
 /**
  * 生成一个 UUID，可选前缀
@@ -6,5 +7,6 @@ import { v4 as uuidv4 } from 'uuid';
  * @returns UUID
  */
 export function generateId(prefix = '') {
-  return prefix ? `${prefix}-${uuidv4()}` : uuidv4();
+  const id = nanoid(12);
+  return prefix ? `${prefix}${id}` : id;
 }

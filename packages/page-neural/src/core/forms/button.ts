@@ -1,5 +1,6 @@
 import type { FormItemProps } from '@neural/components/form';
 import { SEVERITY_OPTIONS } from '@neural/data/options';
+import { preId } from '@neural/data/preId';
 import type { ActionButton } from '@neural/types/table';
 import { generateId } from '@neural/utils';
 import Button from 'primevue/button';
@@ -107,7 +108,7 @@ export default {
  */
 export function createButton(): ActionButton {
   return {
-    id: generateId('button-'),
+    id: generateId(preId.button),
     content: '',
     severity: 'secondary',
     variant: 'text',

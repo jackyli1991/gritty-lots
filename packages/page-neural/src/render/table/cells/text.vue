@@ -1,9 +1,14 @@
 <script setup lang="ts">
+  import { NeuralIcon } from '@neural/components';
+  import { useNeuralToast } from '@neural/composables/useToast';
   import type { TableColumn } from '@neural/types/table';
+  import { useClipboard } from '@vueuse/core';
   import vTooltip from 'primevue/tooltip';
   import { computed, unref, type CSSProperties } from 'vue';
 
   import { useColumnData } from '../useColumnData';
+
+  const { neuralToastSuccess } = useNeuralToast();
 
   interface Props {
     /** 当前行数据 */
@@ -50,17 +55,32 @@
    */
   const tooltipValue = computed(() => {
     const text = unref(fieldData) ?? '';
-    return text ? { value: String(text), autoHide: false } : undefined;
+    return text ? { value: String(text), autoHide: false, showDelay: 500 } : undefined;
   });
+
+  /** 复制单元格显示文本（含前后缀），legacy 兜底兼容非安全上下文 */
+  const { copy } = useClipboard({ legacy: true });
+
+  function handleCopy() {
+    copy(`${prefix.value}${fieldData.value ?? ''}${suffix.value}`);
+    neuralToastSuccess('已复制');
+  }
 </script>
 
 <template>
   <span
     v-if="fieldData"
     v-tooltip.top="tooltipValue"
-    class="block"
+    class="group block"
     :class="{ truncate: rows === 1 }"
     :style="clampStyle"
-    >{{ prefix }}{{ fieldData }}{{ suffix }}</span
   >
+    {{ prefix }}{{ fieldData }}{{ suffix }}
+    <NeuralIcon
+      name="Copy"
+      :size="10"
+      class="invisible w-0 align-middle group-hover:visible group-hover:w-auto"
+      @click.stop="handleCopy"
+    />
+  </span>
 </template>

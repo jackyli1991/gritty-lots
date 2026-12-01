@@ -1,5 +1,6 @@
 import type { FormItemProps } from '@neural/components/form';
 import { getFormSchema, getFormModel } from '@neural/core/models';
+import { preId } from '@neural/data/preId';
 import type { Container } from '@neural/types';
 import { generateId } from '@neural/utils';
 import { merge } from 'lodash-es';
@@ -69,7 +70,7 @@ export function createContainer({
   props?: Container['props'];
 }): Container {
   return {
-    id: id || generateId('c'),
+    id: id || generateId(preId.container),
     name: name || '容器',
     type: 'container',
     subType,

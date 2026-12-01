@@ -163,6 +163,7 @@
   import type { FormItemProps } from '@neural/components/form';
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import buttonConfig, { createButton } from '@neural/core/forms/button';
+  import { preId } from '@neural/data/preId';
   import { vRoughUnderline } from '@neural/directives/roughUnderline';
   import SortableItem from '@neural/dnd/components/sortableItem.vue';
   import { MORE_ACTION_BTN_ID } from '@neural/types/table';
@@ -327,7 +328,7 @@
     if (index < 0 || isMoreActive.value) return;
     const source = realActions.value[index];
     if (!source) return;
-    const action: ActionModel = { ...source, id: generateId('button-') };
+    const action: ActionModel = { ...source, id: generateId(preId.button) };
     const list = [...realActions.value];
     list.splice(index + 1, 0, action);
     applyList(list);

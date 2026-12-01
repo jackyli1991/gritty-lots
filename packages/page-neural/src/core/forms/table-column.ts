@@ -1,5 +1,6 @@
 import type { FormItemProps } from '@neural/components/form';
 import { useApplyData } from '@neural/composables/useData';
+import { preId } from '@neural/data/preId';
 import {
   ALIGN_OPTIONS,
   ALL_TYPE_VALUES,
@@ -86,6 +87,12 @@ export const tableColumnSchema: FormItemProps[] = [
           : {};
       },
     },
+    dependencies: {
+      trigger: ['type'],
+      resolve: ({ values }: { values: Record<string, any> }) => ({
+        disabled: values.type === 'multiFields',
+      }),
+    },
   },
   {
     fieldName: 'width',
@@ -166,7 +173,7 @@ export function createTableColumn(type: TableColumnType): TableColumn {
   delete defaults.id;
   delete defaults.type;
   return {
-    id: generateId('col'),
+    id: generateId(preId.column),
     type,
     title: TABLE_COLUMN_TYPE_LABEL[type],
     field: [],

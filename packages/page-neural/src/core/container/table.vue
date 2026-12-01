@@ -184,6 +184,7 @@
     <!-- 操作列 -->
     <Column
       v-if="containerModel?.actionColumnConfig?.enable"
+      :key="'action-column'"
       v-bind="resolveColumnProps(containerModel.actionColumnConfig || {})"
     >
       <template #body="slotProps">

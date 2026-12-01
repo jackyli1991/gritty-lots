@@ -2,6 +2,7 @@
   import { NeuralIcon } from '@neural/components';
   import Container from '@neural/core/container/index.vue';
   import { containerOptions } from '@neural/data/options';
+  import { preId } from '@neural/data/preId';
   import { useLayoutStore } from '@neural/store/layout';
   import type { LayoutPanelNode, LayoutSplitterNode } from '@neural/types';
   import { generateId } from '@neural/utils/uuid';
@@ -292,7 +293,7 @@
   function wrapSplitter(target: LayoutSplitterNode, layout: LayoutSplitterNode['layout']) {
     const preserved: LayoutSplitterNode = {
       ...target,
-      id: generateId('l'),
+      id: generateId(preId.layout),
       children: [...target.children],
     };
 

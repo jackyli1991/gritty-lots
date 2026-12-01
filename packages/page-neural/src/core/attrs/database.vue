@@ -5,6 +5,7 @@
   import MethodTag from '@neural/core/components/MethodTag.vue';
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import { createRequest } from '@neural/core/forms/request';
+  import { preId } from '@neural/data/preId';
   import { fetchDataSource } from '@neural/render/utils/fetch';
   import { usePageNeuralStore } from '@neural/store';
   import type { DataSource } from '@neural/types';
@@ -40,7 +41,7 @@
         submitText: '新增',
         onSubmit: (data: DataSource) => {
           const dataSource: DataSource = {
-            id: generateId('d'),
+            id: generateId(preId.data),
             ...data,
           };
           pageNeuralStore.addDataSource(dataSource);
