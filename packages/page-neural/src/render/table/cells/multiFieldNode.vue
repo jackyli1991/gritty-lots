@@ -8,6 +8,7 @@
   import LinkColumn from './link.vue';
   import MultiTagColumn from './multiTag.vue';
   import ProgressColumn from './progress.vue';
+  import StatusColumn from './status.vue';
   import TagColumn from './tag.vue';
   import TextColumn from './text.vue';
 
@@ -33,6 +34,7 @@
     progress: ProgressColumn,
     tag: TagColumn,
     text: TextColumn,
+    status: StatusColumn,
   };
 
   /** 叶子字段匹配到的同表列 */
@@ -47,7 +49,7 @@
 <template>
   <div
     class="flex min-w-0 shrink-0"
-    :class="node.direction === 'x' ? 'flex-row' : 'flex-col'"
+    :class="node.direction === 'x' ? 'flex-row items-center' : 'flex-col'"
     :style="{ gap: `${node.gap}px` }"
   >
     <!-- 容器节点：递归渲染子节点 -->
@@ -61,9 +63,12 @@
       />
     </template>
     <!-- 叶子节点：按字段匹配同表列，复用该列的单元格组件 -->
-    <div v-else-if="matchedColumn && cellComponent" class="min-w-0">
-      <component :is="cellComponent" :row="row" :column="matchedColumn" />
-    </div>
+    <component
+      v-else-if="matchedColumn && cellComponent"
+      :is="cellComponent"
+      :row="row"
+      :column="matchedColumn"
+    />
     <span v-else class="min-w-0 truncate text-xs text-gray-400 dark:text-gray-500">
       {{ node.field || '-' }}
     </span>

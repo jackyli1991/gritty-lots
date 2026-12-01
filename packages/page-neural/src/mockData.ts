@@ -109,30 +109,12 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: {
-          top: 0,
-          right: 0,
-          bottom: 0,
-          left: 0,
-          style: 'solid',
-          color: '',
-        },
+        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: {
-          topLeft: 0,
-          topRight: 0,
-          bottomRight: 0,
-          bottomLeft: 0,
-        },
-        units: {
-          margin: 'px',
-          border: 'px',
-          padding: 'px',
-          width: '%',
-          height: '%',
-        },
+        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
+        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -166,30 +148,12 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: {
-          top: 0,
-          right: 0,
-          bottom: 0,
-          left: 0,
-          style: 'solid',
-          color: '',
-        },
+        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: {
-          topLeft: 0,
-          topRight: 0,
-          bottomRight: 0,
-          bottomLeft: 0,
-        },
-        units: {
-          margin: 'px',
-          border: 'px',
-          padding: 'px',
-          width: '%',
-          height: '%',
-        },
+        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
+        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -255,12 +219,12 @@ export const initialContainers: Container[] = [
                 },
                 {
                   direction: 'y',
-                  gap: 8,
+                  gap: 4,
                   field: '',
                   children: [
                     {
-                      direction: 'x',
-                      gap: 8,
+                      direction: 'y',
+                      gap: 4,
                       field: '',
                       children: [
                         {
@@ -269,17 +233,10 @@ export const initialContainers: Container[] = [
                           field: 'col-9715439e-1efd-40c9-8956-b86da220abfd',
                           children: [],
                         },
-                      ],
-                    },
-                    {
-                      direction: 'x',
-                      gap: 8,
-                      field: '',
-                      children: [
                         {
                           direction: 'x',
                           gap: 8,
-                          field: 'col-222656fa-7cdc-4bcc-88ae-dd2d4a9b3bff',
+                          field: 'col-2ef480f0-f16e-41dc-b2d9-129668b09d9e',
                           children: [],
                         },
                         {
@@ -304,8 +261,8 @@ export const initialContainers: Container[] = [
             align: 'left',
             fixed: null,
             sortable: false,
-            imageSize: 40,
-            imageBorderRadius: 6,
+            imageSize: 46,
+            imageBorderRadius: 23,
             hide: true,
           },
           {
@@ -432,11 +389,11 @@ export const initialContainers: Container[] = [
           },
           {
             id: 'col-b80efa0d-da0c-4144-99b0-5dcc2315ed26',
-            type: 'tag',
+            type: 'status',
             title: '是否展厅标签',
             field: ['is_showInStore'],
             width: 200,
-            align: 'left',
+            align: 'center',
             fixed: null,
             sortable: false,
             severity: 'info',
@@ -446,6 +403,8 @@ export const initialContainers: Container[] = [
               sourceId: 'd-d700ac0a-de65-473e-9c98-cd6e8d210244',
               referenceId: '',
             },
+            severityMaps: [],
+            statusMaps: [{ value: '1', color: 'rgba(242, 3, 223, 1)', animation: true }],
           },
           {
             id: 'col-f3adadca-a627-400a-b0b3-d072e9064210',
@@ -502,15 +461,17 @@ export const initialContainers: Container[] = [
           },
           {
             id: 'col-7dd04b09-e2f8-46e8-9960-8df256b284aa',
-            type: 'text',
+            type: 'progress',
             title: '下载次数',
-            field: [{ type: 'custom', value: '下载次数：' }, 'down_count'],
+            field: ['down_count'],
             width: 200,
             align: 'left',
             fixed: null,
             sortable: false,
-            hide: true,
+            hide: false,
             rows: 1,
+            processColors: [],
+            barHeight: 6,
           },
         ],
         emptyCellPlaceholder: '-',
@@ -605,30 +566,12 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: {
-          top: 0,
-          right: 0,
-          bottom: 0,
-          left: 0,
-          style: 'solid',
-          color: '',
-        },
+        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: {
-          topLeft: 0,
-          topRight: 0,
-          bottomRight: 0,
-          bottomLeft: 0,
-        },
-        units: {
-          margin: 'px',
-          border: 'px',
-          padding: 'px',
-          width: '%',
-          height: '%',
-        },
+        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
+        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -661,30 +604,12 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: {
-          top: 0,
-          right: 0,
-          bottom: 0,
-          left: 0,
-          style: 'solid',
-          color: '',
-        },
+        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: {
-          topLeft: 0,
-          topRight: 0,
-          bottomRight: 0,
-          bottomLeft: 0,
-        },
-        units: {
-          margin: 'px',
-          border: 'px',
-          padding: 'px',
-          width: '%',
-          height: '%',
-        },
+        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
+        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -744,6 +669,6 @@ export const initialDataSources: DataSource[] = [
     id: 'd-d700ac0a-de65-473e-9c98-cd6e8d210244',
     name: '是否绑定',
     type: 'json',
-    json: '{\n  "1": "是",\n  "0": {\n    "label": "否"\n  }\n}',
+    json: '{\n  "1": "展厅显示",\n  "0": {\n    "label": "否"\n  }\n}',
   },
 ];

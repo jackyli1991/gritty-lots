@@ -210,7 +210,6 @@
       :scrollable="true"
       editMode="cell"
       :pt="{
-        table: { style: 'min-width: 50rem' },
         column: {
           bodycell: ({ state }: any) => ({
             class: [{ 'py-0!': state['d_editing'] }],
