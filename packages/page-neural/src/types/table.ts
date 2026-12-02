@@ -2,7 +2,13 @@ import type { DataModelOptions } from '@neural/core/models/dataModel';
 import type { Component } from 'vue';
 
 /** 内置编辑组件类型 */
-export type BuiltinEditComponentType = 'InputText' | 'InputNumber' | 'Select';
+export type BuiltinEditComponentType =
+  | 'InputText'
+  | 'InputNumber'
+  | 'Select'
+  | 'ToggleSwitch'
+  | 'TagTypes'
+  | 'ColorPicker';
 
 /** 单元格编辑配置 */
 export interface TableColumnEditConfig {
@@ -11,7 +17,7 @@ export interface TableColumnEditConfig {
   /** 编辑组件：内置字符串 key，或直接传 Vue Component */
   component?: BuiltinEditComponentType | Component;
   /** Select 等组件的选项数据 */
-  options?: unknown[];
+  options?: { value: string; label: string }[];
   /** 透传给编辑组件的额外 props（如 InputNumber 的 min/max、Select 的 optionLabel 等） */
   [key: string]: unknown;
 }
@@ -146,7 +152,7 @@ export interface TableModelValue {
   // 表格列配置
   columns: TableColumn[];
   // 操作列配置
-  actionColumnConfig?: Pick<TableColumn, 'width' | 'align' | 'fixed' | 'id' | 'title'> & {
+  actionColumnConfig?: Pick<TableColumn, 'width' | 'align' | 'fixed' | 'id' | 'title' | 'tips'> & {
     showActionCount?: number;
     enable?: boolean;
   };

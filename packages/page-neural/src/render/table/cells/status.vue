@@ -57,16 +57,42 @@
 
 <template>
   <div
-    class="inline-flex items-center gap-1.5 overflow-hidden border border-gray-200 dark:border-gray-700 rounded-full px-2 py-1 leading-none"
+    class="inline-flex items-center gap-1.5 border border-gray-200 dark:border-gray-700 rounded-full px-2 py-1 leading-none"
   >
-    <span
-      class="size-2 shrink-0 rounded-full"
-      :class="[
-        statusProps.animation ? 'animate-pulse z-0' : '',
-        statusProps.color ? '' : 'bg-gray-400 dark:bg-gray-600',
-      ]"
-      :style="statusProps.color ? { backgroundColor: statusProps.color } : undefined"
-    />
+    <span class="relative size-1.5 shrink-0">
+      <!-- 背景脉冲层：从中心向外扩大发散 -->
+      <span
+        v-if="statusProps.animation"
+        class="absolute inset-0 rounded-full animate-status-pulse"
+        :class="statusProps.color ? '' : 'bg-gray-400 dark:bg-gray-600'"
+        :style="statusProps.color ? { backgroundColor: statusProps.color } : {}"
+      />
+      <!-- 前景静态圆点 -->
+      <span
+        class="absolute inset-0 rounded-full"
+        :class="statusProps.color ? '' : 'bg-gray-400 dark:bg-gray-600'"
+        :style="statusProps.color ? { backgroundColor: statusProps.color } : undefined"
+      />
+    </span>
     <span class="truncate text-[12px]">{{ text }}</span>
   </div>
 </template>
+
+<style scoped>
+  /* 状态圆点脉冲环：从中心向外放大发散，渐隐 */
+  .animate-status-pulse {
+    animation: status-pulse-ring 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    transform-origin: center;
+  }
+
+  @keyframes status-pulse-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.4;
+    }
+    100% {
+      transform: scale(2.5);
+      opacity: 0;
+    }
+  }
+</style>

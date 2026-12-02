@@ -4,6 +4,7 @@
 @props id?: string
 -->
 <script setup lang="ts">
+  import { NeuralIcon } from '@neural/components';
   import { useData } from '@neural/composables/useData';
   import { columnsHasDataModel } from '@neural/core/forms/table-column';
   import { getColumnMeta, isDataColumn } from '@neural/data/table';
@@ -19,10 +20,12 @@
   import { useDataSourceStore } from '@neural/store/dataSource';
   import type { Container } from '@neural/types';
   import type { TableColumn, TableColumnRender, TableModelValue } from '@neural/types/table';
+  import Button from 'primevue/button';
   import Column from 'primevue/column';
   import DataTable from 'primevue/datatable';
   import type { DataTablePageEvent } from 'primevue/datatable';
-  import { computed, provide, ref, watch } from 'vue';
+  import vTooltip from 'primevue/tooltip';
+  import { computed, provide, ref, watch, useTemplateRef } from 'vue';
 
   defineOptions({
     name: 'PageTableContainer',
@@ -35,6 +38,7 @@
   const props = defineProps<ContainerProps>();
 
   const dataSourceStore = useDataSourceStore();
+  const dataTableRef = useTemplateRef<typeof DataTable>('dataTable');
 
   /** 容器级配置（列 / 空文案 / 选择模式 等） */
   const containerModel = computed<TableModelValue>(
@@ -106,6 +110,15 @@
   /** 选中行（供 selectionMode 使用） */
   const selectedRows = ref<Record<string, unknown>[]>([]);
 
+  // 单选和多选选中条数
+  const selectedRowsCount = computed(() => {
+    return Array.isArray(selectedRows.value)
+      ? selectedRows.value.length
+      : selectedRows.value
+        ? 1
+        : 0;
+  });
+
   /** 数据缺省占位：字段为 undefined / null 时展示，未配置时默认 '-' */
   const emptyCellPlaceholder = computed(() => containerModel.value.emptyCellPlaceholder ?? '-');
 
@@ -118,17 +131,27 @@
   function handlePageChange(event: DataTablePageEvent) {
     fetchData(
       {
-        [pageField.value]: event.page + Number(pageStartWith.value), // PrimeVue page 从 0 开始
+        [pageField.value]: event.page + Number(pageStartWith.value),
         [pageSizeField.value]: event.rows,
       },
       { force: true }
     );
+  }
+
+  function refresh() {
+    const dt = dataTableRef.value as any;
+    // 重置到第一页，取组件内部最新 rows（用户可能在分页器上调整过每页条数）
+    dt?.resetPage?.();
+    const pageRows = dt?.d_rows ?? rows.value;
+    const page = 0 + Number(pageStartWith.value);
+    handlePageChange({ page, rows: pageRows } as DataTablePageEvent);
   }
 </script>
 
 <template>
   <DataTable
     v-if="container"
+    ref="dataTable"
     :value="data as unknown as any[]"
     v-bind="resolveTableProps(containerModel)"
     class="page-table-container h-full w-full"
@@ -139,6 +162,43 @@
     v-model:selection="selectedRows"
     @page="handlePageChange"
   >
+    <template #header>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span v-show="selectedRowsCount > 0" class="text-l font-bold"
+            >已选 {{ selectedRowsCount }} 条</span
+          >
+          <Button size="small">新增</Button>
+          <Button size="small" severity="secondary">导入</Button>
+          <Button size="small" variant="outlined">导出</Button>
+        </div>
+        <div class="flex items-center gap-3">
+          <Button
+            v-tooltip.top="{ value: '刷新' }"
+            iconOnly
+            rounded
+            severity="secondary"
+            size="small"
+            variant="outlined"
+            raised
+            @click="refresh"
+          >
+            <NeuralIcon name="RefreshCw" :size="14" />
+          </Button>
+          <Button
+            v-tooltip.top="{ value: '设置' }"
+            iconOnly
+            rounded
+            severity="secondary"
+            size="small"
+            variant="outlined"
+            raised
+          >
+            <NeuralIcon name="Settings" :size="14" />
+          </Button>
+        </div>
+      </div>
+    </template>
     <template v-if="!loading" #empty>
       <div
         class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center text-xs text-gray-400 dark:text-gray-500"
@@ -153,6 +213,9 @@
       :key="col.id"
       v-bind="resolveColumnProps(col)"
     >
+      <template v-if="col.tips" #header>
+        <NeuralIcon name="Info" v-tooltip.top="{ value: col.tips }" />
+      </template>
       <!-- 自动序号列 -->
       <template v-if="col.type === 'index'" #body="slotProps">{{ slotProps.index + 1 }}</template>
       <!-- 数据列 -->
@@ -187,6 +250,9 @@
       :key="'action-column'"
       v-bind="resolveColumnProps(containerModel.actionColumnConfig || {})"
     >
+      <template v-if="containerModel?.actionColumnConfig?.tips" #header>
+        <NeuralIcon name="Info" v-tooltip.top="{ value: containerModel.actionColumnConfig.tips }" />
+      </template>
       <template #body="slotProps">
         <ActionColumn
           :row="slotProps.data"

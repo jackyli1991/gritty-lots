@@ -122,6 +122,12 @@ export const tableColumnSchema: FormItemProps[] = [
     },
   },
   {
+    fieldName: 'tips',
+    label: '列提示',
+    component: 'Input',
+    componentProps: { placeholder: '配置表头提示信息' },
+  },
+  {
     fieldName: 'sortable',
     label: '可排序',
     component: 'ToggleSwitch',

@@ -37,6 +37,16 @@ const alignMaps = {
 };
 
 const pt = {
+  root: {
+    style: {
+      // '--p-datatable-header-border-color': 'var(--p-surface-200)',
+      // '--p-datatable-header-background': 'var(--p-surface-50)',
+      // '--p-datatable-header-border-width': 0,
+    },
+  },
+  header: {
+    // class: 'rounded-md',
+  },
   tablecontainer: {
     class: 'flex-1',
   },

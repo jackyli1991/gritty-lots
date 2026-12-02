@@ -5,6 +5,8 @@ import { createMultiFieldLayout } from '@neural/data/table';
 import { normalizeEnumOptions } from '@neural/render/utils/common';
 import { useDataSourceStore } from '@neural/store/dataSource';
 import type { TableColumn } from '@neural/types/table';
+// import { h } from 'vue';
+// import Tag from 'primevue/tag';
 
 import ColorColumn from './cells/color.vue';
 import ImageColumn from './cells/image.vue';
@@ -63,6 +65,7 @@ registerTableColumn(
           } catch {
             options = [];
           }
+          options = normalizeEnumOptions(options);
           return [
             {
               field: 'value',
@@ -70,12 +73,18 @@ registerTableColumn(
               type: 'text',
               align: 'center',
               width: 100,
+              // editorTable组件内部自定义处理
+              // renderComponent: ({ row, column }: { row: Record<string, any>; column: TableColumn }) => {
+              //   const value = row[column.field as string];
+              //   const option = options.find((m) => m.value === value);
+              //   return h('div', {}, option ? `${option?.label || ''}(${value})` : '点击编辑');
+              // },
               editConfig: {
                 enable: true,
                 component: 'Select',
                 fluid: true,
                 placeholder: '请选择枚举值',
-                options: normalizeEnumOptions(options),
+                options,
                 optionLabel: 'label',
                 optionValue: 'value',
               },
@@ -86,6 +95,11 @@ registerTableColumn(
               type: 'text',
               align: 'center',
               width: 100,
+              // editorTable组件内部自定义处理
+              // renderComponent: ({ row, column }: { row: Record<string, any>; column: TableColumn }) => {
+              //   const value = row[column.field as string];
+              //   return h(Tag, { severity: value || 'info' }, value || '点击编辑');
+              // },
               editConfig: {
                 enable: true,
                 component: 'TagTypes',
@@ -278,6 +292,7 @@ registerTableColumn(
           } catch {
             options = [];
           }
+          options = normalizeEnumOptions(options);
           return [
             {
               field: 'value',
@@ -290,7 +305,7 @@ registerTableColumn(
                 component: 'Select',
                 fluid: true,
                 placeholder: '请选择枚举值',
-                options: normalizeEnumOptions(options),
+                options,
                 optionLabel: 'label',
                 optionValue: 'value',
               },

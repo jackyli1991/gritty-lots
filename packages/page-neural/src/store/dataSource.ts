@@ -200,7 +200,7 @@ export const useDataSourceStore = defineStore('page-neural-data-source', {
         }
         // resolveCachedData 已按每一跳的 responseField 解析
         const data = resolveCachedData(state.responses, originId, dataModel, new Set());
-        console.log('applyData --------->', originId, dataModel, data);
+        // console.log('applyData --------->', originId, dataModel, data);
         return data;
       },
 
@@ -249,7 +249,7 @@ export const useDataSourceStore = defineStore('page-neural-data-source', {
       const visited = options.visited ?? new Set<string>();
       if (visited.has(originId)) return;
       visited.add(originId);
-      console.log('fetchData --------->', originId, dataModel);
+      // console.log('fetchData --------->', originId, dataModel);
 
       const requestKey = buildFetchKey(originId, dataModel, params);
       // 非强制刷新时，命中同一份数据直接复用缓存

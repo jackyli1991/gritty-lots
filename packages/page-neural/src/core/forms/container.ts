@@ -33,7 +33,7 @@ export default {
   modalConfig: {
     header: '容器配置',
     component: 'drawer',
-    class: 'w-[450px]!',
+    class: 'w-[600px]!',
     showCloseIcon: false, // 是否显示关闭弹窗图标
     collapse: {
       enable: true, // 是否启用手风琴模式

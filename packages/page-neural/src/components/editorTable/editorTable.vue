@@ -18,10 +18,13 @@
   import InputNumber from 'primevue/inputnumber';
   import InputText from 'primevue/inputtext';
   import Select from 'primevue/select';
+  import Tag from 'primevue/tag';
   import ToggleSwitch from 'primevue/toggleswitch';
-  import { computed, shallowRef, watch, type Component } from 'vue';
+  import { computed, h, shallowRef, watch, type Component } from 'vue';
 
   import NeuralIcon from '../icon';
+
+  type EditComponentMap = Partial<Record<BuiltinEditComponentType, Component>>;
 
   defineOptions({
     name: 'EditorTable',
@@ -35,6 +38,35 @@
     ColorPicker: ColorPicker,
     TagTypes: TagTypes,
     ToggleSwitch: ToggleSwitch,
+  };
+
+  // 不同的编辑类型对应的渲染函数
+  const renderComponent: EditComponentMap = {
+    Select: ({ row, column }: { row: Record<string, any>; column: TableColumn }) => {
+      const value = row[column.field as string];
+      const option = column.editConfig?.options?.find(
+        (m: { value: string; label: string }) => m.value === value
+      );
+      return h('div', {}, option ? `${option?.label || ''}(${value})` : '点击编辑');
+    },
+    TagTypes: ({ row, column }: { row: Record<string, any>; column: TableColumn }) => {
+      const value = row[column.field as string];
+      return h(Tag, { severity: value || 'info' }, value || '点击编辑');
+    },
+    ToggleSwitch: ({ row, column }: { row: Record<string, any>; column: TableColumn }) => {
+      const value = row[column.field as string];
+      return h('span', {}, value ? '开启' : '关闭');
+    },
+  };
+
+  // 获取列对应的渲染组件
+  // 优先级：列配置 > editorTable内置 > 默认内置组件
+  const getRenderComponent = (col: TableColumn) => {
+    return (
+      col.renderComponent ||
+      renderComponent[col.editConfig?.component as BuiltinEditComponentType] ||
+      getColumnMeta(col.type)?.component
+    );
   };
 
   /** 编辑配置中需要剥离的字段，不作为 props 透传给编辑组件 */
@@ -200,7 +232,7 @@
     <div class="mb-2 flex justify-end">
       <Button size="small" severity="secondary" outlined @click="addRow">
         <NeuralIcon name="Plus" :size="12" class="shrink-0" />
-        添加行
+        添加
       </Button>
     </div>
     <DataTable
@@ -208,6 +240,7 @@
       :value="modelValue"
       class="page-table-container h-full w-full"
       :scrollable="true"
+      showGridlines
       editMode="cell"
       :pt="{
         column: {
@@ -240,8 +273,8 @@
         <template #body="slotProps">
           <!-- 非编辑模式：复用现有列类型的自定义渲染组件 -->
           <component
-            v-if="getColumnMeta(col.type)?.component"
-            :is="getColumnMeta(col.type)!.component"
+            v-if="getRenderComponent(col)"
+            :is="getRenderComponent(col)"
             :row="slotProps.data"
             :column="col"
           />

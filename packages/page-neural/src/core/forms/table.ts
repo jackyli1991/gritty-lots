@@ -10,7 +10,7 @@ import {
 import type { TableModelValue } from '@neural/types/table';
 import { z } from 'zod';
 
-const excludeFields = ['type', 'field', 'sortable'];
+const excludeFields = ['type', 'field', 'sortable', 'hide'];
 
 const schema: FormItemProps[] = [
   {

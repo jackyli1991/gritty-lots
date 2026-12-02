@@ -169,7 +169,7 @@ export const initialContainers: Container[] = [
         mode: 'source',
         sourceId: 'd-ebf0f2e6-dfe9-4f5e-a726-793ee1e54167',
         responseField: 'items',
-        params: { min_down_count: 1, min_pi_item_count: 1 },
+        params: {},
       },
       containerModel: {
         size: 'large',
@@ -179,7 +179,7 @@ export const initialContainers: Container[] = [
         columns: [
           {
             id: 'col-51be714f-1e48-4128-8998-11d267e8cdf4',
-            type: 'multiSelection',
+            type: 'selection',
             title: '多选列',
             field: [],
             width: 60,

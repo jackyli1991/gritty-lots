@@ -27,5 +27,5 @@
 </script>
 
 <template>
-  <img :src="fieldData" alt="" :style="imageStyle" />
+  <img class="shadow" :src="fieldData" alt="" :style="imageStyle" />
 </template>

@@ -69,8 +69,8 @@ export const ALIGN_OPTIONS: { label: string; value: TableColumnAlign }[] = [
 
 // 列固定选项
 export const FIXED_OPTIONS: { label: string; value: TableColumnFixed }[] = [
-  { label: '左固定', value: 'left' },
-  { label: '右固定', value: 'right' },
+  { label: '在左侧', value: 'left' },
+  { label: '在右侧', value: 'right' },
 ];
 
 // 标签类型选项
