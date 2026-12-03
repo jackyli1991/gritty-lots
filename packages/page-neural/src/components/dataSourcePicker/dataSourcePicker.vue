@@ -4,9 +4,9 @@
   import ObjectEditor from '@neural/components/objectEditor';
   import { nestedFormControl } from '@neural/composables/useForm';
   import MethodTag from '@neural/core/components/MethodTag.vue';
-  import type { DataModelMode, DataModelOptions } from '@neural/core/models/dataModel';
   import { usePageNeuralStore } from '@neural/store';
   import { resolveDataModelMode, useDataSourceStore } from '@neural/store/dataSource';
+  import type { DataModelMode, DataModelOptions } from '@neural/types';
   import type { Container, DataSource, LayoutSplitterNode } from '@neural/types';
   import Button from 'primevue/button';
   import Dialog from 'primevue/dialog';

@@ -1,0 +1,260 @@
+<!--
+表格容器（渲染层）
+基于 PrimeVue DataTable 的基座，列由配置动态渲染
+-->
+<script setup lang="ts">
+  import { NeuralIcon } from '@neural/components';
+  import { useData } from '@neural/composables/useData';
+  import { getColumnMeta, isDataColumn } from '@neural/data/table';
+  import ActionColumn from '@neural/render/table/cells/action/index.vue';
+  import {
+    resolveColumnProps,
+    resolveSelectionMode,
+    resolveTableProps,
+    resolveFieldOriginData,
+    resolveFieldPrefix,
+    resolveFieldSuffix,
+  } from '@neural/render/utils/table';
+  import { useDataSourceStore } from '@neural/store/dataSource';
+  import type { Container } from '@neural/types';
+  import type { TableColumn, TableColumnRender, TableModelValue } from '@neural/types/table';
+  import Button from 'primevue/button';
+  import Column from 'primevue/column';
+  import DataTable from 'primevue/datatable';
+  import type { DataTablePageEvent } from 'primevue/datatable';
+  import vTooltip from 'primevue/tooltip';
+  import { computed, provide, ref, watch, useTemplateRef } from 'vue';
+
+  defineOptions({
+    name: 'PageTableContainer',
+  });
+
+  interface ContainerProps {
+    container: Container;
+  }
+
+  const props = defineProps<ContainerProps>();
+
+  const dataSourceStore = useDataSourceStore();
+  const dataTableRef = useTemplateRef<typeof DataTable>('dataTable');
+
+  /** 容器级配置（列 / 空文案 / 选择模式 等） */
+  const containerModel = computed<TableModelValue>(
+    () => (props.container?.props.containerModel as TableModelValue) || ({} as TableModelValue)
+  );
+
+  const pageField = computed(() => containerModel.value.pageField || 'page');
+  const pageSizeField = computed(() => containerModel.value.pageSizeField || 'pageSize');
+  const totalField = computed(() => containerModel.value.totalField || 'total');
+  const rows = computed(() => containerModel.value.rows || 10);
+  const pageStartWith = computed(() => containerModel.value.pageStartWith || 0);
+
+  /** 总记录数 */
+  const totalRecords = computed<number>(() => {
+    if (!totalField.value) return 0;
+    return getExtraFieldData(totalField.value) ?? 0;
+  });
+
+  const { data, loading, getExtraFieldData, fetchData } = useData(props.container, {
+    params: () => ({
+      [pageField.value]: pageStartWith.value,
+      [pageSizeField.value]: rows.value,
+    }),
+  });
+
+  /** 列配置数组 */
+  const columns = computed<TableColumn[]>(() => containerModel.value.columns || []);
+
+  /** 表格层统一预取列数据源，单元格只读缓存，避免每个单元格重复请求 */
+  watch(
+    columns,
+    (list) => {
+      list.forEach((col) => {
+        // 渲染层：直接判断 col.dataModel 是否存在（不需要 columnsHasDataModel Set）
+        if (!col.dataModel) return;
+        void dataSourceStore.fetchDataByModel(col.id, col.dataModel);
+      });
+    },
+    { immediate: true, deep: true }
+  );
+
+  /** 每个配置了数据源的列，按列 id 读取一次解析结果，供单元格直接消费 */
+  const columnDataMap = computed<Record<string, Record<string, any> | null>>(() => {
+    const map: Record<string, Record<string, any> | null> = {};
+    columns.value.forEach((col) => {
+      if (!col.dataModel) return;
+      map[col.id] = dataSourceStore.applyDataByModel(col.id, col.dataModel);
+    });
+    return map;
+  });
+
+  /** 渲染用列：仅给带数据源的列注入 options，其余列保持原引用以减少重渲染 */
+  const renderColumns = computed<TableColumnRender[]>(() =>
+    columns.value.map((col) => {
+      if (!(col.id in columnDataMap.value)) return col;
+      return { ...col, options: columnDataMap.value[col.id] };
+    })
+  );
+
+  /** 供单元格（如多字段列）按字段反查同表列配置及其单元格组件 */
+  provide('page-table-columns', renderColumns);
+
+  /** 映射到 DataTable 的 selectionMode prop */
+  const selectionMode = computed(() => resolveSelectionMode(columns.value));
+
+  /** 选中行（供 selectionMode 使用） */
+  const selectedRows = ref<Record<string, unknown>[]>([]);
+
+  // 单选和多选选中条数
+  const selectedRowsCount = computed(() => {
+    return Array.isArray(selectedRows.value)
+      ? selectedRows.value.length
+      : selectedRows.value
+        ? 1
+        : 0;
+  });
+
+  /** 数据缺省占位：字段为 undefined / null 时展示，未配置时默认 '-' */
+  const emptyCellPlaceholder = computed(() => containerModel.value.emptyCellPlaceholder ?? '-');
+
+  /** 字段值是否为空：undefined / null / '' 视为空 */
+  function isEmptyFieldValue(value: unknown): boolean {
+    return value === undefined || value === null || value === '';
+  }
+
+  /** 分页改变时触发 */
+  function handlePageChange(event: DataTablePageEvent) {
+    fetchData(
+      {
+        [pageField.value]: event.page + Number(pageStartWith.value),
+        [pageSizeField.value]: event.rows,
+      },
+      { force: true }
+    );
+  }
+
+  function refresh() {
+    const dt = dataTableRef.value as any;
+    // 重置到第一页，取组件内部最新 rows（用户可能在分页器上调整过每页条数）
+    dt?.resetPage?.();
+    const pageRows = dt?.d_rows ?? rows.value;
+    const page = 0 + Number(pageStartWith.value);
+    handlePageChange({ page, rows: pageRows } as DataTablePageEvent);
+  }
+</script>
+
+<template>
+  <DataTable
+    v-if="container"
+    ref="dataTable"
+    :value="data as unknown as any[]"
+    v-bind="resolveTableProps(containerModel)"
+    class="page-table-container h-full w-full"
+    :loading="loading"
+    :first="0"
+    :totalRecords="totalRecords"
+    :selection-mode="selectionMode"
+    v-model:selection="selectedRows"
+    @page="handlePageChange"
+  >
+    <template #header>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span v-show="selectedRowsCount > 0" class="text-l font-bold"
+            >已选 {{ selectedRowsCount }} 条</span
+          >
+          <Button size="small">新增</Button>
+          <Button size="small" severity="secondary">导入</Button>
+          <Button size="small" variant="outlined">导出</Button>
+        </div>
+        <div class="flex items-center gap-3">
+          <Button
+            v-tooltip.top="{ value: '刷新' }"
+            iconOnly
+            rounded
+            severity="secondary"
+            size="small"
+            variant="outlined"
+            raised
+            @click="refresh"
+          >
+            <NeuralIcon name="RefreshCw" :size="14" />
+          </Button>
+          <Button
+            v-tooltip.top="{ value: '设置' }"
+            iconOnly
+            rounded
+            severity="secondary"
+            size="small"
+            variant="outlined"
+            raised
+          >
+            <NeuralIcon name="Settings" :size="14" />
+          </Button>
+        </div>
+      </div>
+    </template>
+    <template v-if="!loading" #empty>
+      <div
+        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center text-xs text-gray-400 dark:text-gray-500"
+      >
+        {{ containerModel.emptyText }}
+      </div>
+    </template>
+
+    <!-- 动态列：按配置顺序渲染，属性映射由 resolveColumnProps 统一处理 -->
+    <Column
+      v-for="col in renderColumns.filter((col) => !col.hide)"
+      :key="col.id"
+      v-bind="resolveColumnProps(col)"
+    >
+      <template v-if="col.tips" #header>
+        <NeuralIcon name="Info" v-tooltip.top="{ value: col.tips }" />
+      </template>
+      <!-- 自动序号列 -->
+      <template v-if="col.type === 'index'" #body="slotProps">{{ slotProps.index + 1 }}</template>
+      <!-- 数据列 -->
+      <template v-else-if="isDataColumn(col.type)" #body="slotProps">
+        <!-- 字段为 undefined / null / '' 时展示缺省占位 -->
+        <!-- multiField 列没有绑定字段 -->
+        <template
+          v-if="
+            col.type !== 'multiFields' &&
+            isEmptyFieldValue(resolveFieldOriginData(slotProps.data, col.field))
+          "
+        >
+          {{ emptyCellPlaceholder }}
+        </template>
+        <!-- 列类型注册了渲染组件时，用组件渲染自定义单元格 -->
+        <component
+          v-else-if="getColumnMeta(col.type)?.component"
+          :is="getColumnMeta(col.type)!.component"
+          :row="slotProps.data"
+          :column="col"
+        />
+        <template v-else>
+          {{ resolveFieldPrefix(col.field) }}
+          {{ resolveFieldOriginData(slotProps.data, col.field) }}
+          {{ resolveFieldSuffix(col.field) }}
+        </template>
+      </template>
+    </Column>
+    <!-- 操作列 -->
+    <Column
+      v-if="containerModel?.actionColumnConfig?.enable"
+      :key="'action-column'"
+      v-bind="resolveColumnProps(containerModel.actionColumnConfig || {})"
+    >
+      <template v-if="containerModel?.actionColumnConfig?.tips" #header>
+        <NeuralIcon name="Info" v-tooltip.top="{ value: containerModel.actionColumnConfig.tips }" />
+      </template>
+      <template #body="slotProps">
+        <ActionColumn
+          :row="slotProps.data"
+          :column="containerModel.actionColumnConfig || {}"
+          :actionBtns="containerModel.actionBtns || []"
+        />
+      </template>
+    </Column>
+  </DataTable>
+</template>

@@ -1,4 +1,4 @@
-import type { DataModelOptions, DataModelMode } from '@neural/core/models/dataModel';
+import type { DataModelOptions, DataModelMode } from '@neural/types';
 import { getObjectValueByPath } from '@neural/utils';
 
 /** 解析数据模型的获取方式 */

@@ -1,5 +1,6 @@
-import type { DataModelOptions } from '@neural/core/models/dataModel';
 import type { Component } from 'vue';
+
+import type { DataModelOptions } from './dataModel';
 
 /** 内置编辑组件类型 */
 export type BuiltinEditComponentType =

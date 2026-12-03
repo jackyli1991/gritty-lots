@@ -1,5 +1,5 @@
-import type { DataModelOptions } from '@neural/core/models/dataModel';
 import { useDataSourceStore } from '@neural/store/dataSource';
+import type { DataModelOptions } from '@neural/types';
 import type { Container } from '@neural/types';
 import type { TableColumn } from '@neural/types/table';
 import { getObjectValueByPath } from '@neural/utils';

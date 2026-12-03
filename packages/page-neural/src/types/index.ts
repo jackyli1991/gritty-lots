@@ -1,5 +1,7 @@
 import type { DragEndEvent } from '@dnd-kit/vue';
 
+export * from './dataModel';
+
 export interface ModalOptions {
   header: string; // 标题
   position?: string; // 位置 'left' | 'right' | 'top' | 'bottom'

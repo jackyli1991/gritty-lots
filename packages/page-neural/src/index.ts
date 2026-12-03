@@ -8,12 +8,14 @@ import ToastService from 'primevue/toastservice';
 import { NeuralGraph } from './core/index';
 import { registerTableColumn } from './core/tools/registerTableColumn.ts';
 import { mergeI18nMessages } from './i18n/index.ts';
+import NeuralRender from './render/index.vue';
 /* oxlint-disable import/no-unassigned-import */
 import './render/table/register';
 
 export default {
   install(app: any, options: any) {
     app.component('GrittyNeuralGraph', NeuralGraph);
+    app.component('GrittyNeuralRender', NeuralRender);
 
     // 子组件异常兜底开关：options.debug 显式优先，否则跟随开发环境
     const logErrors = options?.debug ?? import.meta.env.DEV;
@@ -82,3 +84,6 @@ export default {
 // 注册表格列
 export { registerTableColumn };
 export type { TableColumnMeta } from './data/table';
+
+// 渲染层入口（纯渲染，无编辑能力）
+export { NeuralRender };

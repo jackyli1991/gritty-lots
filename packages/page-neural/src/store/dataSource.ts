@@ -1,7 +1,7 @@
-import type { DataModelOptions } from '@neural/core/models/dataModel';
 import { fetchDataSource } from '@neural/render/utils/fetch';
 import { pickByResponseField, resolveDataModelMode } from '@neural/render/utils/shared';
 import { usePageNeuralStore } from '@neural/store';
+import type { DataModelOptions } from '@neural/types';
 import { defineStore } from 'pinia';
 
 // 从 shared.ts 重新导出，统一由本模块对外提供数据模型相关工具与类型

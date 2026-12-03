@@ -1,9 +1,11 @@
 <script setup lang="ts">
-  import { getPanelSplitter, panelFlexStyle } from '@neural/core/layout/utils';
+  import Container from '@neural/render/container/index.vue';
   import { usePageNeuralStore } from '@neural/store';
   import type { LayoutSplitterNode } from '@neural/types';
   import { storeToRefs } from 'pinia';
   import { computed } from 'vue';
+
+  import { getPanelSplitter, panelFlexStyle } from './utils';
 
   // 布局运行时渲染：按布局树数据以 flex 布局纯展示（无编辑交互），编辑态见 core/layout
   defineOptions({ name: 'LayoutRender' });
@@ -30,6 +32,8 @@
     >
       <!-- 嵌套分隔器：递归渲染 -->
       <LayoutRender v-if="getPanelSplitter(panel)" :node="getPanelSplitter(panel)!" />
+      <!-- 叶子面板：渲染对应的根容器（容器内部会递归渲染 children 子树） -->
+      <Container v-else-if="panel.containerId" :id="panel.containerId" />
     </div>
   </div>
 </template>

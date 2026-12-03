@@ -1,123 +1,160 @@
 <script setup lang="ts">
-  import { DragDropProvider } from '@dnd-kit/vue';
-  // import { useAttrConfig } from '@neural/composables/useAttrConfig';
-  import { useModal } from '@neural/composables/userModal';
-  import { crud } from '@neural/core/crud';
-  import { formMaps } from '@neural/core/forms';
-  import DragMonitorPanel from '@neural/dnd/components/dragMonitorPanel.vue';
-  import DragOverlay from '@neural/dnd/components/dragOverlay.vue';
-  import { usePageNeuralStore } from '@neural/store';
-  // import Container from '@neural/render/container/index.vue';
-  import { useLayoutStore } from '@neural/store/layout';
-  // import { Background } from '@vue-flow/background';
-  // import { Controls } from '@vue-flow/controls';
-  // import { VueFlow } from '@vue-flow/core';
-  // import { MiniMap } from '@vue-flow/minimap';
-  import type { DragNodeOptions } from '@neural/types';
-  import { useClipboard } from '@vueuse/core';
-  import Button from 'primevue/button';
-  import Toast from 'primevue/toast';
-  import { provide, unref } from 'vue';
+  import { LayoutGrid, Plus, Save, Settings, Trash2 } from '@lucide/vue';
+  import type { MenuItem } from 'primevue/menuitem';
+  import SpeedDial from 'primevue/speeddial';
+  import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 
-  import ConfirmDialog from './confirmDialog.vue';
-  import { initPageNeural } from './init';
-  import Layout from './layout/index.vue';
-  import LayersTogger from './layout/layers-togger.vue';
-  import MiniMaps from './layout/mini-maps.vue';
-  import ContainerToolbar from './toolbars/container.vue';
-  import MaterialToolbar from './toolbars/material.vue';
-  import PageToolbar from './toolbars/page.vue';
+  defineOptions({ name: 'NeuralGraph' });
 
-  const { createNode } = crud();
-  const pageNeuralStore = usePageNeuralStore();
-  const layoutStore = useLayoutStore();
+  /** 悬浮球与视口边缘的安全间距（px） */
+  const EDGE_GAP = 24;
+  /** 位移超过该阈值才判定为拖拽，避免误伤点击（px） */
+  const DRAG_THRESHOLD = 4;
 
-  const { openModal, ModalEl } = useModal({
-    formMaps,
-    store: pageNeuralStore,
+  /** 悬浮容器位置：position: fixed 的 left / top */
+  const pos = reactive({ x: 0, y: 0 });
+  /** 悬浮容器尺寸：用于边界限制与展开方向计算 */
+  const size = reactive({ w: 0, h: 0 });
+  /** 视口尺寸：随窗口变化更新 */
+  const viewport = reactive({ w: window.innerWidth, h: window.innerHeight });
+  /** 首帧定位完成前隐藏，避免左上角闪现 */
+  const ready = ref(false);
+
+  const floatRef = ref<HTMLElement | null>(null);
+
+  /** 图标映射：菜单项的 icon 存键名，模板中按名取组件 */
+  const iconMap = { LayoutGrid, Plus, Save, Settings, Trash2 } as const;
+  type IconName = keyof typeof iconMap;
+
+  // 功能菜单：先占位，后续接入新增容器 / 布局 / 保存等编辑能力
+  const noop = () => {};
+
+  const items = [
+    { label: '新增容器', icon: 'Plus', command: noop },
+    { label: '布局样式', icon: 'LayoutGrid', command: noop },
+    { label: '保存', icon: 'Save', command: noop },
+    { label: '设置', icon: 'Settings', command: noop },
+    { label: '删除', icon: 'Trash2', command: noop },
+  ] as (MenuItem & { icon: IconName })[];
+
+  /** 展开方向随水平位置翻转：靠右向上左展开，靠左向上右展开 */
+  const direction = computed(() => (pos.x + size.w / 2 < viewport.w / 2 ? 'up-right' : 'up-left'));
+
+  /** 数值限制在 [min, max] 区间 */
+  function clamp(value: number, min: number, max: number) {
+    return Math.min(Math.max(value, min), Math.max(min, max));
+  }
+
+  /** 初次挂载：定位到视口右下角 */
+  function initPosition() {
+    const el = floatRef.value;
+    if (!el) return;
+    size.w = el.offsetWidth;
+    size.h = el.offsetHeight;
+    pos.x = viewport.w - size.w - EDGE_GAP;
+    pos.y = viewport.h - size.h - EDGE_GAP;
+    ready.value = true;
+  }
+
+  /** 窗口尺寸变化：同步视口并保证悬浮球不越界 */
+  function onResize() {
+    viewport.w = window.innerWidth;
+    viewport.h = window.innerHeight;
+    const el = floatRef.value;
+    if (el) {
+      size.w = el.offsetWidth || size.w;
+      size.h = el.offsetHeight || size.h;
+    }
+    pos.x = clamp(pos.x, 0, viewport.w - size.w);
+    pos.y = clamp(pos.y, 0, viewport.h - size.h);
+  }
+
+  // ---------- 拖拽 ----------
+
+  const dragging = ref(false);
+  let hasMoved = false;
+  let dragStart = { x: 0, y: 0 };
+  let dragOrigin = { x: 0, y: 0 };
+
+  function onPointerDown(event: PointerEvent) {
+    if (event.button !== 0) return;
+
+    dragging.value = true;
+    hasMoved = false;
+    dragStart = { x: event.clientX, y: event.clientY };
+    dragOrigin = { x: pos.x, y: pos.y };
+
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+  }
+
+  function onPointerMove(event: PointerEvent) {
+    if (!dragging.value) return;
+
+    const dx = event.clientX - dragStart.x;
+    const dy = event.clientY - dragStart.y;
+
+    // 未超过阈值：仍视为点击，不移动
+    if (!hasMoved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+    hasMoved = true;
+
+    pos.x = clamp(dragOrigin.x + dx, 0, viewport.w - size.w);
+    pos.y = clamp(dragOrigin.y + dy, 0, viewport.h - size.h);
+  }
+
+  function onPointerUp() {
+    dragging.value = false;
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerUp);
+    // 延后重置，保证紧随其后的 click 仍会被拦截
+    setTimeout(() => {
+      hasMoved = false;
+    }, 0);
+  }
+
+  /** 拖拽结束后的 click 直接拦截，避免误触展开菜单 */
+  function onClickCapture(event: MouseEvent) {
+    if (!hasMoved) return;
+    event.stopPropagation();
+    event.preventDefault();
+  }
+
+  onMounted(() => {
+    window.addEventListener('resize', onResize);
+    void nextTick(initPosition);
   });
 
-  // 同步初始化默认页面与布局（必须在 Layout 渲染前完成）
-  initPageNeural(pageNeuralStore);
-  // 向所有后代容器组件注入打开弹窗的方法，避免各层级重复创建弹窗实例
-  provide('neural-modal', openModal);
-
-  // const { attrConfigEl } = useAttrConfig({
-  //   formMaps,
-  //   store: pageNeuralStore,
-  // });
-
-  // 拖拽到容器
-  function handleDroppedIn(data: Omit<DragNodeOptions, 'type'>) {
-    createNode({
-      type: 'container',
-      source: data.source,
-      target: data.target,
-    });
-  }
-
-  const { copy } = useClipboard();
-
-  function copyMockData() {
-    const source = `
-import type { Container, LayoutSplitterNode, Page, DataSource } from '@neural/types';
-
-// 页面
-export const initialPages: Page[] = ${JSON.stringify(unref(pageNeuralStore.pages))}
-
-// 布局
-export const initialLayouts: LayoutSplitterNode[] = ${JSON.stringify(unref(pageNeuralStore.layouts))}
-
-// 容器
-export const initialContainers: Container[] = ${JSON.stringify(unref(pageNeuralStore.containers))}
-
-// 数据源
-export const initialDataSources: DataSource[] = ${JSON.stringify(unref(pageNeuralStore.dataSources))}
-`;
-    copy(source);
-  }
+  onBeforeUnmount(() => {
+    window.removeEventListener('resize', onResize);
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerUp);
+  });
 </script>
 
 <template>
-  <DragDropProvider>
-    <div class="page-neural-graph w-full h-full flex flex-col relative overflow-hidden">
-      <!-- 顶部工具栏 -->
-      <div class="pb-2 flex justify-between items-center gap-2">
-        <div class="flex items-center gap-4">
-          <!-- 切换页面 -->
-          <PageToolbar />
-          <!-- 容器编辑 -->
-          <template v-if="layoutStore.locked">
-            <MaterialToolbar />
-            <ContainerToolbar />
-          </template>
-        </div>
-        <div>
-          <Button size="small" @click="copyMockData">保存(一键mock)</Button>
-        </div>
-      </div>
-      <!-- 内容区域 -->
-      <div class="flex-1 flex overflow-hidden relative">
-        <Layout />
-      </div>
-      <!-- 底部状态栏 -->
-      <div class="p-1 flex justify-between items-center">
-        <!-- 拖拽监控 -->
-        <DragMonitorPanel @droppedIn="handleDroppedIn" />
-        <div class="flex items-center gap-1">
-          <!-- 图层与属性面板切换按钮 -->
-          <LayersTogger />
-          <!-- 布局缩略图：展示布局树层级关系 -->
-          <MiniMaps />
-        </div>
-      </div>
-      <!-- 所有confirm dialog落地 -->
-      <ConfirmDialog />
-      <!-- 所有toast落地 -->
-      <Toast />
-      <!-- 所有modal落地 -->
-      <component :is="ModalEl" />
-    </div>
-    <DragOverlay />
-  </DragDropProvider>
+  <div
+    ref="floatRef"
+    class="fixed z-50 touch-none"
+    :class="dragging ? 'cursor-grabbing' : 'cursor-grab'"
+    :style="{
+      left: `${pos.x}px`,
+      top: `${pos.y}px`,
+      visibility: ready ? 'visible' : 'hidden',
+    }"
+    @pointerdown="onPointerDown"
+    @click.capture="onClickCapture"
+  >
+    <SpeedDial :model="items" :direction="direction">
+      <template #itemicon="{ item }">
+        <component
+          :is="iconMap[item.icon as IconName]"
+          v-if="iconMap[item.icon as IconName]"
+          :size="16"
+        />
+      </template>
+    </SpeedDial>
+  </div>
 </template>
