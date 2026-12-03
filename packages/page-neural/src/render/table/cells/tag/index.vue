@@ -4,7 +4,7 @@
   import Tag from 'primevue/tag';
   import { computed } from 'vue';
 
-  import { useColumnData } from '../useColumnData';
+  import { useColumnData } from '../../useColumnData';
 
   interface Props {
     /** 当前行数据 */

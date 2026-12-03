@@ -186,6 +186,7 @@ export const initialContainers: Container[] = [
             align: 'center',
             fixed: 'left',
             sortable: false,
+            hide: true,
           },
           {
             id: 'col-fb37e745-b0b3-4615-a6fc-29a5fb276812',

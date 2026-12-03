@@ -3,14 +3,14 @@
   import type { Component } from 'vue';
   import { computed } from 'vue';
 
-  import ColorColumn from './color.vue';
-  import ImageColumn from './image.vue';
-  import LinkColumn from './link.vue';
-  import MultiTagColumn from './multiTag.vue';
-  import ProgressColumn from './progress.vue';
-  import StatusColumn from './status.vue';
-  import TagColumn from './tag.vue';
-  import TextColumn from './text.vue';
+  import ColorColumn from '../color/index.vue';
+  import ImageColumn from '../image/index.vue';
+  import LinkColumn from '../link/index.vue';
+  import MultiTagColumn from '../multiTag/index.vue';
+  import ProgressColumn from '../progress/index.vue';
+  import StatusColumn from '../status/index.vue';
+  import TagColumn from '../tag/index.vue';
+  import TextColumn from '../text/index.vue';
 
   defineOptions({ name: 'MultiFieldNode' });
 

@@ -6,7 +6,7 @@
   import vTooltip from 'primevue/tooltip';
   import { computed, unref, type CSSProperties } from 'vue';
 
-  import { useColumnData } from '../useColumnData';
+  import { useColumnData } from '../../useColumnData';
 
   const { neuralToastSuccess } = useNeuralToast();
 

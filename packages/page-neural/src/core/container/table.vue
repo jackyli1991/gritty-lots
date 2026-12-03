@@ -8,7 +8,7 @@
   import { useData } from '@neural/composables/useData';
   import { columnsHasDataModel } from '@neural/core/forms/table-column';
   import { getColumnMeta, isDataColumn } from '@neural/data/table';
-  import ActionColumn from '@neural/render/table/cells/action.vue';
+  import ActionColumn from '@neural/render/table/cells/action/index.vue';
   import {
     resolveColumnProps,
     resolveSelectionMode,

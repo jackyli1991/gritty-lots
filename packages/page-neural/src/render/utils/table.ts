@@ -177,6 +177,8 @@ export function resolveTableProps(model: TableModelValue) {
 
   return {
     pt,
+    metaKeySelection: true,
+    dataKey: 'id',
     scrollable: true,
     lazy: true,
     scrollHeight: 'flex',
