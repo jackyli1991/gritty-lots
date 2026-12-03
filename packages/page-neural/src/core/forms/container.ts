@@ -32,7 +32,7 @@ export default {
   // 弹窗配置
   modalConfig: {
     header: '容器配置',
-    component: 'drawer',
+    component: 'window',
     class: 'w-[600px]!',
     showCloseIcon: false, // 是否显示关闭弹窗图标
     collapse: {

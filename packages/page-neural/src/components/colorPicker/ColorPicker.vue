@@ -5,7 +5,7 @@
         <InputColorTransparencyGrid />
         <InputColorSwatchBackground />
       </InputColorSwatch>
-      <Popover ref="op">
+      <Popover ref="op" :appendTo="appendTo">
         <div class="w-50 space-y-2">
           <InputColorArea>
             <InputColorAreaBackground />
@@ -52,6 +52,7 @@
   import type { DefineComponent } from 'vue';
   import { computed, useTemplateRef } from 'vue';
 
+  import { useOverlayAppendTo } from '../../composables/useOverlayAppendTo';
   import NeuralIcon from '../icon';
 
   interface Props {
@@ -91,6 +92,9 @@
     }
   });
   const op = useTemplateRef<DefineComponent<typeof Popover>>('op');
+
+  // 独立窗口模式下把覆盖层渲染到新窗口内，未提供时保持默认 body
+  const appendTo = useOverlayAppendTo();
 
   const handleClick = (e: MouseEvent) => {
     op.value?.toggle(e);

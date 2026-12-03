@@ -5,7 +5,15 @@ export interface ModalOptions {
   position?: string; // 位置 'left' | 'right' | 'top' | 'bottom'
   showCloseIcon?: boolean; // 是否显示关闭图标
   class?: string; // 自定义类名
-  component: string; // 组件类型 drawer-抽屉 dialog-弹窗组件
+  component: string; // 组件类型 drawer-抽屉 dialog-弹窗组件 window-独立窗口
+  // 独立窗口配置（component 为 window 时生效）
+  window?: {
+    width?: number; // 窗口宽度，默认 420
+    height?: number; // 窗口高度，默认 800
+    title?: string; // 窗口标题，缺省取 header
+  };
+  // 独立窗口不可用（不支持 / 被拦截 / 非用户手势）时的降级载体，默认 drawer
+  windowFallback?: 'drawer' | 'dialog';
   collapse?: {
     enable?: boolean; // 是否启用手风琴模式
     defaultCollapsed?: boolean; // 默认是否折叠

@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-2 bg-white rounded-md border border-gray-200 dark:border-gray-700">
+  <div class="flex flex-col gap-2 rounded-md border border-gray-200 dark:border-gray-700">
     <!-- 顶部工具条：添加按钮 -->
     <div
       class="flex shrink-0 items-center justify-between gap-2 p-2 border-b border-gray-200 dark:border-gray-700"

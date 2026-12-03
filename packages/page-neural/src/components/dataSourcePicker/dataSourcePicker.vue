@@ -18,6 +18,8 @@
   import TreeSelect from 'primevue/treeselect';
   import { computed, provide, ref, watch } from 'vue';
 
+  import { useOverlayAppendTo } from '../../composables/useOverlayAppendTo';
+
   interface Props {
     /** 数据模型配置，三种模式共用同一份扁平结构 */
     modelValue?: Partial<DataModelOptions> | null;
@@ -36,6 +38,9 @@
 
   // 组件内部控件不继承外层 FormField 的 name，避免覆盖 dataModel 字段值
   provide('$pcFormField', { formControl: nestedFormControl });
+
+  // 独立窗口模式下把覆盖层（Select / TreeSelect / Dialog）渲染到新窗口内
+  const appendTo = useOverlayAppendTo();
 
   const pageNeuralStore = usePageNeuralStore();
 
@@ -395,6 +400,7 @@
 
       <Dialog
         v-model:visible="previewVisible"
+        :append-to="appendTo"
         modal
         header="数据预览"
         class="w-2xl! max-w-[80vw]"
@@ -420,6 +426,7 @@
       <div class="mb-1 text-xs text-gray-500 dark:text-gray-400">选择来源</div>
       <TreeSelect
         :model-value="selectedKeys"
+        :append-to="appendTo"
         :options="treeOptions"
         :name="name"
         :invalid="invalid"
@@ -464,6 +471,7 @@
       <div class="mb-1 text-xs text-gray-500 dark:text-gray-400">选择接口</div>
       <Select
         :model-value="modelValue?.sourceId"
+        :append-to="appendTo"
         :options="sourceOptions"
         option-label="name"
         option-value="id"

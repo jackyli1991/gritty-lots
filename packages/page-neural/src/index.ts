@@ -67,11 +67,10 @@ export default {
     const license =
       'eyJpZCI6Ijg5MzQxODRhLTE5MzAtNGUyYi1iYzA3LTA4NzgwZGIwOWNhYyIsInByb2R1Y3QiOiJwcmltZXVpIiwidGllciI6ImNvbW11bml0eSIsInR5cGUiOiJkZXYiLCJpYXQiOjE3ODk4MDI1MTcsImV4cCI6MTgyMTMzODUxN30.NX7kZlR6y9e2tnsCW_Y_Ggx2-umeQ51aH57-rSdnyuJlSariGn-9jGVlIffRLfzRrz5gCkWTsxRFHHegL0HoBw';
     app.use(PrimeVue, {
+      ripple: true,
       theme: {
         preset: MyPreset,
-        options: {
-          ripple: true,
-        },
+        options: {},
       },
       license,
     });

@@ -20,9 +20,6 @@
                 legend: schemaItem.label,
                 header: schemaItem.label,
                 toggleable: true,
-                dt: {
-                  background: '#fafafa',
-                },
               }"
               :collapsed="
                 props.fieldSetCollapsable ? activeFieldset !== index : collapsedFieldsets.has(index)
@@ -53,6 +50,7 @@
                         :invalid="field.invalid"
                         :modelValue="field.value"
                         v-bind="getComponentAttrs(item)"
+                        :appendTo="getAppendTo(item)"
                         class="w-full"
                         size="small"
                         @update:modelValue="
@@ -87,6 +85,7 @@
                   :invalid="field.invalid"
                   :modelValue="field.value"
                   v-bind="getComponentAttrs(schemaItem)"
+                  :appendTo="getAppendTo(schemaItem)"
                   class="w-full"
                   size="small"
                   @update:modelValue="
@@ -117,6 +116,7 @@
   import Button from 'primevue/button';
   import { computed, reactive, ref } from 'vue';
 
+  import { useOverlayAppendTo } from '../../composables/useOverlayAppendTo';
   import FormItem from './FormItem.vue';
   import * as components from './register';
   import type { FormItemProps } from './types';
@@ -350,6 +350,28 @@
     });
     return obj;
   };
+
+  /** 带覆盖层的组件：独立窗口模式下需要把弹层挂载到新窗口内 */
+  const OVERLAY_COMPONENTS = new Set([
+    'Select',
+    'MultiSelect',
+    'TreeSelect',
+    'DatePicker',
+    'CascadeSelect',
+    'AutoComplete',
+    'ColorPicker',
+    'Menu',
+    'Popover',
+    'Listbox',
+    'FieldsSelect',
+  ]);
+
+  /** 覆盖层挂载目标：独立窗口模式为新窗口节点，否则为 'body' */
+  const overlayAppendTo = useOverlayAppendTo();
+
+  /** 仅覆盖层组件绑定 appendTo，避免非覆盖层组件透传无效属性 */
+  const getAppendTo = (item: FormItemProps) =>
+    item.component && OVERLAY_COMPONENTS.has(item.component) ? overlayAppendTo.value : undefined;
 
   /** 取组件的默认属性配置；未配置或自定义渲染组件时返回空对象 */
   const getComponentDefaultProps = (component?: string): Record<string, any> => {

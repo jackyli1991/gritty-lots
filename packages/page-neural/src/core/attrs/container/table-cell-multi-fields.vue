@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { NeuralIcon } from '@neural/components';
   import { nestedFormControl } from '@neural/composables/useForm';
+  import { useOverlayAppendTo } from '@neural/composables/useOverlayAppendTo';
   import {
     createMultiFieldLayout,
     createMultiFieldLeaf,
@@ -31,6 +32,9 @@
     },
     { immediate: true, once: true }
   );
+
+  // 独立窗口模式下把覆盖层渲染到新窗口内，未提供时保持默认 body
+  const appendTo = useOverlayAppendTo();
 
   /** 当前选中的布局节点：叶子用于拆分/追加，容器用于设置间距 */
   const selected = ref<MultiFieldLayoutNode | null>(null);
@@ -183,6 +187,7 @@
         <span class="text-xs whitespace-nowrap text-gray-500 dark:text-gray-400">字段</span>
         <Select
           class="w-40"
+          :append-to="appendTo"
           :model-value="selected?.field ?? ''"
           :options="columns"
           option-label="label"

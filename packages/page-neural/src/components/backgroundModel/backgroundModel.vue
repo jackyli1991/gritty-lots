@@ -8,6 +8,7 @@
   import vTooltip from 'primevue/tooltip';
   import { computed, onBeforeUnmount, useTemplateRef } from 'vue';
 
+  import { useOverlayAppendTo } from '../../composables/useOverlayAppendTo';
   import ColorPicker from '../colorPicker';
   import NeuralIcon from '../icon';
 
@@ -86,6 +87,9 @@
     if (v) return '垂直翻转';
     return '翻转';
   });
+
+  // 独立窗口模式下把覆盖层渲染到新窗口内，未提供时保持默认 body
+  const appendTo = useOverlayAppendTo();
 
   /** 翻转选择 Popover 实例引用 */
   const flipPopover = useTemplateRef<InstanceType<typeof Popover>>('flipPopover');
@@ -208,7 +212,7 @@
     </div>
 
     <!-- 翻转选择 Popover：多选 Listbox 选取水平/垂直翻转 -->
-    <Popover ref="flipPopover">
+    <Popover ref="flipPopover" :appendTo="appendTo">
       <div class="flex flex-col gap-2">
         <span class="text-xs font-medium text-gray-600 dark:text-gray-300">翻转</span>
         <Listbox

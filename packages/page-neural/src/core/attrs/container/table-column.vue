@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-2 bg-white rounded-md border border-gray-200 dark:border-gray-700">
+  <div class="flex flex-col gap-2 rounded-md border border-gray-200 dark:border-gray-700">
     <!-- 顶部工具条：添加列 -->
     <div
       class="flex shrink-0 items-center justify-between gap-2 p-2 border-b border-gray-200 dark:border-gray-700"
@@ -53,7 +53,7 @@
             <NeuralIcon name="Plus" :size="14" />
           </Button>
           <!-- 弹层：列出所有列类型，已被占用的单例类型置灰 -->
-          <Popover ref="addMenuPopover">
+          <Popover ref="addMenuPopover" :appendTo="appendTo">
             <Listbox
               :options="allTypeOptions()"
               option-label="label"
@@ -156,6 +156,7 @@
   import { isSortable } from '@dnd-kit/vue/sortable';
   import { NeuralIcon, NeuralForm } from '@neural/components';
   import type { FormItemProps } from '@neural/components/form';
+  import { useOverlayAppendTo } from '@neural/composables/useOverlayAppendTo';
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import { createTableColumn, getColumnSchema } from '@neural/core/forms/table-column';
   import { preId } from '@neural/data/preId';
@@ -168,7 +169,7 @@
   } from '@neural/data/table';
   import { vRoughUnderline } from '@neural/directives/roughUnderline';
   import SortableItem from '@neural/dnd/components/sortableItem.vue';
-  import { resolveField, resolveFieldPrefix, resolveFieldSuffix } from '@neural/render/utils/table';
+  import { resolveField } from '@neural/render/utils/table';
   import type { TableColumn, TableColumnType } from '@neural/types/table';
   import { generateId } from '@neural/utils';
   import Button from 'primevue/button';
@@ -193,6 +194,9 @@
   function commit() {
     model.value = model.value.map((col) => ({ ...col }));
   }
+
+  // 独立窗口模式下把覆盖层渲染到新窗口内，未提供时保持默认 body
+  const appendTo = useOverlayAppendTo();
 
   /** 添加列弹层引用 */
   const addMenuPopover = useTemplateRef<DefineComponent<typeof Popover>>('addMenuPopover');

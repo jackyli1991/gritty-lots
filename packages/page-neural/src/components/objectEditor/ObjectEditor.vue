@@ -9,6 +9,7 @@
   import { computed, nextTick, ref, watch } from 'vue';
 
   import { nestedFormControl, useFormControl } from '../../composables/useForm';
+  import { useOverlayAppendTo } from '../../composables/useOverlayAppendTo';
   import CodeMirror from '../codeMirror';
   import NeuralIcon from '../icon';
 
@@ -37,6 +38,9 @@
     disabled: false,
     placeholder: 'Value',
   });
+
+  // 独立窗口模式下把覆盖层渲染到新窗口内，未提供时保持默认 body
+  const appendTo = useOverlayAppendTo();
 
   const emit = defineEmits<{
     'update:modelValue': [value: Record<string, any>];
@@ -348,6 +352,7 @@
             />
             <Select
               v-bind="defaultProps.Select"
+              :append-to="appendTo"
               :modelValue="item.type"
               :options="typeOptions"
               class="w-22 shrink-0"

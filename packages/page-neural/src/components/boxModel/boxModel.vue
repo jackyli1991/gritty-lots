@@ -150,7 +150,7 @@
     </div>
 
     <!-- 编辑 Popover：点击值时弹出 InputNumber 进行编辑 -->
-    <Popover ref="bmPopover">
+    <Popover ref="bmPopover" :appendTo="appendTo">
       <div class="flex flex-col gap-2">
         <span class="text-xs font-medium text-gray-600 dark:text-gray-300">{{ currentLabel }}</span>
         <div class="flex items-center gap-2">
@@ -177,7 +177,7 @@
     </Popover>
 
     <!-- 单位选择 Popover：点击单位值时弹出 Listbox 进行选择 -->
-    <Popover ref="unitPopover">
+    <Popover ref="unitPopover" :appendTo="appendTo">
       <Listbox
         v-bind="defaultProps.Listbox"
         :options="unitOptions"
@@ -188,7 +188,7 @@
     </Popover>
 
     <!-- 边框样式选择 Popover：点击样式值时弹出 Listbox 进行选择 -->
-    <Popover ref="stylePopover">
+    <Popover ref="stylePopover" :appendTo="appendTo">
       <Listbox
         v-bind="defaultProps.Listbox"
         :options="borderStyleOptions"
@@ -210,6 +210,7 @@
   import Popover from 'primevue/popover';
   import { ref, computed, useTemplateRef } from 'vue';
 
+  import { useOverlayAppendTo } from '../../composables/useOverlayAppendTo';
   import ColorPicker from '../colorPicker';
 
   /** 盒模型四方向值 */
@@ -308,6 +309,9 @@
   const onUnitUpdate = (key: UnitKey, val: string) => {
     model.value.units = { ...model.value.units, [key]: val };
   };
+
+  // 独立窗口模式下把覆盖层渲染到新窗口内，未提供时保持默认 body
+  const appendTo = useOverlayAppendTo();
 
   /** 单位选择 Popover 实例引用 */
   const unitPopover = useTemplateRef<InstanceType<typeof Popover>>('unitPopover');
