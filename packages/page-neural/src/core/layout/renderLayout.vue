@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { NeuralIcon } from '@neural/components';
-  import Container from '@neural/core/container/index.vue';
   import { containerOptions } from '@neural/data/options';
   import { preId } from '@neural/data/preId';
   import { useLayoutStore } from '@neural/store/layout';
@@ -496,7 +495,6 @@
           :parent="panel"
         />
         <!-- 锁定后：叶子面板渲染对应的根容器（容器内部会递归渲染 children 子树） -->
-        <Container v-else-if="locked" :id="panel.containerId" />
       </div>
       <!-- 面板之间的拖拽 gutter：最后一个面板后不加 -->
       <div

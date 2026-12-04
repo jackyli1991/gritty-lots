@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { NeuralIcon } from '@neural/components';
+  import { usePageNeuralStore } from '@neural/store';
   import { useLayoutStore } from '@neural/store/layout';
   import type { LayoutPanelNode, LayoutSplitterNode } from '@neural/types';
   import { storeToRefs } from 'pinia';
@@ -18,7 +19,9 @@
   }>();
 
   const layoutStore = useLayoutStore();
+  const pageNeuralStore = usePageNeuralStore();
   const { hoveredPanelId, locked, selectedNode } = storeToRefs(layoutStore);
+  const { activeContainerId } = storeToRefs(pageNeuralStore);
 
   const isHorizontal = computed(() => props.node.layout === 'horizontal');
 
@@ -66,6 +69,13 @@
       ? collapsedPanelIds.value.filter((item) => item !== id)
       : [...collapsedPanelIds.value, id];
   }
+
+  // 当前面板是否激活
+  function isPanelActive(panel: LayoutPanelNode) {
+    return hoveredPanelId.value
+      ? hoveredPanelId.value === panel.id
+      : activeContainerId.value === panel.containerId;
+  }
 </script>
 
 <template>
@@ -108,7 +118,7 @@
             :class="
               isPanelSelected(panel)
                 ? 'bg-gray-100 text-(--p-primary-500) dark:bg-gray-800'
-                : hoveredPanelId === panel.id
+                : isPanelActive(panel)
                   ? 'text-(--p-primary-500)'
                   : 'text-gray-500 dark:text-gray-400'
             "

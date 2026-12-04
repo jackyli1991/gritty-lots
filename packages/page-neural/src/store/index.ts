@@ -19,6 +19,8 @@ export const usePageNeuralStore = defineStore('page-neural', {
   state: () => ({
     activeContainerId: '', // 当前激活的容器id
     activePageId: '', // 当前激活的页面id
+    neuralGraphEditable: false, // 低代码工具条是否展开（编辑模式）
+    layoutEditorVisible: false, // 页面布局编辑器是否全屏显示
     nodes: [],
     edges: [],
     containers: [] as Container[],
@@ -131,6 +133,14 @@ export const usePageNeuralStore = defineStore('page-neural', {
     // 设置当前激活的节点id
     setActiveContainerId(id: string) {
       this.activeContainerId = id;
+    },
+    // 设置是否进入编辑模式（工具条展开即编辑模式）
+    setNeuralGraphEditable(editable: boolean) {
+      this.neuralGraphEditable = editable;
+    },
+    // 设置是否显示页面布局编辑器
+    setLayoutEditorVisible(visible: boolean) {
+      this.layoutEditorVisible = visible;
     },
     // 设置当前激活的页面id
     setActivePageId(id: string) {

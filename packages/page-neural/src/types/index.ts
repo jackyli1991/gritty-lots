@@ -1,5 +1,3 @@
-import type { DragEndEvent } from '@dnd-kit/vue';
-
 export * from './dataModel';
 
 export interface ModalOptions {
@@ -41,8 +39,8 @@ export interface FormOptions {
 
 export interface DragNodeOptions {
   type: string; // 节点类型
-  source: DragEndEvent['operation']['source']; // 源节点
-  target: DragEndEvent['operation']['target']; // 目标节点
+  source: unknown; // 源节点
+  target: unknown; // 目标节点
 }
 
 export interface Container {

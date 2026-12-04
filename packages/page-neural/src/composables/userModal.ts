@@ -2,7 +2,6 @@ import { NeuralForm, NeuralIcon } from '@neural/components';
 import { overlayTargetKey } from '@neural/composables/overlayTarget';
 import { createWindowSession, type WindowSession } from '@neural/composables/windowSession';
 import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
-import DragOverlay from '@neural/dnd/components/dragOverlay.vue';
 import type { PageNeuralStore } from '@neural/store';
 import type { ModalOptions, FormOptions } from '@neural/types';
 import { getPlaceholderValue } from '@neural/utils';
@@ -397,8 +396,7 @@ export function useModal(options: UserModalOptions) {
       const headerNode = createHeaderVNode(entry, restModalConfig, formConfig, schemaName, true);
       const formNode = createFormVNode(entry, formConfigMerge as FormOptions);
 
-      // 面板内容 + DragOverlay 一起 Teleport 到 PiP document
-      // DragOverlay 在 PiP 里接收 feedback.overlay（因为 source.element.ownerDocument === PiP doc）
+      // 面板内容 Teleport 到 PiP document
       return h(
         Teleport,
         { to: session.hostEl, key: `window-${entry.id}` },
@@ -418,9 +416,6 @@ export function useModal(options: UserModalOptions) {
                 ),
                 h('div', { class: 'flex-1 overflow-auto p-3' }, [formNode]),
               ]),
-              // DragOverlay 自身已根据 ownerDocument 自动判定 disabled，
-              // 主窗口里那份 DragOverlay 此时会因为 source 在 PiP doc 而自动 disabled
-              h(DragOverlay, { key: `window-drag-overlay-${entry.id}` }),
             ],
           }
         )

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { Database, LayoutDashboard, Lock, Plus, SquarePen, Trash2 } from '@lucide/vue';
   import { NeuralIcon } from '@neural/components';
   import type { OpenModal } from '@neural/composables/userModal';
   import { useNeuralToast } from '@neural/composables/useToast';
@@ -13,8 +14,7 @@
   import { storeToRefs } from 'pinia';
   import Button from 'primevue/button';
   import Select from 'primevue/select';
-  import SpeedDial from 'primevue/speeddial';
-  import { computed, h, inject } from 'vue';
+  import { computed, h, inject, type Component } from 'vue';
 
   // 由最外层 core/index.vue 注入，此处不再创建独立弹窗实例
   const openModal = inject<OpenModal | null>('neural-modal', null);
@@ -28,47 +28,48 @@
 
   const options = computed(() => pages.value.map((page) => ({ label: page.name, value: page.id })));
 
-  // 工具栏配置
-  const toolbarData = computed(() => [
+  /** 工具条按钮配置 */
+  interface PageToolItem {
+    label: string;
+    icon: Component;
+    command: () => void;
+    visible?: boolean;
+    danger?: boolean;
+  }
+
+  // 工具栏配置：平铺按钮，按 visible 控制显隐
+  const toolbarData = computed<PageToolItem[]>(() => [
     {
       label: '新增页面',
-      icon: h(NeuralIcon, { name: 'Plus' }),
-      severity: 'primary',
+      icon: Plus,
       command: handleAddPage,
     },
     {
       label: '编辑页面',
-      icon: h(NeuralIcon, { name: 'Edit' }),
+      icon: SquarePen,
       command: handleEditPage,
     },
     {
       label: '删除页面',
-      icon: h(NeuralIcon, { name: 'Trash2', color: 'red' }),
-      severity: 'danger',
+      icon: Trash2,
+      danger: true,
       visible: !activePage.value || activePage.value?.deletable,
       command: handleDeletePage,
     },
     {
       label: '锁定页面',
-      icon: h(NeuralIcon, { name: 'Lock' }),
+      icon: Lock,
       command: handleLockPage,
     },
-    // {
-    //   label: '确认布局',
-    //   icon: h(NeuralIcon, { name: 'Check' }),
-    //   severity: 'primary',
-    //   visible: !activePage.value?.layoutLock,
-    //   command: handleLockLayout,
-    // },
     {
       label: '编辑布局',
-      icon: h(NeuralIcon, { name: 'Layout' }),
+      icon: LayoutDashboard,
       visible: activePage.value?.layoutLock,
       command: handleUnlockLayout,
     },
     {
       label: '数据源',
-      icon: h(NeuralIcon, { name: 'Database' }),
+      icon: Database,
       command: handleAddDataSource,
     },
   ]);
@@ -151,7 +152,9 @@
     pageNeuralStore.setLayoutLock(true);
     neuralToastSuccess('已锁定');
     pageNeuralStore.ensureLayoutContainers();
+    pageNeuralStore.setLayoutEditorVisible(false);
     layoutStore.clearSelectedNode();
+    layoutStore.setHoveredPanelId(null);
   }
 
   // 解锁布局
@@ -162,6 +165,8 @@
       type: 'alert',
       confirm: () => {
         pageNeuralStore.setLayoutLock(false);
+        // 解锁后全屏展示页面布局编辑器
+        pageNeuralStore.setLayoutEditorVisible(true);
         layoutStore.setLayersVisible(true);
         neuralToastSuccess('已解锁', '可以重新编辑布局');
       },
@@ -208,38 +213,53 @@
 </script>
 
 <template>
-  <div class="flex flex-col gap-1 text-gray-500">
-    <div class="text-xs">页面</div>
-    <div class="flex items-center gap-2">
-      <Select
-        v-model="activePageId"
-        class="w-40"
-        size="small"
-        :options="options"
-        option-label="label"
-        option-value="value"
+  <div class="flex items-center gap-2">
+    <Select
+      v-model="activePageId"
+      class="w-40 text-xs"
+      size="small"
+      :pt="{ root: { class: 'h-7 bg-gray-950/95! border-white/20!' } }"
+      :options="options"
+      option-label="label"
+      option-value="value"
+    >
+      <template #value="slotProps">
+        <component :is="getOption(slotProps.value)" class="text-white" />
+      </template>
+      <template #option="slotProps">
+        <component :is="getOption(slotProps.option.value)" />
+      </template>
+    </Select>
+
+    <!-- 工具按钮：平铺展示，按 visible 控制显隐 -->
+    <div class="flex items-center gap-1">
+      <button
+        v-for="item in toolbarData"
+        v-show="item.visible !== false"
+        :key="item.label"
+        type="button"
+        :title="item.label"
+        class="flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-150"
+        :class="
+          item.danger
+            ? 'text-red-400 hover:bg-red-500/15 hover:text-red-300'
+            : 'text-white/70 hover:bg-white/15 hover:text-white'
+        "
+        @click="item.command()"
       >
-        <template #value="slotProps">
-          <component :is="getOption(slotProps.value)" />
-        </template>
-        <template #option="slotProps">
-          <component :is="getOption(slotProps.option.value)" />
-        </template>
-      </Select>
-      <span class="relative w-7 h-7">
-        <SpeedDial
-          :model="toolbarData"
-          direction="down"
-          :buttonProps="{ size: 'small', rounded: true, iconOnly: true }"
-          :tooltipOptions="{ position: 'right', event: 'hover' }"
-          :style="{ position: 'absolute', top: '0', right: '0' }"
-        >
-        </SpeedDial>
-      </span>
-      <Button v-if="!activePage?.layoutLock" size="small" variant="text" @click="handleLockLayout">
-        <NeuralIcon :size="14" name="Check" />
-        锁定布局
-      </Button>
+        <component :is="item.icon" :size="16" />
+      </button>
     </div>
+
+    <Button
+      v-if="!activePage?.layoutLock"
+      size="small"
+      variant="text"
+      class="h-7 px-2 text-xs"
+      @click="handleLockLayout"
+    >
+      <NeuralIcon :size="14" name="Check" />
+      锁定布局
+    </Button>
   </div>
 </template>

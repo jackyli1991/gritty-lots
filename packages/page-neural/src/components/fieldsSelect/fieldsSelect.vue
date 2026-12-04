@@ -1,7 +1,5 @@
 <script setup lang="ts">
-  import { useDragDropMonitor } from '@dnd-kit/vue';
-  import { isSortable } from '@dnd-kit/vue/sortable';
-  import SortableItem from '@neural/dnd/components/sortableItem.vue';
+  import { useSortableList } from '@neural/composables/useSortableList';
   import type { Field, CustomField } from '@neural/types/table';
   import { computedAsync } from '@vueuse/core';
   import { isFunction } from 'lodash-es';
@@ -10,7 +8,7 @@
   import Tag from 'primevue/tag';
   import type { TreeNode } from 'primevue/treenode';
   import TreeSelect from 'primevue/treeselect';
-  import { computed, nextTick, ref, watch } from 'vue';
+  import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 
   import NeuralIcon from '../icon';
 
@@ -186,19 +184,12 @@
     modelValue.value = selectedValues.value.filter((_, itemIndex) => itemIndex !== index);
   }
 
-  /** 已选值拖拽排序组标识 */
-  const SELECTED_SORT_GROUP = 'fields-select-values';
+  /** 拖拽排序容器 */
+  const sortableEl = useTemplateRef<HTMLElement>('sortableEl');
 
-  /** 拖拽结束后按索引重排已选值数组 */
-  useDragDropMonitor({
-    onDragEnd(event) {
-      if (event.operation?.source?.type !== 'sortableFieldContent') return;
-      if (event.canceled) return;
-      const { source } = event.operation;
-      if (!source || !isSortable(source) || source.group !== SELECTED_SORT_GROUP) return;
-      const from = source.initialIndex;
-      const to = source.index;
-      if (from === to) return;
+  /** 已选值拖拽排序：按拖拽索引重排数组 */
+  useSortableList(sortableEl, {
+    onMove(from, to) {
       const list = [...selectedValues.value];
       const [moved] = list.splice(from, 1);
       list.splice(to, 0, moved);
@@ -218,15 +209,11 @@
   >
     <!-- 回显：树选项用 Tag，自定义值用普通 span，均支持单个删除 -->
     <template #value="{ placeholder }">
-      <div v-if="selectedValues.length" class="flex flex-wrap items-center gap-1">
-        <SortableItem
+      <div v-if="selectedValues.length" ref="sortableEl" class="flex flex-wrap items-center gap-1">
+        <div
           v-for="(item, index) in selectedValues"
           :key="getItemKey(item)"
-          :id="getItemKey(item)"
-          :index="index"
-          :group="SELECTED_SORT_GROUP"
-          type="sortableFieldContent"
-          :data="{ name: isTreeValue(item) ? item : getItemText(item) }"
+          data-sortable-item
           class="inline-flex cursor-grab"
         >
           <Tag v-if="isTreeValue(item)" severity="secondary" class="max-w-full">
@@ -254,7 +241,7 @@
               @click.stop="removeValue(index)"
             />
           </span>
-        </SortableItem>
+        </div>
       </div>
       <span v-else class="text-gray-400 dark:text-gray-500">{{ placeholder }}</span>
     </template>

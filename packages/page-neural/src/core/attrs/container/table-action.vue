@@ -49,20 +49,16 @@
     <ScrollArea class="border-0! px-2">
       <ScrollAreaViewport class="px-0! pt-8! pb-2! overflow-y-hidden!">
         <ScrollAreaContent>
-          <div v-if="filteredActions.length > 0" class="flex items-center flex-nowrap gap-1">
+          <div
+            v-if="filteredActions.length > 0"
+            ref="sortableEl"
+            class="flex items-center flex-nowrap gap-1"
+          >
             <template v-for="(action, index) in filteredActions" :key="action.id">
               <!-- 真实按钮：可拖拽排序 -->
-              <SortableItem
+              <div
                 v-if="action.id !== MORE_ACTION_BTN_ID"
-                :id="action.id"
-                :index="realIndexOf(action.id)"
-                :disabled="isFiltering"
-                type="sortableAction"
-                :data="{
-                  name: action.content || '未命名',
-                  icon: 'MousePointerClick',
-                }"
-                group="table-actions"
+                data-sortable-item
                 class="group relative inline-block shrink-0 cursor-grab"
                 :class="{
                   'before:pointer-events-none before:absolute before:-top-2 before:-left-1/2 before:right-0 before:h-2 before:border-t before:border-gray-400 before:content-[\'\']':
@@ -91,7 +87,7 @@
                     class="absolute top-0 left-0 right-0 bottom-2 bg-transparent z-10"
                   ></div>
                 </div>
-              </SortableItem>
+              </div>
               <!-- 「更多」按钮：固定在展示数量索引处，不可拖拽，仅可选中编辑 -->
               <div
                 v-else
@@ -157,15 +153,13 @@
 </template>
 
 <script setup lang="ts">
-  import { useDragDropMonitor } from '@dnd-kit/vue';
-  import { isSortable } from '@dnd-kit/vue/sortable';
   import { NeuralIcon, NeuralForm } from '@neural/components';
   import type { FormItemProps } from '@neural/components/form';
+  import { useSortableList } from '@neural/composables/useSortableList';
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import buttonConfig, { createButton } from '@neural/core/forms/button';
   import { preId } from '@neural/data/preId';
   import { vRoughUnderline } from '@neural/directives/roughUnderline';
-  import SortableItem from '@neural/dnd/components/sortableItem.vue';
   import { MORE_ACTION_BTN_ID } from '@neural/types/table';
   import { generateId } from '@neural/utils';
   import Button from 'primevue/button';
@@ -176,7 +170,7 @@
   import ScrollAreaScrollbar from 'primevue/scrollareascrollbar';
   import ScrollAreaViewport from 'primevue/scrollareaviewport';
   import vTooltip from 'primevue/tooltip';
-  import { computed, ref, useAttrs, watch } from 'vue';
+  import { computed, ref, useAttrs, useTemplateRef, watch } from 'vue';
 
   defineOptions({ name: 'ActionAttrs' });
 
@@ -274,11 +268,6 @@
     return moreFilteredIndex.value >= 0 && index === moreFilteredIndex.value + 1;
   }
 
-  /** 真实按钮在 realActions 中的索引（供 SortableItem 使用，避免「更多」占位导致索引错位） */
-  function realIndexOf(id: string): number {
-    return realActions.value.findIndex((action) => action.id === id);
-  }
-
   /** 当前选中的按钮（含「更多」） */
   const activeAction = computed(
     () => displayActions.value.find((action) => action.id === activeId.value) ?? null
@@ -360,20 +349,13 @@
     applyList(list);
   }
 
-  /** 按钮拖拽排序组标识，避免与页面其他拖拽区域互相干扰 */
-  const ACTION_SORT_GROUP = 'table-actions';
+  /** 拖拽排序容器 */
+  const sortableEl = useTemplateRef<HTMLElement>('sortableEl');
 
-  /** 拖拽结束后按可排序项索引重排按钮数组 */
-  useDragDropMonitor({
-    onDragEnd(event) {
-      console.log('表格按钮拖拽结束: 类型', event.operation?.source?.type);
-      if (event.operation?.source?.type !== 'sortableAction') return;
-      if (event.canceled) return;
-      const { source } = event.operation;
-      if (!source || !isSortable(source) || source.group !== ACTION_SORT_GROUP) return;
-      const from = source.initialIndex;
-      const to = source.index;
-      if (from === to) return;
+  /** 按钮拖拽排序：按拖拽索引重排真实按钮数组；搜索过滤时禁用，避免索引错位 */
+  useSortableList(sortableEl, {
+    disabled: isFiltering,
+    onMove(from, to) {
       const list = [...realActions.value];
       const [moved] = list.splice(from, 1);
       list.splice(to, 0, moved);

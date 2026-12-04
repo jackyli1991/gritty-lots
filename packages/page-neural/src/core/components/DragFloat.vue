@@ -48,6 +48,18 @@
     pos.y = clamp(pos.y, 0, viewport.h - size.h);
   }
 
+  /** 重新测量尺寸并纠正越界位置：内容展开 / 收起后由父组件调用 */
+  function refreshSize() {
+    const el = floatRef.value;
+    if (!el) return;
+    size.w = el.offsetWidth;
+    size.h = el.offsetHeight;
+    pos.x = clamp(pos.x, 0, viewport.w - size.w);
+    pos.y = clamp(pos.y, 0, viewport.h - size.h);
+  }
+
+  defineExpose({ refreshSize });
+
   // ---------- 拖拽 ----------
 
   const dragging = ref(false);

@@ -11,8 +11,6 @@ const WINDOW_NAME = 'neural-prop-editor';
 const DEFAULT_WIDTH = 420;
 const DEFAULT_HEIGHT = 800;
 
-import { registerExtraDocument } from './dndDocumentsPatch';
-
 /** Document PiP 的最小类型声明（TS lib.dom 尚未稳定提供） */
 interface DocumentPictureInPictureApi {
   window: Window | null;
@@ -183,7 +181,6 @@ function buildSession(
 
   const disconnectStyles = syncDocumentStyles(document, doc);
   const unbindEvents = bridgeWindowEvents(doc, overlayRootEl);
-  const unregisterDndDoc = registerExtraDocument(doc);
 
   const session: WindowSession = {
     id: ++sessionSeq,
@@ -209,7 +206,6 @@ function buildSession(
     }
     disconnectStyles();
     unbindEvents();
-    unregisterDndDoc();
     try {
       win.removeEventListener('pagehide', onPageHide);
     } catch {

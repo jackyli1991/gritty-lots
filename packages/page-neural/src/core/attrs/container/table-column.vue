@@ -86,19 +86,15 @@
     <ScrollArea class="border-0! px-2">
       <ScrollAreaViewport class="px-0! py-2! overflow-y-hidden!">
         <ScrollAreaContent>
-          <div v-if="filteredColumns.length > 0" class="flex items-center flex-nowrap gap-1">
-            <SortableItem
-              v-for="(col, position) in filteredColumns"
+          <div
+            v-if="filteredColumns.length > 0"
+            ref="sortableEl"
+            class="flex items-center flex-nowrap gap-1"
+          >
+            <div
+              v-for="col in filteredColumns"
               :key="col.id"
-              :id="col.id"
-              :index="position"
-              :disabled="isFiltering"
-              type="sortableColumn"
-              :data="{
-                name: `${col.title || '未命名'}${col.field ? `(${col.field})` : ''}`,
-                icon: TYPE_ICON[col.type],
-              }"
-              group="table-columns"
+              data-sortable-item
               class="group relative inline-block shrink-0 cursor-grab"
               @click="selectColumn(col)"
             >
@@ -117,7 +113,7 @@
                   class="absolute top-0 left-0 right-0 bottom-2 bg-transparent z-10"
                 ></div>
               </div>
-            </SortableItem>
+            </div>
           </div>
 
           <!-- Tab 头部空态：区分"未找到匹配"和"无列" -->
@@ -152,11 +148,10 @@
 </template>
 
 <script setup lang="ts">
-  import { useDragDropMonitor } from '@dnd-kit/vue';
-  import { isSortable } from '@dnd-kit/vue/sortable';
   import { NeuralIcon, NeuralForm } from '@neural/components';
   import type { FormItemProps } from '@neural/components/form';
   import { useOverlayAppendTo } from '@neural/composables/useOverlayAppendTo';
+  import { useSortableList } from '@neural/composables/useSortableList';
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import { createTableColumn, getColumnSchema } from '@neural/core/forms/table-column';
   import { preId } from '@neural/data/preId';
@@ -168,7 +163,6 @@
     isColumnTypeBlocked,
   } from '@neural/data/table';
   import { vRoughUnderline } from '@neural/directives/roughUnderline';
-  import SortableItem from '@neural/dnd/components/sortableItem.vue';
   import { resolveField } from '@neural/render/utils/table';
   import type { TableColumn, TableColumnType } from '@neural/types/table';
   import { generateId } from '@neural/utils';
@@ -344,20 +338,13 @@
     commit();
   }
 
-  /** 列拖拽排序组标识，避免与页面其他拖拽区域互相干扰 */
-  const COLUMN_SORT_GROUP = 'table-columns';
+  /** 拖拽排序容器 */
+  const sortableEl = useTemplateRef<HTMLElement>('sortableEl');
 
-  /** 拖拽结束后按可排序项索引重排列数组 */
-  useDragDropMonitor({
-    onDragEnd(event) {
-      console.log('表格列拖拽结束: 类型', event.operation?.source?.type);
-      if (event.operation?.source?.type !== 'sortableColumn') return;
-      if (event.canceled) return;
-      const { source } = event.operation;
-      if (!source || !isSortable(source) || source.group !== COLUMN_SORT_GROUP) return;
-      const from = source.initialIndex;
-      const to = source.index;
-      if (from === to) return;
+  /** 列拖拽排序：按拖拽索引重排列数组；搜索过滤时禁用，避免可见索引与真实索引错位 */
+  useSortableList(sortableEl, {
+    disabled: isFiltering,
+    onMove(from, to) {
       const list = [...model.value];
       const [moved] = list.splice(from, 1);
       list.splice(to, 0, moved);

@@ -18,14 +18,14 @@
   const { activeLayout } = storeToRefs(pageNeuralStore);
 
   const currentNode = computed(() => (props.node ?? activeLayout.value)!);
-  const isHorizontal = computed(() => currentNode.value.layout === 'horizontal');
+  const isHorizontal = computed(() => currentNode.value?.layout === 'horizontal');
 </script>
 
 <template>
   <!-- gap-px 露出的容器背景充当分割线，与编辑态的 gutter 对应 -->
   <div class="flex h-full w-full gap-px overflow-hidden" :class="isHorizontal ? '' : 'flex-col'">
     <div
-      v-for="panel in currentNode.children"
+      v-for="panel in currentNode?.children ?? []"
       :key="panel.id"
       class="min-h-0 min-w-0"
       :style="panelFlexStyle(panel)"

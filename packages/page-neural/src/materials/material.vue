@@ -14,15 +14,10 @@
             <!-- 小类内容：最多两行，超出横向滚动；无数据展示空态 -->
             <div v-if="group.children?.length" class="overflow-x-auto pb-1">
               <div class="grid grid-flow-col grid-rows-1 gap-4 auto-cols-max">
-                <DraggableItem
-                  v-for="item in group.children"
-                  :key="item.type"
-                  :id="`${tab.value}-${group.type}-${item.type}`"
-                  :data="item"
-                >
+                <div v-for="item in group.children" :key="item.type">
                   <div
                     v-tooltip.top="item.description"
-                    class="flex size-24 flex-col items-center justify-center gap-1 rounded-lg border border-gray-200 bg-gray-50 p-2 text-center cursor-grab transition-colors hover:border-(--p-primary-color) dark:border-gray-700 dark:bg-gray-700/50 dark:hover:border-(--p-primary-color)"
+                    class="flex size-24 flex-col items-center justify-center gap-1 rounded-lg border border-gray-200 bg-gray-50 p-2 text-center cursor-pointer transition-colors hover:border-(--p-primary-color) dark:border-gray-700 dark:bg-gray-700/50 dark:hover:border-(--p-primary-color)"
                   >
                     <NeuralIcon
                       :name="item.icon"
@@ -35,7 +30,7 @@
                       {{ item.name }}
                     </span>
                   </div>
-                </DraggableItem>
+                </div>
               </div>
             </div>
             <!-- 小类空态 -->
@@ -65,7 +60,6 @@
 
 <script setup lang="ts">
   import { NeuralIcon } from '@neural/components';
-  import DraggableItem from '@neural/dnd/components/draggableItem.vue';
   import Tab from 'primevue/tab';
   import TabList from 'primevue/tablist';
   import TabPanel from 'primevue/tabpanel';

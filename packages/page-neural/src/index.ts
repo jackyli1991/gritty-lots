@@ -5,7 +5,7 @@ import PrimeVue from 'primevue/config';
 import ConfirmationService from 'primevue/confirmationservice';
 import ToastService from 'primevue/toastservice';
 
-import { NeuralGraph } from './core/index';
+import NeuralGraph from './core/index.vue';
 import { registerTableColumn } from './core/tools/registerTableColumn.ts';
 import { mergeI18nMessages } from './i18n/index.ts';
 import NeuralRender from './render/index.vue';
