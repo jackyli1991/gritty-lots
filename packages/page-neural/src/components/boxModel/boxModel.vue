@@ -10,11 +10,9 @@
           class="bm-label absolute flex items-center gap-0.5 px-1 leading-none text-[0.625rem] text-gray-400 dark:text-gray-500 uppercase"
         >
           margin
-          <span
-            class="cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-            @click="(e) => openUnitEditor(e, 'margin')"
-            >({{ model.units.margin }})</span
-          >
+          <ListBoxPopover v-model="model.units.margin" :options="unitOptions">
+            <span>({{ model.units.margin }})</span>
+          </ListBoxPopover>
         </span>
         <template v-for="side in sides" :key="`margin-${side}`">
           <span
@@ -41,18 +39,13 @@
               class="bm-label absolute flex items-center gap-0.5 px-1 leading-none text-[0.625rem] text-gray-400 dark:text-gray-500 uppercase"
             >
               border
-              <span
-                class="cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                @click="(e) => openUnitEditor(e, 'border')"
-                >({{ model.units.border }})</span
-              >
+              <ListBoxPopover v-model="model.units.border" :options="unitOptions">
+                <span>({{ model.units.border }})</span>
+              </ListBoxPopover>
               -
-              <Badge
-                :value="model.border.style"
-                severity="secondary"
-                class="cursor-pointer"
-                @click="(e: MouseEvent) => openStyleEditor(e)"
-              />
+              <ListBoxPopover v-model="model.border.style" :options="borderStyleOptions">
+                <Badge :value="model.border.style" severity="secondary" />
+              </ListBoxPopover>
             </span>
             <template v-for="side in sides" :key="`border-${side}`">
               <span
@@ -97,11 +90,9 @@
                   class="bm-label absolute -top-2 -left-4 z-10 flex items-center gap-0.5 px-1 leading-none text-[0.625rem] text-gray-400 dark:text-gray-500 uppercase"
                 >
                   padding
-                  <span
-                    class="cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                    @click="(e) => openUnitEditor(e, 'padding')"
-                    >({{ model.units.padding }})</span
-                  >
+                  <ListBoxPopover v-model="model.units.padding" :options="unitOptions">
+                    <span>({{ model.units.padding }})</span>
+                  </ListBoxPopover>
                 </span>
                 <template v-for="side in sides" :key="`padding-${side}`">
                   <span
@@ -123,11 +114,9 @@
                     >
                       {{ model.width }}
                     </span>
-                    <span
-                      class="cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-[0.625rem] text-gray-400 dark:text-gray-500 select-none"
-                      @click="(e) => openUnitEditor(e, 'width')"
-                      >{{ model.units.width }}</span
-                    >
+                    <ListBoxPopover v-model="model.units.width" :options="unitOptions">
+                      <span>{{ model.units.width }}</span>
+                    </ListBoxPopover>
                     <span class="text-xs text-gray-500 dark:text-gray-400">x</span>
                     <span
                       class="cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900 rounded px-1 transition-colors text-xs text-gray-700 dark:text-gray-200 select-none"
@@ -135,11 +124,9 @@
                     >
                       {{ model.height }}
                     </span>
-                    <span
-                      class="cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-[0.625rem] text-gray-400 dark:text-gray-500 select-none"
-                      @click="(e) => openUnitEditor(e, 'height')"
-                      >{{ model.units.height }}</span
-                    >
+                    <ListBoxPopover v-model="model.units.height" :options="unitOptions">
+                      <span>{{ model.units.height }}</span>
+                    </ListBoxPopover>
                   </div>
                 </div>
               </div>
@@ -176,42 +163,21 @@
       </div>
     </Popover>
 
-    <!-- 单位选择 Popover：点击单位值时弹出 Listbox 进行选择 -->
-    <Popover ref="unitPopover" :appendTo="appendTo">
-      <Listbox
-        v-bind="defaultProps.Listbox"
-        :options="unitOptions"
-        :modelValue="currentUnitValue"
-        @update:modelValue="onUnitSelect"
-        :formControl="{ novalidate: true }"
-      />
-    </Popover>
-
-    <!-- 边框样式选择 Popover：点击样式值时弹出 Listbox 进行选择 -->
-    <Popover ref="stylePopover" :appendTo="appendTo">
-      <Listbox
-        v-bind="defaultProps.Listbox"
-        :options="borderStyleOptions"
-        :modelValue="model.border.style"
-        @update:modelValue="onStyleSelect"
-        :formControl="{ novalidate: true }"
-      />
-    </Popover>
+    <!-- 单位/边框样式选择已由各 ListBoxPopover 触发器内联提供 -->
   </div>
 </template>
 
 <script lang="ts" setup>
   import { borderStyleOptions, unitOptions } from '@neural/data';
-  import { defaultProps } from '@neural/data/defaultProps';
   import Badge from 'primevue/badge';
   import Button from 'primevue/button';
   import InputNumber from 'primevue/inputnumber';
-  import Listbox from 'primevue/listbox';
   import Popover from 'primevue/popover';
   import { ref, computed, useTemplateRef } from 'vue';
 
   import { useOverlayAppendTo } from '../../composables/useOverlayAppendTo';
   import ColorPicker from '../colorPicker';
+  import ListBoxPopover from '../listBoxPopover';
 
   /** 盒模型四方向值 */
   interface BoxSides {
@@ -265,9 +231,6 @@
   type Corner = keyof BorderRadius;
   type ContentDim = 'width' | 'height';
 
-  /** 单位键：margin/border/padding 层 + width/height */
-  type UnitKey = Layer | ContentDim;
-
   /** v-model 绑定，带默认值 */
   const model = defineModel<BoxModelValue>({
     default: () => ({
@@ -305,48 +268,8 @@
     model.value[dim] = val ?? 0;
   };
 
-  /** 某项单位更新 */
-  const onUnitUpdate = (key: UnitKey, val: string) => {
-    model.value.units = { ...model.value.units, [key]: val };
-  };
-
   // 独立窗口模式下把覆盖层渲染到新窗口内，未提供时保持默认 body
   const appendTo = useOverlayAppendTo();
-
-  /** 单位选择 Popover 实例引用 */
-  const unitPopover = useTemplateRef<InstanceType<typeof Popover>>('unitPopover');
-
-  /** 当前正在编辑单位的项 */
-  const unitKey = ref<UnitKey | null>(null);
-
-  /** 点击单位值，打开单位选择 Popover */
-  const openUnitEditor = (e: MouseEvent, key: UnitKey) => {
-    unitKey.value = key;
-    unitPopover.value?.toggle(e);
-  };
-
-  /** 当前选中单位的值 */
-  const currentUnitValue = computed(() => {
-    return unitKey.value ? model.value.units[unitKey.value] : '';
-  });
-
-  /** Listbox 选择单位后写回对应项 */
-  const onUnitSelect = (val: string) => {
-    if (unitKey.value) onUnitUpdate(unitKey.value, val);
-  };
-
-  /** 边框样式选择 Popover 实例引用 */
-  const stylePopover = useTemplateRef<InstanceType<typeof Popover>>('stylePopover');
-
-  /** 点击边框样式值，打开选择 Popover */
-  const openStyleEditor = (e: MouseEvent) => {
-    stylePopover.value?.toggle(e);
-  };
-
-  /** Listbox 选择边框样式后写回 */
-  const onStyleSelect = (val: string) => {
-    model.value.border = { ...model.value.border, style: val };
-  };
 
   /** 点击 side 值，打开 Popover 编辑 */
   const openSideEditor = (e: MouseEvent, layer: Layer, side: Side) => {

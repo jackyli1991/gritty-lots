@@ -109,12 +109,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -148,12 +166,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -178,17 +214,6 @@ export const initialContainers: Container[] = [
         emptyText: '数据为空',
         columns: [
           {
-            id: 'col-51be714f-1e48-4128-8998-11d267e8cdf4',
-            type: 'selection',
-            title: '多选列',
-            field: [],
-            width: 60,
-            align: 'center',
-            fixed: 'left',
-            sortable: false,
-            hide: true,
-          },
-          {
             id: 'col-fb37e745-b0b3-4615-a6fc-29a5fb276812',
             type: 'index',
             title: '序号',
@@ -197,6 +222,17 @@ export const initialContainers: Container[] = [
             align: 'center',
             fixed: null,
             sortable: false,
+          },
+          {
+            id: 'col-51be714f-1e48-4128-8998-11d267e8cdf4',
+            type: 'selection',
+            title: '多选列',
+            field: [],
+            width: 60,
+            align: 'center',
+            fixed: 'left',
+            sortable: false,
+            hide: false,
           },
           {
             id: 'col-13fa705c-357e-4b10-86f9-0c7ec7425221',
@@ -544,11 +580,11 @@ export const initialContainers: Container[] = [
         rowsPerPageOptions: [10, 20, 30, 50, 100],
         paginatorTemplate: [0, 1, 2, 3, 4, 5, 8],
         currentPageReportTemplate: [
+          { type: 'custom', value: '页码：' },
+          'currentPage',
           { type: 'custom', value: '，展示第' },
           'first',
-          { type: 'custom', value: '页码：' },
           { type: 'custom', value: '条到第' },
-          'currentPage',
           'last',
           { type: 'custom', value: '条，共' },
           'totalRecords',
@@ -567,12 +603,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -605,12 +659,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',

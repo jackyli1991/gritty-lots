@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { Save, X } from '@lucide/vue';
+  import { NeuralIcon } from '@neural/components';
   import { useModal } from '@neural/composables/userModal';
   import Logo from '@neural/core/assets/logo.png';
   import DragFloat from '@neural/core/components/DragFloat.vue';
@@ -20,6 +20,8 @@
 
   defineOptions({ name: 'NeuralGraph' });
 
+  const emit = defineEmits(['save']);
+
   const pageNeuralStore = usePageNeuralStore();
   const layoutStore = useLayoutStore();
   // 工具条展开即进入编辑模式；解锁布局后全屏展示布局编辑器
@@ -36,9 +38,6 @@
 
   const floatRef = ref<InstanceType<typeof DragFloat> | null>(null);
 
-  /** 右侧工具组（可被 right 插槽整体替换） */
-  const rightTools = [{ icon: Save, label: '保存' }];
-
   /** 设置编辑模式：展开 / 收起后重新测量尺寸，避免贴边时超出视口 */
   function setEditable(editable: boolean) {
     pageNeuralStore.setNeuralGraphEditable(editable);
@@ -48,6 +47,19 @@
   /** 切换编辑模式 */
   function toggleExpanded() {
     setEditable(!neuralGraphEditable.value);
+  }
+
+  /** 保存当前布局 */
+  function handleSave() {
+    const data = {
+      layouts: pageNeuralStore.layouts,
+      nodes: pageNeuralStore.nodes,
+      edges: pageNeuralStore.edges,
+      containers: pageNeuralStore.containers,
+      pages: pageNeuralStore.pages,
+      dataSources: pageNeuralStore.dataSources,
+    };
+    emit('save', data);
   }
 </script>
 
@@ -67,45 +79,18 @@
       <Transition name="toolbar">
         <div
           v-if="neuralGraphEditable"
-          class="-ml-7 flex h-9 items-center gap-1 rounded-full bg-gray-950/95 pl-9 pr-1.5 shadow-[0_18px_45px_-10px_rgba(0,0,0,0.75)] ring-1 ring-white/10 backdrop-blur-md"
+          class="-ml-7 flex h-9 items-center gap-4 rounded-full pl-9 pr-4 shadow-[0_18px_45px_-10px_rgba(0,0,0,0.75)] ring-1 ring-white/10 backdrop-blur-md"
         >
-          <!-- 关闭按钮：位于工具条最左侧 -->
-          <button
-            type="button"
-            title="收起"
-            class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white/70 transition-colors duration-150 hover:bg-white/15 hover:text-white"
-            @click="setEditable(false)"
-          >
-            <X :size="16" />
-          </button>
-
-          <div class="flex items-center gap-1">
-            <slot name="left">
-              <!-- 页面工具条：页面切换 + 平铺操作按钮，可被 left 插槽整体替换 -->
-              <PageToolbar />
-            </slot>
-          </div>
-
-          <!-- 容器工具条：选中容器时自动出现 -->
+          <!-- 页面工具条 -->
+          <PageToolbar />
+          <span class="mx-1 h-4 w-px bg-black/15" />
+          <!-- 容器工具条 -->
           <ContainerToolbar />
-
-          <span class="mx-1 h-4 w-px bg-white/15" />
-
-          <div class="flex items-center gap-1">
-            <slot name="right">
-              <!-- 图层与属性面板切换按钮 -->
-              <LayersTogger />
-              <button
-                v-for="tool in rightTools"
-                :key="tool.label"
-                type="button"
-                :title="tool.label"
-                class="flex h-7 w-7 items-center justify-center rounded-full text-white/70 transition-colors duration-150 hover:bg-white/15 hover:text-white"
-              >
-                <component :is="tool.icon" :size="16" />
-              </button>
-            </slot>
-          </div>
+          <span class="mx-1 h-4 w-px bg-black/15" />
+          <!-- 图层与属性面板切换按钮 -->
+          <LayersTogger />
+          <!-- 保存按钮 -->
+          <NeuralIcon name="Save" @click="handleSave" />
         </div>
       </Transition>
     </div>

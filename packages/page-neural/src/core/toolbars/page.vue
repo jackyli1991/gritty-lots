@@ -1,20 +1,19 @@
 <script setup lang="ts">
-  import { Database, LayoutDashboard, Lock, Plus, SquarePen, Trash2 } from '@lucide/vue';
-  import { NeuralIcon } from '@neural/components';
+  import { NeuralIcon, NeuralToolbar } from '@neural/components';
+  import ListBoxPopover from '@neural/components/listBoxPopover';
+  import type { ToolbarItem } from '@neural/components/toolbar';
   import type { OpenModal } from '@neural/composables/userModal';
   import { useNeuralToast } from '@neural/composables/useToast';
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import { createPage } from '@neural/core/forms/page';
   import { usePageNeuralStore } from '@neural/store';
-  import { resolveDataModelMode } from '@neural/store/dataSource';
   import { useLayoutStore } from '@neural/store/layout';
-  import type { DataModelOptions } from '@neural/types';
   import type { Page } from '@neural/types';
   import { merge } from 'lodash-es';
   import { storeToRefs } from 'pinia';
   import Button from 'primevue/button';
-  import Select from 'primevue/select';
-  import { computed, h, inject, type Component } from 'vue';
+  import vTooltip from 'primevue/tooltip';
+  import { computed, inject } from 'vue';
 
   // 由最外层 core/index.vue 注入，此处不再创建独立弹窗实例
   const openModal = inject<OpenModal | null>('neural-modal', null);
@@ -28,50 +27,43 @@
 
   const options = computed(() => pages.value.map((page) => ({ label: page.name, value: page.id })));
 
-  /** 工具条按钮配置 */
-  interface PageToolItem {
-    label: string;
-    icon: Component;
-    command: () => void;
-    visible?: boolean;
-    danger?: boolean;
-  }
-
   // 工具栏配置：平铺按钮，按 visible 控制显隐
-  const toolbarData = computed<PageToolItem[]>(() => [
-    {
-      label: '新增页面',
-      icon: Plus,
-      command: handleAddPage,
-    },
-    {
-      label: '编辑页面',
-      icon: SquarePen,
-      command: handleEditPage,
-    },
-    {
-      label: '删除页面',
-      icon: Trash2,
-      danger: true,
-      visible: !activePage.value || activePage.value?.deletable,
-      command: handleDeletePage,
-    },
-    {
-      label: '锁定页面',
-      icon: Lock,
-      command: handleLockPage,
-    },
-    {
-      label: '编辑布局',
-      icon: LayoutDashboard,
-      visible: activePage.value?.layoutLock,
-      command: handleUnlockLayout,
-    },
-    {
-      label: '数据源',
-      icon: Database,
-      command: handleAddDataSource,
-    },
+  const toolbarData = computed<ToolbarItem[][]>(() => [
+    [
+      {
+        label: '编辑页面',
+        icon: 'SquarePen',
+        key: 'editPage',
+        command: handleEditPage,
+      },
+      {
+        label: '删除页面',
+        icon: 'Trash2',
+        danger: true,
+        visible: !activePage.value || activePage.value?.deletable,
+        key: 'deletePage',
+        command: handleDeletePage,
+      },
+      {
+        label: '锁定页面',
+        icon: 'Lock',
+        key: 'lockPage',
+        command: handleLockPage,
+      },
+      {
+        label: '编辑布局',
+        icon: 'LayoutDashboard',
+        visible: activePage.value?.layoutLock,
+        key: 'unlockLayout',
+        command: handleUnlockLayout,
+      },
+      {
+        label: '数据源',
+        icon: 'Database',
+        key: 'addDataSource',
+        command: handleAddDataSource,
+      },
+    ],
   ]);
 
   // 新增页面
@@ -186,70 +178,37 @@
     });
   }
 
-  /** 数据模型是否已配置实际数据来源（默认 source 模式但未选数据源时不算） */
-  function hasDataModel(dataModel?: DataModelOptions | null): boolean {
-    const mode = resolveDataModelMode(dataModel);
-    if (!dataModel || !mode) return false;
-    if (mode === 'source') return !!dataModel.sourceId;
-    if (mode === 'custom') return !!dataModel.customJson?.trim();
-    return !!dataModel.referenceId;
-  }
-
-  // select 自定义选项
-  function getOption(id: string) {
-    let page = pageNeuralStore.getPage(id);
-    const info: { layoutLock?: boolean; useHttp?: boolean } = {};
-    if (!page) {
-      return null;
+  // 点击工具按钮
+  function handleClick(val: string | undefined) {
+    if (val) {
+      toolbarData.value.forEach((g) => {
+        g.forEach((it) => {
+          if (it.key === val) {
+            it.command?.();
+          }
+        });
+      });
     }
-    info.layoutLock = page.layoutLock;
-    info.useHttp = hasDataModel(page.props?.dataModel);
-    return h('div', { class: 'flex items-center gap-1' }, [
-      h('span', {}, page.name),
-      info.layoutLock && h(NeuralIcon, { name: 'Layout', size: 12 }),
-      info.useHttp && h(NeuralIcon, { name: 'Database', size: 12 }),
-    ]);
   }
 </script>
 
 <template>
   <div class="flex items-center gap-2">
-    <Select
-      v-model="activePageId"
-      class="w-40 text-xs"
-      size="small"
-      :pt="{ root: { class: 'h-7 bg-gray-950/95! border-white/20!' } }"
-      :options="options"
-      option-label="label"
-      option-value="value"
+    <button
+      v-tooltip.top="{ value: '新增页面' }"
+      class="flex h-6 w-6 items-center justify-center rounded-full text-white bg-(--p-primary-500)"
+      @click.stop="handleAddPage"
     >
-      <template #value="slotProps">
-        <component :is="getOption(slotProps.value)" class="text-white" />
-      </template>
-      <template #option="slotProps">
-        <component :is="getOption(slotProps.option.value)" />
-      </template>
-    </Select>
+      <NeuralIcon name="Plus" :size="16" />
+    </button>
 
-    <!-- 工具按钮：平铺展示，按 visible 控制显隐 -->
-    <div class="flex items-center gap-1">
-      <button
-        v-for="item in toolbarData"
-        v-show="item.visible !== false"
-        :key="item.label"
-        type="button"
-        :title="item.label"
-        class="flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-150"
-        :class="
-          item.danger
-            ? 'text-red-400 hover:bg-red-500/15 hover:text-red-300'
-            : 'text-white/70 hover:bg-white/15 hover:text-white'
-        "
-        @click="item.command()"
-      >
-        <component :is="item.icon" :size="16" />
-      </button>
-    </div>
+    <span class="mx-1 h-4 w-px bg-black/15" />
+    <!-- 页面切换：点击页面名称弹出 Listbox 选择 -->
+    <ListBoxPopover v-model="activePageId" :options="options">
+      <span class="truncate text-xs">{{ activePage?.name }}</span>
+    </ListBoxPopover>
+    <!-- 工具按钮 -->
+    <NeuralToolbar :data="toolbarData" @click="handleClick" />
 
     <Button
       v-if="!activePage?.layoutLock"

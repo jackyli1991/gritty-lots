@@ -30,7 +30,7 @@
     if (!el) return;
     size.w = el.offsetWidth;
     size.h = el.offsetHeight;
-    pos.x = viewport.w - size.w - EDGE_GAP;
+    pos.x = (viewport.w - size.w - EDGE_GAP) / 2;
     pos.y = viewport.h - size.h - EDGE_GAP;
     ready.value = true;
   }

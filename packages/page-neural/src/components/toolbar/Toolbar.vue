@@ -18,10 +18,6 @@
      */
     data: ToolbarItem[][];
     /**
-     * 标题
-     */
-    title?: string;
-    /**
      * 是否显示按钮标签
      */
     showLabel?: boolean;
@@ -57,7 +53,6 @@
 
 <template>
   <div class="flex flex-col gap-1 text-gray-500">
-    <div v-if="title" class="text-xs">{{ title }}</div>
     <div class="neural-toolbar flex items-center gap-1">
       <slot name="prefix"></slot>
       <template v-for="(group, gi) in visibleGroups" :key="gi">
@@ -76,10 +71,20 @@
               @click="handleClick(item.key)"
             >
               <template #icon>
-                <NeuralIcon v-if="item.icon" :name="item.icon" :size="14" />
+                <NeuralIcon
+                  class="hover:text-(--p-primary-500)"
+                  v-if="item.icon"
+                  :name="item.icon"
+                  :size="14"
+                />
               </template>
               <template #menuitemicon="scope">
-                <NeuralIcon v-if="scope.item.icon" :name="scope.item.icon as string" :size="14" />
+                <NeuralIcon
+                  class="hover:text-(--p-primary-500)"
+                  v-if="scope.item.icon"
+                  :name="scope.item.icon as string"
+                  :size="14"
+                />
               </template>
             </SplitButton>
             <!-- 普通按钮：PrimeVue Button -->
@@ -97,6 +102,7 @@
               @click="handleClick(item.key)"
             >
               <NeuralIcon
+                class="hover:text-(--p-primary-500)"
                 v-if="item.icon"
                 :name="item.icon as string"
                 :size="14"
