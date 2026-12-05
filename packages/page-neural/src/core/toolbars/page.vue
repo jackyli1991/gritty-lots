@@ -217,7 +217,7 @@
       v-if="!activePage?.layoutLock"
       size="small"
       variant="text"
-      class="h-7 px-2 text-xs"
+      class="h-7 px-2 text-xs text-nowrap"
       @click="handleLockLayout"
     >
       <NeuralIcon :size="14" name="Check" />

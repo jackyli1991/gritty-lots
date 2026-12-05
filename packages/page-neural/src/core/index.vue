@@ -71,8 +71,21 @@
 
 <template>
   <DragFloat ref="floatRef">
-    <div class="flex items-center">
-      <!-- Logo：始终显示；展开时悬浮于 32px 工具条之上 -->
+    <!-- 容器宽度仅由 Logo 决定；两侧工具条绝对定位，展开时 Logo 不会位移 -->
+    <div class="relative flex items-center justify-center">
+      <!-- 页面工具条：绝对定位在 Logo 左侧，右端被 Logo 覆盖形成悬浮层叠效果 -->
+      <div class="absolute top-1/2 right-full -mr-6 -translate-y-1/2">
+        <Transition name="toolbar-left">
+          <div
+            v-if="neuralGraphEditable"
+            class="flex h-9 items-center gap-4 rounded-full pl-4 pr-10 shadow-[0_18px_45px_-10px_rgba(0,0,0,0.75)] ring-1 ring-white/10 backdrop-blur-md"
+          >
+            <PageToolbar />
+          </div>
+        </Transition>
+      </div>
+
+      <!-- Logo：始终显示且位置固定；悬浮于两侧工具条之上 -->
       <button
         type="button"
         class="relative z-10 shrink-0 bg-black overflow-hidden rounded-full drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)] transition-transform duration-150 hover:scale-105 active:scale-95"
@@ -81,26 +94,22 @@
         <img :src="Logo" alt="logo" width="50" height="50" draggable="false" class="block" />
       </button>
 
-      <!-- 展开工具条：固定 32px 高，左端被 Logo 覆盖形成悬浮层叠效果 -->
-      <Transition name="toolbar">
-        <div
-          v-if="neuralGraphEditable"
-          class="-ml-7 flex h-9 items-center gap-4 rounded-full pl-9 pr-4 shadow-[0_18px_45px_-10px_rgba(0,0,0,0.75)] ring-1 ring-white/10 backdrop-blur-md"
-        >
-          <!-- 页面工具条 -->
-          <PageToolbar />
-          <template v-if="activePage?.layoutLock">
-            <span class="mx-1 h-4 w-px bg-black/15" />
+      <!-- 右侧工具条：绝对定位在 Logo 右侧，左端被 Logo 覆盖 -->
+      <div class="absolute top-1/2 left-full -ml-6 -translate-y-1/2">
+        <Transition name="toolbar-right">
+          <div
+            v-if="neuralGraphEditable"
+            class="flex h-9 items-center gap-4 rounded-full pl-10 pr-4 shadow-[0_18px_45px_-10px_rgba(0,0,0,0.75)] ring-1 ring-white/10 backdrop-blur-md"
+          >
             <!-- 容器工具条 -->
-            <ContainerToolbar />
-            <span class="mx-1 h-4 w-px bg-black/15" />
-          </template>
-          <!-- 图层与属性面板切换按钮 -->
-          <LayersTogger />
-          <!-- 保存按钮 -->
-          <NeuralIcon name="Save" @click="handleSave" />
-        </div>
-      </Transition>
+            <ContainerToolbar v-if="activePage?.layoutLock" />
+            <!-- 图层与属性面板切换按钮 -->
+            <LayersTogger />
+            <!-- 保存按钮 -->
+            <NeuralIcon name="Save" @click="handleSave" />
+          </div>
+        </Transition>
+      </div>
     </div>
   </DragFloat>
 
@@ -134,16 +143,26 @@
 </template>
 
 <style scoped>
-  /* 工具条展开 / 收起过渡 */
-  .toolbar-enter-active,
-  .toolbar-leave-active {
+  /* 工具条展开 / 收起过渡：均以 Logo 为锚点向两侧展开 */
+  .toolbar-left-enter-active,
+  .toolbar-left-leave-active,
+  .toolbar-right-enter-active,
+  .toolbar-right-leave-active {
     transition:
       opacity 180ms ease,
       transform 180ms ease;
   }
 
-  .toolbar-enter-from,
-  .toolbar-leave-to {
+  /* 左侧工具条：起始位置贴近 Logo，向左展开 */
+  .toolbar-left-enter-from,
+  .toolbar-left-leave-to {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+
+  /* 右侧工具条：起始位置贴近 Logo，向右展开 */
+  .toolbar-right-enter-from,
+  .toolbar-right-leave-to {
     opacity: 0;
     transform: translateX(-6px);
   }
