@@ -31,7 +31,7 @@ export const usePageStore = defineStore('page-neural-page', {
       console.log('进入编辑模式', editable);
       const pageNeuralStore = usePageNeuralStore();
       const layoutStore = useLayoutStore();
-      pageNeuralStore.enableNeuralGraphEditable();
+      pageNeuralStore.updateNeuralGraphEditable(editable);
       const pages = pageNeuralStore.pages;
       // 初始化页面
       if (!pages.length) {

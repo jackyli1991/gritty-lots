@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { NeuralIcon } from '@neural/components';
-  import { useContainerStore } from '@neural/store/container';
+  import { usePageNeuralStore } from '@neural/store';
   import { useLayoutStore } from '@neural/store/layout';
   import type { LayoutPanelNode, LayoutSplitterNode } from '@neural/types';
   import { storeToRefs } from 'pinia';
@@ -19,10 +19,10 @@
   }>();
 
   const layoutStore = useLayoutStore();
-  const containerStore = useContainerStore();
+  const pageNeuralStore = usePageNeuralStore();
   const { hoveredPanelId, treeHoveredPanelId, layoutEditorVisible, locked, selectedNode } =
     storeToRefs(layoutStore);
-  const { activeContainerId } = storeToRefs(containerStore);
+  const { selectedContainerId } = storeToRefs(pageNeuralStore);
 
   const isHorizontal = computed(() => props.node.layout === 'horizontal');
 
@@ -76,7 +76,7 @@
     if (layoutEditorVisible.value) {
       return hoveredPanelId.value === panel.id || treeHoveredPanelId.value === panel.id;
     } else {
-      return activeContainerId.value === panel.containerId;
+      return selectedContainerId.value === panel.containerId;
     }
   }
 </script>

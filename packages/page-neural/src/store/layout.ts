@@ -22,8 +22,8 @@ export const useLayoutStore = defineStore('page-neural-layout', {
     treeHoveredSplitterId: null as string | null,
     // 当前选中的节点（树、属性面板与画布共享，单选）
     selectedNode: null as { id: string; type: 'splitter' | 'splitterPanel' } | null,
-    // 右下角图层与属性面板显隐（锁定布局时自动隐藏，解锁时自动打开）
-    layersVisible: false,
+    // 右下角图层与属性面板显隐
+    layersVisible: true,
     // 页面布局编辑器是否全屏显示
     layoutEditorVisible: false,
   }),

@@ -25,7 +25,7 @@ async function dispatchDelete(key: string) {
   const type = key.split('.')[0];
   if (type === 'container') {
     const containerStore = useContainerStore();
-    containerStore.deleteContainer(containerStore.activeContainerId);
+    containerStore.deleteContainer();
   }
   // page / layout 的删除能力暂未接入，保持原空实现行为
 }

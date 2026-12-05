@@ -64,6 +64,11 @@
 
   /** 列配置数组 */
   const columns = computed<TableColumn[]>(() => containerModel.value.columns || []);
+  // 表格数据, 确保数据为数组
+  const tableData = computed(() => {
+    if (Array.isArray(data.value)) return data.value;
+    return [];
+  });
 
   /** 表格层统一预取列数据源，单元格只读缓存，避免每个单元格重复请求 */
   watch(
@@ -147,7 +152,7 @@
   <DataTable
     v-if="container"
     ref="dataTable"
-    :value="data as unknown as any[]"
+    :value="tableData as unknown as any[]"
     v-bind="resolveTableProps(containerModel)"
     class="page-table-container h-full w-full"
     :loading="loading"

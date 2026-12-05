@@ -31,6 +31,10 @@ export const usePageNeuralStore = defineStore('page-neural', {
     },
     // 返回获取容器的函数
     getContainer: (state) => (id: string) => state.containers.find((item) => item.id === id),
+    // 返回选中的容器
+    selectedContainer(state): Container | undefined {
+      return this.getContainer(state.selectedContainerId);
+    },
   },
   actions: {
     // 初始化数据：分别写入页面 / 布局 / 容器 / 数据源子 store
@@ -50,8 +54,8 @@ export const usePageNeuralStore = defineStore('page-neural', {
       if (payload.dataSources?.length) this.dataSources = payload.dataSources;
     },
     // 启用低代码工具条（编辑模式）：设置为 true 即可触发编辑模式
-    enableNeuralGraphEditable() {
-      this.neuralGraphEditable = true;
+    updateNeuralGraphEditable(editable: boolean) {
+      this.neuralGraphEditable = editable;
     },
     // 设置选中的容器 id （编辑模式下有效）
     setSelectedContainerId(id: string) {

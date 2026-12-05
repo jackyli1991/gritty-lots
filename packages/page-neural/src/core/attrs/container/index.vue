@@ -3,8 +3,8 @@
 </template>
 
 <script lang="ts" setup>
+  import { containerSubTypes } from '@neural/data/const';
   import { usePageNeuralStore } from '@neural/store';
-  import { useContainerStore } from '@neural/store/container';
   import type { Component } from 'vue';
   import { computed } from 'vue';
 
@@ -13,15 +13,12 @@
   defineOptions({ name: 'ContainerAttrs' });
 
   const maps: Record<string, Component> = {
-    table: TableAttrs,
+    [containerSubTypes.table]: TableAttrs, // 表格容器属性编辑组件
   };
 
   const pageNeuralStore = usePageNeuralStore();
-  const containerStore = useContainerStore();
 
-  const container = computed(() =>
-    pageNeuralStore.getContainer(containerStore.activeContainerId || '')
-  );
+  const container = computed(() => pageNeuralStore.selectedContainer);
 
   const ContainerAttrs = computed(() => {
     const subType = container.value?.subType || '';

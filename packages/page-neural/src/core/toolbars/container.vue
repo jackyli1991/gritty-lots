@@ -16,9 +16,7 @@
   // 由最外层 core/index.vue 注入，此处不再创建独立弹窗实例
   const openModal = inject<OpenModal | null>('neural-modal', null);
 
-  const activeContainer = computed(() =>
-    pageNeuralStore.getContainer(containerStore.activeContainerId)
-  );
+  const activeContainer = computed(() => pageNeuralStore.selectedContainer);
 
   // 删除容器
   function handleDelete() {
@@ -32,7 +30,7 @@
       type: 'delete',
       confirm: () => {
         // 执行删除回调
-        containerStore.deleteContainer(containerStore.activeContainerId);
+        containerStore.deleteContainer();
       },
     });
   }
@@ -95,7 +93,7 @@
 <template>
   <!-- 选中容器时显示：左侧为容器名称，右侧为平铺操作按钮 -->
   <div
-    v-if="containerStore.activeContainerId"
+    v-if="pageNeuralStore.selectedContainerId"
     class="flex items-center gap-2 border-l border-white/15"
   >
     <span class="truncate text-xs">

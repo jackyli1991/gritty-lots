@@ -1,5 +1,7 @@
 import type { FormItemProps } from '@neural/components/form';
+import { createTable } from '@neural/core/forms/table';
 import { getFormSchema, getFormModel } from '@neural/core/models';
+import { containerSubTypes } from '@neural/data/const';
 import { preId } from '@neural/data/preId';
 import type { Container } from '@neural/types';
 import { generateId } from '@neural/utils';
@@ -69,7 +71,7 @@ export function createContainer({
   parentId?: string;
   props?: Container['props'];
 }): Container {
-  return {
+  const container: Container = {
     id: id || generateId(preId.container),
     name: name || '容器',
     type: 'container',
@@ -78,4 +80,9 @@ export function createContainer({
     props: merge(getFormModel(fieldSetMaps), props || {}),
     children: [],
   };
+  // 表格容器属性
+  if (subType === containerSubTypes.table) {
+    container.props.containerModel = createTable();
+  }
+  return container;
 }

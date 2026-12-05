@@ -51,7 +51,7 @@
     },
     TagTypes: ({ row, column }: { row: Record<string, any>; column: TableColumn }) => {
       const value = row[column.field as string];
-      return h(Tag, { severity: value || 'info' }, value || '点击编辑');
+      return h(Tag, { severity: value || 'info' }, { default: () => value || '点击编辑' });
     },
     ToggleSwitch: ({ row, column }: { row: Record<string, any>; column: TableColumn }) => {
       const value = row[column.field as string];

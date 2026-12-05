@@ -5,7 +5,6 @@ import { ALIGN_OPTIONS, FIXED_OPTIONS } from '@neural/data/options';
 import { preId } from '@neural/data/preId';
 import { ALL_TYPE_VALUES, TABLE_COLUMN_TYPE_LABEL } from '@neural/data/table';
 import { usePageNeuralStore } from '@neural/store';
-import { useContainerStore } from '@neural/store/container';
 import type { TableColumn, TableColumnType } from '@neural/types/table';
 import { generateId } from '@neural/utils';
 import { cloneDeep } from 'lodash-es';
@@ -44,9 +43,8 @@ export const tableColumnSchema: FormItemProps[] = [
       // filterInputAutoFocus: true,
       data: () => {
         const pageNeuralStore = usePageNeuralStore();
-        const containerStore = useContainerStore();
 
-        const activeContainer = pageNeuralStore.getContainer(containerStore.activeContainerId);
+        const activeContainer = pageNeuralStore.selectedContainer;
         if (!activeContainer) return {};
         const { data: containerData } = useApplyData(activeContainer);
         // 传入数组项用于获取字段

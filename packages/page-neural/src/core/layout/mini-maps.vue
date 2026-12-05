@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { useContainerStore } from '@neural/store/container';
+  import { usePageNeuralStore } from '@neural/store';
   import { useLayoutStore } from '@neural/store/layout';
   import type { LayoutSplitterNode, LayoutPanelNode } from '@neural/types';
   import { storeToRefs } from 'pinia';
@@ -14,10 +14,10 @@
     node?: LayoutSplitterNode; // 当前缩略渲染的分隔器节点，缺省渲染 store 中的根布局
   }>();
 
+  const pageNeuralStore = usePageNeuralStore();
   const layoutStore = useLayoutStore();
-  const containerStore = useContainerStore();
   const { hoveredPanelId, treeHoveredPanelId, layoutEditorVisible } = storeToRefs(layoutStore);
-  const { activeContainerId } = storeToRefs(containerStore);
+  const { selectedContainerId } = storeToRefs(pageNeuralStore);
 
   const isHorizontal = computed(() => props.node?.layout === 'horizontal');
 
@@ -26,7 +26,7 @@
     if (layoutEditorVisible.value) {
       return hoveredPanelId.value === panel.id || treeHoveredPanelId.value === panel.id;
     } else {
-      return activeContainerId.value === panel.containerId;
+      return selectedContainerId.value === panel.containerId;
     }
   }
 </script>

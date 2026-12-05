@@ -234,7 +234,7 @@ function buildSchema(): FormItemProps[] {
           dependencies: {
             trigger: ['paginatorTemplate'],
             resolve: ({ values }: { values: Record<string, any> }) => ({
-              hidden: !values.paginatorTemplate.includes(2), // 模板中包含页码时可配置显示数量
+              hidden: !values.paginatorTemplate?.includes(2), // 模板中包含页码时可配置显示数量
             }),
           },
         },
@@ -251,7 +251,7 @@ function buildSchema(): FormItemProps[] {
           dependencies: {
             trigger: ['paginatorTemplate'],
             resolve: ({ values }: { values: Record<string, any> }) => ({
-              hidden: !values.paginatorTemplate.includes(5), // 模板中包含每页数量选项时可配置显示数量
+              hidden: !values.paginatorTemplate?.includes(5), // 模板中包含每页数量选项时可配置显示数量
             }),
           },
         },
@@ -276,7 +276,7 @@ function buildSchema(): FormItemProps[] {
           dependencies: {
             trigger: ['paginatorTemplate'],
             resolve: ({ values }: { values: Record<string, any> }) => ({
-              hidden: !values.paginatorTemplate.includes(8), // 模板中包含自定义模板时可配置显示数量
+              hidden: !values.paginatorTemplate?.includes(8), // 模板中包含自定义模板时可配置显示数量
             }),
           },
         },

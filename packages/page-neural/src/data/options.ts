@@ -1,3 +1,4 @@
+import { containerSubTypes } from '@neural/data/const';
 import type { TableColumnAlign, TableColumnFixed } from '@neural/types/table';
 
 // 单位选项
@@ -53,11 +54,11 @@ export const sizeOptions = [
 
 // 容器类型选项
 export const containerOptions = [
-  { label: '普通容器', value: 'normal' },
-  { label: '表格容器', value: 'table' },
-  { label: '表单容器', value: 'form' },
-  { label: '抽屉容器', value: 'drawer' },
-  { label: 'Tabs容器', value: 'tabs' },
+  { label: '普通容器', value: containerSubTypes.normal },
+  { label: '表格容器', value: containerSubTypes.table },
+  { label: '表单容器', value: containerSubTypes.form },
+  { label: '抽屉容器', value: containerSubTypes.drawer },
+  { label: 'Tabs容器', value: containerSubTypes.tabs },
 ];
 
 // 列水平对齐选项

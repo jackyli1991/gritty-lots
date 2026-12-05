@@ -2,16 +2,16 @@
   import { useClipboard } from '@vueuse/core';
   import { unref } from 'vue';
 
-  // import { initialContainers, initialDataSources, initialLayouts, initialPages } from './mockData';
+  import { initialContainers, initialDataSources, initialLayouts, initialPages } from './mockData';
 
   const { copy } = useClipboard();
 
-  // const renderData = {
-  //   containers: initialContainers,
-  //   layouts: initialLayouts,
-  //   pages: initialPages,
-  //   dataSources: initialDataSources,
-  // };
+  const renderData = {
+    // containers: initialContainers,
+    // layouts: initialLayouts,
+    // pages: initialPages,
+    dataSources: initialDataSources,
+  };
 
   /** 保存当前布局 */
   function handleSave(data: any) {
@@ -36,6 +36,6 @@ export const initialDataSources: DataSource[] = ${JSON.stringify(unref(data.data
 </script>
 
 <template>
-  <GrittyNeuralRender />
+  <GrittyNeuralRender :data="renderData" />
   <GrittyNeuralGraph @save="handleSave" />
 </template>
