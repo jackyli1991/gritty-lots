@@ -1,5 +1,5 @@
 import { NeuralForm } from '@neural/components';
-import type { PageNeuralStore } from '@neural/store';
+import type { ContainerStore } from '@neural/store/container';
 import type { ModalOptions, FormOptions } from '@neural/types';
 import Panel from 'primevue/panel';
 import type { Component } from 'vue';
@@ -7,7 +7,7 @@ import { computed, h } from 'vue';
 
 interface AttrConfigOptions {
   formMaps: Record<string, { formConfig: FormOptions; modalConfig: ModalOptions }>;
-  store: PageNeuralStore;
+  store: ContainerStore;
 }
 
 export function useAttrConfig(options: AttrConfigOptions) {

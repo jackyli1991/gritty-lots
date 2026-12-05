@@ -2,7 +2,7 @@ import { NeuralForm, NeuralIcon } from '@neural/components';
 import { overlayTargetKey } from '@neural/composables/overlayTarget';
 import { createWindowSession, type WindowSession } from '@neural/composables/windowSession';
 import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
-import type { PageNeuralStore } from '@neural/store';
+import { useContainerStore } from '@neural/store/container';
 import type { ModalOptions, FormOptions } from '@neural/types';
 import { getPlaceholderValue } from '@neural/utils';
 import { merge } from 'lodash-es';
@@ -16,9 +16,18 @@ import { ref, computed, defineComponent, h, provide, Teleport, withDirectives } 
 
 interface UserModalOptions {
   formMaps: Record<string, { formConfig: FormOptions; modalConfig: ModalOptions }>;
-  store: PageNeuralStore;
   onShow?: (key: string) => void;
   onHide?: (key: string) => void;
+}
+
+/** 按弹窗 key 前缀把删除分发到对应子 store（原 onDelete 的拆分落点） */
+async function dispatchDelete(key: string) {
+  const type = key.split('.')[0];
+  if (type === 'container') {
+    const containerStore = useContainerStore();
+    containerStore.deleteContainer(containerStore.activeContainerId);
+  }
+  // page / layout 的删除能力暂未接入，保持原空实现行为
 }
 
 interface OpenModalOptions {
@@ -320,7 +329,7 @@ export function useModal(options: UserModalOptions) {
               type: 'delete',
               confirm: async () => {
                 // 执行删除回调
-                await options.store?.onDelete?.(entry.key);
+                await dispatchDelete(entry.key);
                 // 关闭弹窗
                 closeEntry(entry, false);
               },

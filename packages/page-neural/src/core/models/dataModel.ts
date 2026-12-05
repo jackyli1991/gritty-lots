@@ -2,9 +2,10 @@ import type { FormItemProps } from '@neural/components/form';
 import type { OpenModal } from '@neural/composables/userModal';
 // import requestFormConfig from '@neural/core/forms/request';
 import { createRequest } from '@neural/core/forms/request';
+import { dataModel } from '@neural/data/dataModel';
 import { preId } from '@neural/data/preId';
 import { usePageNeuralStore } from '@neural/store';
-import type { DataModelOptions, DataSource } from '@neural/types';
+import type { DataSource } from '@neural/types';
 import { generateId } from '@neural/utils';
 import Button from 'primevue/button';
 import { h, inject } from 'vue';
@@ -100,16 +101,7 @@ function getForm(options: Record<string, any>): FormItemProps {
   };
 }
 
-const model: DataModelOptions = {
-  mode: 'source',
-  referenceId: '',
-  sourceId: '',
-  params: {},
-  responseField: '',
-  customJson: '',
-};
-
 export default {
   getForm,
-  model,
+  model: dataModel,
 };

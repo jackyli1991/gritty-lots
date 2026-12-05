@@ -1,11 +1,15 @@
+import { createContainer } from '@neural/core/forms/container';
 import {
   DEFAULT_PANEL_UNIT,
   generatePanelNode,
   nextUnit,
   applySizeValue,
 } from '@neural/core/layout/utils';
+import { preId } from '@neural/data/preId';
 import { usePageNeuralStore } from '@neural/store';
+import { usePageStore } from '@neural/store/page';
 import type { LayoutPanelNode, LayoutSplitterNode } from '@neural/types';
+import { generateId } from '@neural/utils';
 import { defineStore } from 'pinia';
 
 // 布局编辑状态：面板/分隔器的增删操作、悬停高亮与选中编辑
@@ -20,11 +24,19 @@ export const useLayoutStore = defineStore('page-neural-layout', {
     selectedNode: null as { id: string; type: 'splitter' | 'splitterPanel' } | null,
     // 右下角图层与属性面板显隐（锁定布局时自动隐藏，解锁时自动打开）
     layersVisible: false,
+    // 页面布局编辑器是否全屏显示
+    layoutEditorVisible: false,
   }),
   getters: {
     // 布局是否锁定：取当前激活页面的 layoutLock，作为所有编辑入口的统一开关
     locked(): boolean {
-      return !!usePageNeuralStore().activePage?.layoutLock;
+      return !!usePageStore().activePage?.layoutLock;
+    },
+    // 当前 layout
+    activeLayout(): LayoutSplitterNode | undefined {
+      return usePageNeuralStore().layouts.find(
+        (item) => item.id === usePageStore().activePage?.layoutId
+      );
     },
   },
   actions: {
@@ -132,6 +144,61 @@ export const useLayoutStore = defineStore('page-neural-layout', {
     // 切换图层与属性面板显隐
     toggleLayers() {
       this.layersVisible = !this.layersVisible;
+    },
+    // 设置是否显示页面布局编辑器
+    setLayoutEditorVisible(visible: boolean) {
+      this.layoutEditorVisible = visible;
+    },
+    // 锁定布局前，确保每个叶子面板都有对应的根容器（缺失则生成并双向关联）
+    ensureLayoutContainers() {
+      const layout = this.activeLayout;
+      if (!layout) return;
+
+      // 收集所有叶子面板：LayoutPanelNode.children 为空即为叶子
+      const leafPanels: LayoutPanelNode[] = [];
+      const walk = (splitter: LayoutSplitterNode) => {
+        for (const panel of splitter.children) {
+          if (panel.children.length === 0) {
+            leafPanels.push(panel);
+          } else {
+            // 有嵌套分隔器，递归进入
+            walk(panel.children[0]);
+          }
+        }
+      };
+      walk(layout);
+
+      const pageNeuralStore = usePageNeuralStore();
+
+      for (const panel of leafPanels) {
+        // 确保 panel.containerId 有值
+        if (!panel.containerId) {
+          panel.containerId = generateId(preId.container);
+        }
+        const containerExit = pageNeuralStore.getContainer(panel.containerId);
+        // 容器不存在才生成
+        if (!containerExit) {
+          const container = createContainer({
+            id: panel.containerId,
+            name: panel.name,
+            subType: panel.containerType,
+            props: {
+              boxModel: {
+                width: 100,
+                height: 100,
+              },
+              backgroundModel: {
+                backgroundColor: panel.backgroundColor,
+              },
+            },
+          });
+          usePageNeuralStore().containers.push(container);
+        } else {
+          // 容器已存在，更新类型和名称
+          containerExit.subType = panel.containerType;
+          containerExit.name = panel.name as string;
+        }
+      }
     },
   },
 });

@@ -1,7 +1,9 @@
 import { paginatorTemplateOptions } from '@neural/data/options';
 import { isDataColumn } from '@neural/data/table';
+import { resolveField } from '@neural/shared/utils';
 import type { TableColumn, TableModelValue, TableColumnType, Field } from '@neural/types/table';
 import { isObject, isString } from 'lodash-es';
+
 /**
  * PrimeVue DataTable Column 组件可接收的核心 props。
  * 所有字段均为可选：按列类型选择性填充。
@@ -208,11 +210,6 @@ export function resolveSelectionMode(columns: readonly TableColumn[]): '' | 'sin
   if (columns.some((c) => c.type === 'selection')) return 'single';
   if (columns.some((c) => c.type === 'multiSelection')) return 'multiple';
   return '';
-}
-
-// 从配置中解析出有效字段
-export function resolveField(fieldArray: Field[] | string): string | undefined {
-  return isString(fieldArray) ? fieldArray : fieldArray.find((item) => isString(item));
 }
 
 /**

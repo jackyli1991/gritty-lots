@@ -6,7 +6,8 @@ import ConfirmationService from 'primevue/confirmationservice';
 import ToastService from 'primevue/toastservice';
 
 import NeuralGraph from './core/index.vue';
-import { registerTableColumn } from './core/tools/registerTableColumn.ts';
+import { registerColumnFormSchema, registerColumnDefaults } from './core/tableCells/register.ts';
+import { registerTableColumn } from './data/table.ts';
 import { mergeI18nMessages } from './i18n/index.ts';
 import NeuralRender from './render/index.vue';
 /* oxlint-disable import/no-unassigned-import */
@@ -82,7 +83,7 @@ export default {
 };
 
 // 注册表格列
-export { registerTableColumn };
+export { registerTableColumn, registerColumnFormSchema, registerColumnDefaults };
 export type { TableColumnMeta } from './data/table';
 
 // 渲染层入口（纯渲染，无编辑能力）

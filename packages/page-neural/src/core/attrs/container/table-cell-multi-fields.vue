@@ -2,12 +2,9 @@
   import { NeuralIcon } from '@neural/components';
   import { nestedFormControl } from '@neural/composables/useForm';
   import { useOverlayAppendTo } from '@neural/composables/useOverlayAppendTo';
-  import {
-    createMultiFieldLayout,
-    createMultiFieldLeaf,
-    DATA_COLUMN_TYPES,
-  } from '@neural/data/table';
+  import { DATA_COLUMN_TYPES } from '@neural/data/table';
   import { usePageNeuralStore } from '@neural/store';
+  import { useContainerStore } from '@neural/store/container';
   import type { MultiFieldLayoutNode, TableColumn } from '@neural/types/table';
   import Button from 'primevue/button';
   import InputNumber from 'primevue/inputnumber';
@@ -15,8 +12,10 @@
   import { computed, ref, watch } from 'vue';
 
   import LayoutEditorNode from './layout-editor-node.vue';
+  import { createMultiFieldLayout, createMultiFieldLeaf } from './utils';
 
   const pageNeuralStore = usePageNeuralStore();
+  const containerStore = useContainerStore();
 
   /** 多字段列布局根节点，与表单 fields 字段双向绑定 */
   const modelValue = defineModel<MultiFieldLayoutNode>();
@@ -41,7 +40,7 @@
 
   // 表格列
   const columns = computed(() => {
-    const activeId = pageNeuralStore.activeContainerId;
+    const activeId = containerStore.activeContainerId;
     const cols = pageNeuralStore.getContainer(activeId)?.props?.containerModel?.columns || [];
     return cols
       .filter(

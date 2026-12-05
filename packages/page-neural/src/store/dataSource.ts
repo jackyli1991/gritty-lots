@@ -1,5 +1,5 @@
-import { fetchDataSource } from '@neural/render/utils/fetch';
-import { pickByResponseField, resolveDataModelMode } from '@neural/render/utils/shared';
+import { pickByResponseField, resolveDataModelMode } from '@neural/shared/utils';
+import { fetchDataSource } from '@neural/shared/utils/fetch';
 import { usePageNeuralStore } from '@neural/store';
 import type { DataModelOptions } from '@neural/types';
 import { defineStore } from 'pinia';

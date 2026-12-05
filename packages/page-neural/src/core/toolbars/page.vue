@@ -8,6 +8,7 @@
   import { createPage } from '@neural/core/forms/page';
   import { usePageNeuralStore } from '@neural/store';
   import { useLayoutStore } from '@neural/store/layout';
+  import { usePageStore } from '@neural/store/page';
   import type { Page } from '@neural/types';
   import { merge } from 'lodash-es';
   import { storeToRefs } from 'pinia';
@@ -21,9 +22,11 @@
   const { neuralToastSuccess } = useNeuralToast();
   const { neuralConfirm } = useNeuralConfirm();
   // 页面切换：下拉选择当前页面，加号按钮新增页面
-  const pageNeuralStore = usePageNeuralStore();
+  const pageStore = usePageStore();
   const layoutStore = useLayoutStore();
-  const { pages, activePageId, activePage } = storeToRefs(pageNeuralStore);
+  const pageNeuralStore = usePageNeuralStore();
+  const { pages } = storeToRefs(pageNeuralStore);
+  const { activePageId, activePage } = storeToRefs(pageStore);
 
   const options = computed(() => pages.value.map((page) => ({ label: page.name, value: page.id })));
 
@@ -40,7 +43,7 @@
         label: '删除页面',
         icon: 'Trash2',
         danger: true,
-        visible: !activePage.value || activePage.value?.deletable,
+        visible: !activePage.value || !activePage.value?.isRoot,
         key: 'deletePage',
         command: handleDeletePage,
       },
@@ -82,7 +85,7 @@
           newPage.description = description;
           newPage.props = { ...newPage.props, ...props };
           // 新增页面逻辑
-          pageNeuralStore.addPage(newPage);
+          pageStore.addPage(newPage);
         },
       },
     });
@@ -110,7 +113,7 @@
           // 以新对象为 merge 目标，避免 lodash merge 原地修改页面已有的嵌套对象引用
           const editPage = merge({}, activePage.value, { name, description, props });
           // 编辑页面逻辑
-          pageNeuralStore.updatePage(editPage as Page);
+          pageStore.updatePage(editPage as Page);
         },
       },
     });
@@ -141,10 +144,10 @@
 
   // 锁定布局
   function handleLockLayout() {
-    pageNeuralStore.setLayoutLock(true);
+    pageStore.setLayoutLock(true);
     neuralToastSuccess('已锁定');
-    pageNeuralStore.ensureLayoutContainers();
-    pageNeuralStore.setLayoutEditorVisible(false);
+    layoutStore.ensureLayoutContainers();
+    layoutStore.setLayoutEditorVisible(false);
     layoutStore.clearSelectedNode();
     layoutStore.setHoveredPanelId(null);
   }
@@ -156,9 +159,9 @@
       header: '页面布局',
       type: 'alert',
       confirm: () => {
-        pageNeuralStore.setLayoutLock(false);
+        pageStore.setLayoutLock(false);
         // 解锁后全屏展示页面布局编辑器
-        pageNeuralStore.setLayoutEditorVisible(true);
+        layoutStore.setLayoutEditorVisible(true);
         layoutStore.setLayersVisible(true);
         neuralToastSuccess('已解锁', '可以重新编辑布局');
       },

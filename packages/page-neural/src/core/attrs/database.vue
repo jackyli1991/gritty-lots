@@ -6,7 +6,7 @@
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import { createRequest } from '@neural/core/forms/request';
   import { preId } from '@neural/data/preId';
-  import { fetchDataSource } from '@neural/render/utils/fetch';
+  import { fetchDataSource } from '@neural/shared/utils/fetch';
   import { usePageNeuralStore } from '@neural/store';
   import type { DataSource } from '@neural/types';
   import { generateId } from '@neural/utils';

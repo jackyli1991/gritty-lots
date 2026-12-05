@@ -46,13 +46,13 @@
 
   // 编辑模式下当前容器是否为选中态
   const isActive = computed(
-    () => neuralGraphEditable.value && pageNeuralStore.activeContainerId === props.id
+    () => neuralGraphEditable.value && pageNeuralStore.selectedContainerId === props.id
   );
 
   // 点击选中当前容器：仅编辑模式下生效，阻止冒泡避免父容器覆盖选中
   function handleSelect() {
     if (!neuralGraphEditable.value) return;
-    pageNeuralStore.setActiveContainerId(props.id || '');
+    pageNeuralStore.setSelectedContainerId(props.id || '');
   }
 </script>
 

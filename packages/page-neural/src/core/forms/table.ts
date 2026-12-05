@@ -342,6 +342,7 @@ export function createTable(): TableModelValue {
       fixed: column.fixed,
       showActionCount: 2,
       enable: true,
+      tips: '',
     },
     actionBtns: [],
     paginator: true,

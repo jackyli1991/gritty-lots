@@ -76,7 +76,6 @@ export default {
 export function createPage({
   id,
   name,
-  deletable = true,
   props,
 }: {
   id?: string;
@@ -89,7 +88,7 @@ export function createPage({
     name: name || '',
     description: '',
     layoutLock: false,
-    deletable,
+    isRoot: false,
     layoutId: '',
     props: merge({}, getFormModel(fieldSetMaps), props || {}),
   };

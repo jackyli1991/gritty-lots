@@ -155,15 +155,9 @@
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import { createTableColumn, getColumnSchema } from '@neural/core/forms/table-column';
   import { preId } from '@neural/data/preId';
-  import {
-    ALL_TYPE_VALUES,
-    TABLE_COLUMN_TYPE_LABEL,
-    TYPE_ICON,
-    getBlockedColumnTypes,
-    isColumnTypeBlocked,
-  } from '@neural/data/table';
+  import { ALL_TYPE_VALUES, TABLE_COLUMN_TYPE_LABEL, TYPE_ICON } from '@neural/data/table';
   import { vRoughUnderline } from '@neural/directives/roughUnderline';
-  import { resolveField } from '@neural/render/utils/table';
+  import { resolveField } from '@neural/shared/utils';
   import type { TableColumn, TableColumnType } from '@neural/types/table';
   import { generateId } from '@neural/utils';
   import Button from 'primevue/button';
@@ -179,6 +173,8 @@
   import type { DefineComponent } from 'vue';
   import { computed, ref, useTemplateRef, watch } from 'vue';
   import { z } from 'zod';
+
+  import { getBlockedColumnTypes, isColumnTypeBlocked } from './utils';
 
   defineOptions({ name: 'ColumnAttrs' });
 

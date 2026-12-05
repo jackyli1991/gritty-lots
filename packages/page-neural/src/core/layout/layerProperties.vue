@@ -27,7 +27,7 @@
   const selected = computed(() => {
     const current = selectedNode.value;
     if (!current) return null;
-    return findLayoutNode(pageNeuralStore.activeLayout, current.id) ?? null;
+    return findLayoutNode(layoutStore.activeLayout, current.id) ?? null;
   });
 
   const splitterNode = computed(() =>
@@ -105,7 +105,7 @@
   // 点击标签循环切换面板尺寸单位；布局锁定时禁用
   function toggleUnit(panel: LayoutPanelNode) {
     if (locked.value) return;
-    const splitter = findPanelParentSplitter(pageNeuralStore.activeLayout, panel.id);
+    const splitter = findPanelParentSplitter(layoutStore.activeLayout, panel.id);
     if (!splitter) return;
     layoutStore.toggleUnit(splitter, panel);
   }

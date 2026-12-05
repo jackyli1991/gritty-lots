@@ -8,6 +8,7 @@
   import PageToolbar from '@neural/core/toolbars/page.vue';
   import { usePageNeuralStore } from '@neural/store';
   import { useLayoutStore } from '@neural/store/layout';
+  import { usePageStore } from '@neural/store/page';
   import { storeToRefs } from 'pinia';
   import Toast from 'primevue/toast';
   import { nextTick, ref, provide } from 'vue';
@@ -17,20 +18,23 @@
   import LayersTogger from './layout/layers-togger.vue';
   import Layers from './layout/layers.vue';
   import MiniMaps from './layout/mini-maps.vue';
+  /* oxlint-disable import/no-unassigned-import */
+  import './tableCells/register';
 
   defineOptions({ name: 'NeuralGraph' });
 
   const emit = defineEmits(['save']);
 
   const pageNeuralStore = usePageNeuralStore();
+  const pageStore = usePageStore();
   const layoutStore = useLayoutStore();
   // 工具条展开即进入编辑模式；解锁布局后全屏展示布局编辑器
-  const { neuralGraphEditable, layoutEditorVisible, activePage } = storeToRefs(pageNeuralStore);
-  const { layersVisible } = storeToRefs(layoutStore);
+  const { neuralGraphEditable } = storeToRefs(pageNeuralStore);
+  const { activePage } = storeToRefs(pageStore);
+  const { layoutEditorVisible, layersVisible } = storeToRefs(layoutStore);
 
   const { openModal, ModalEl } = useModal({
     formMaps,
-    store: pageNeuralStore,
   });
 
   // 向所有后代容器组件注入打开弹窗的方法，避免各层级重复创建弹窗实例
@@ -40,13 +44,15 @@
 
   /** 设置编辑模式：展开 / 收起后重新测量尺寸，避免贴边时超出视口 */
   function setEditable(editable: boolean) {
-    pageNeuralStore.setNeuralGraphEditable(editable);
+    pageStore.startGraph(editable);
     void nextTick(() => floatRef.value?.refreshSize());
   }
 
   /** 切换编辑模式 */
   function toggleExpanded() {
     setEditable(!neuralGraphEditable.value);
+    // 切换编辑模式时，清空选中的容器 id
+    if (!neuralGraphEditable.value) pageNeuralStore.setSelectedContainerId('');
   }
 
   /** 保存当前布局 */
@@ -107,16 +113,16 @@
   >
     <!-- 布局缩略图：固定尺寸卡片，内容等比填充 -->
     <div
-      v-if="pageNeuralStore.activeLayout"
+      v-if="layoutStore.activeLayout"
       class="h-30 w-40 shrink-0 overflow-hidden rounded border border-gray-300 bg-white shadow-md dark:border-gray-700 dark:bg-gray-900"
     >
-      <MiniMaps :node="pageNeuralStore.activeLayout!" />
+      <MiniMaps :node="layoutStore.activeLayout!" />
     </div>
     <div
-      v-if="pageNeuralStore.activeLayout"
+      v-if="layoutStore.activeLayout"
       class="max-h-[70vh] min-w-md overflow-y-auto rounded border border-gray-300 bg-white p-2 shadow-md dark:border-gray-700 dark:bg-gray-900"
     >
-      <Layers :node="pageNeuralStore.activeLayout!" />
+      <Layers :node="layoutStore.activeLayout!" />
     </div>
   </div>
   <!-- 所有modal落地 -->

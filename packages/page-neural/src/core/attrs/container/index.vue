@@ -4,6 +4,7 @@
 
 <script lang="ts" setup>
   import { usePageNeuralStore } from '@neural/store';
+  import { useContainerStore } from '@neural/store/container';
   import type { Component } from 'vue';
   import { computed } from 'vue';
 
@@ -16,8 +17,10 @@
   };
 
   const pageNeuralStore = usePageNeuralStore();
+  const containerStore = useContainerStore();
+
   const container = computed(() =>
-    pageNeuralStore.getContainer(pageNeuralStore.activeContainerId || '')
+    pageNeuralStore.getContainer(containerStore.activeContainerId || '')
   );
 
   const ContainerAttrs = computed(() => {

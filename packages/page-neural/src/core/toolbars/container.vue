@@ -5,17 +5,19 @@
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import containerForm from '@neural/core/forms/container';
   import { usePageNeuralStore } from '@neural/store';
+  import { useContainerStore } from '@neural/store/container';
   import { getPlaceholderValue } from '@neural/utils';
   import { computed, inject } from 'vue';
 
   const pageNeuralStore = usePageNeuralStore();
+  const containerStore = useContainerStore();
   const { neuralConfirm } = useNeuralConfirm();
 
   // 由最外层 core/index.vue 注入，此处不再创建独立弹窗实例
   const openModal = inject<OpenModal | null>('neural-modal', null);
 
   const activeContainer = computed(() =>
-    pageNeuralStore.getContainer(pageNeuralStore.activeContainerId)
+    pageNeuralStore.getContainer(containerStore.activeContainerId)
   );
 
   // 删除容器
@@ -30,7 +32,7 @@
       type: 'delete',
       confirm: () => {
         // 执行删除回调
-        pageNeuralStore.onDelete?.('container');
+        containerStore.deleteContainer(containerStore.activeContainerId);
       },
     });
   }
@@ -93,7 +95,7 @@
 <template>
   <!-- 选中容器时显示：左侧为容器名称，右侧为平铺操作按钮 -->
   <div
-    v-if="pageNeuralStore.activeContainerId"
+    v-if="containerStore.activeContainerId"
     class="flex items-center gap-2 border-l border-white/15"
   >
     <span class="truncate text-xs">

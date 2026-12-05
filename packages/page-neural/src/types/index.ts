@@ -1,5 +1,11 @@
 export * from './dataModel';
 
+/** 枚举项：label 为展示文本，value 为匹配值 */
+export interface EnumOption {
+  label: string;
+  value: unknown;
+}
+
 export interface ModalOptions {
   header: string; // 标题
   position?: string; // 位置 'left' | 'right' | 'top' | 'bottom'
@@ -86,7 +92,7 @@ export interface Page {
   name: string; // 页面名称
   description: string; // 页面描述
   layoutLock: boolean; // 是否锁定布局
-  deletable: boolean; // 是否可删除
+  isRoot: boolean; // 是否为根页面
   layoutId: string; // 关联的根布局 id
   props: Record<string, any>; // 页面属性
 }

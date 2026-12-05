@@ -70,7 +70,7 @@
     columns,
     (list) => {
       list.forEach((col) => {
-        // 渲染层：直接判断 col.dataModel 是否存在（不需要 columnsHasDataModel Set）
+        // 渲染层：直接判断 col.dataModel 是否存在
         if (!col.dataModel) return;
         void dataSourceStore.fetchDataByModel(col.id, col.dataModel);
       });

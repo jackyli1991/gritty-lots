@@ -1,9 +1,9 @@
 import {
   resolveFieldOriginData,
-  resolveField,
   resolveFieldPrefix,
   resolveFieldSuffix,
 } from '@neural/render/utils/table';
+import { resolveField } from '@neural/shared/utils';
 import type { TableColumn } from '@neural/types/table';
 import { computed, toValue, type ComputedRef, type MaybeRefOrGetter } from 'vue';
 

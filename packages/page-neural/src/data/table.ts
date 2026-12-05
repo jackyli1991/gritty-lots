@@ -1,15 +1,7 @@
-import type {
-  MultiFieldLayoutNode,
-  TableColumnAlign,
-  TableColumnFixed,
-  TableColumnType,
-} from '@neural/types/table';
+import type { TableColumnAlign, TableColumnFixed, TableColumnType } from '@neural/types/table';
 import type { Component } from 'vue';
 
-import { ALIGN_OPTIONS, FIXED_OPTIONS } from './options';
-
 export type { TableColumnAlign, TableColumnFixed };
-export { ALIGN_OPTIONS, FIXED_OPTIONS };
 
 /** 列类型元数据：title 显示名称 / type 类型键 / single 是否单例 / icon 图标 / isData 是否数据列 / mutex 互斥组 */
 export interface TableColumnMeta {
@@ -87,6 +79,16 @@ export function hasColumnType(type: TableColumnType): boolean {
   return META_BY_TYPE.has(type);
 }
 
+/** 是否为数据列（需要绑定字段的列类型） */
+export function isDataColumn(type: TableColumnType): boolean {
+  return META_BY_TYPE.get(type)?.isData ?? false;
+}
+
+/** 根据类型键获取完整元数据 */
+export function getColumnMeta(type: TableColumnType): TableColumnMeta | undefined {
+  return META_BY_TYPE.get(type);
+}
+
 /**
  * 追加列元数据，并同步所有派生索引。
  * 重复检测由调用方（registerTableColumn）负责。
@@ -101,85 +103,25 @@ export function addColumnMeta(meta: TableColumnMeta): void {
   if (meta.isData) DATA_COLUMN_TYPES.add(meta.type);
 }
 
-/** 是否为数据列（需要绑定字段的列类型） */
-export function isDataColumn(type: TableColumnType): boolean {
-  return META_BY_TYPE.get(type)?.isData ?? false;
-}
-
-/** 是否为操作列（需要绑定按钮的列类型） */
-export function isOperationColumn(type: TableColumnType): boolean {
-  return META_BY_TYPE.get(type)?.type === 'action';
-}
-
-/** 是否为单例列（整个表格最多存在一个） */
-export function isSingletonColumn(type: TableColumnType): boolean {
-  return META_BY_TYPE.get(type)?.single ?? false;
-}
-
-/** 是否属于互斥组（同组内类型不能同时存在） */
-export function isMutexColumn(type: TableColumnType): boolean {
-  return !!META_BY_TYPE.get(type)?.mutex;
-}
-
 /**
- * 根据现有列类型，返回当前被阻塞的列类型集合（无法再添加）。
- * 覆盖两类规则：
- *   1. 单例规则：single === true 的类型，若已存在则无法再次添加
- *   2. 互斥规则：同一 mutex 组内若任意类型已存在，则组内所有类型均被阻塞
+ * 注册自定义表格列
+ * @param column 表格列元数据；配置了 component 时，该组件会收到 { row, column } 两个 props
+ * @param formSchema 追加到列属性面板的表单项，其值会平铺写入列对象
+ * @param defaults 新增该类型列时使用的默认值，对应 formSchema 中各表单项的初始值
+ * @returns 是否注册成功（类型重复时返回 false）
  */
-export function getBlockedColumnTypes(
-  existing: readonly TableColumnType[]
-): ReadonlySet<TableColumnType> {
-  const occupied = new Set(existing);
-  const blocked = new Set<TableColumnType>();
-
-  for (const meta of TABLE_COLUMN_META) {
-    // 规则 1：单例已被占用
-    if (meta.single && occupied.has(meta.type)) {
-      blocked.add(meta.type);
-    }
-    // 规则 2：互斥组内任意成员已占用 → 组内全部类型阻塞
-    if (meta.mutex) {
-      const groupOccupied = TABLE_COLUMN_META.some(
-        (m) => m.mutex === meta.mutex && occupied.has(m.type)
-      );
-      if (groupOccupied) {
-        for (const m of TABLE_COLUMN_META) {
-          if (m.mutex === meta.mutex) blocked.add(m.type);
-        }
-      }
-    }
+export function registerTableColumn(
+  column: TableColumnMeta
+  // formSchema: FormItemProps[] = [],
+  // defaults: Record<string, unknown> = {}
+): boolean {
+  if (hasColumnType(column.type)) {
+    console.warn(`[page-neural] 检测到重复注册表格列：${column.type}，已跳过`);
+    return false;
   }
 
-  return blocked;
+  addColumnMeta(column);
+  // registerColumnFormSchema(column.type, formSchema);
+  // registerColumnDefaults(column.type, defaults);
+  return true;
 }
-
-/** 基于 blocked 集合，判断某类型是否可用（用于按钮禁用 / Select optionDisabled） */
-export function isColumnTypeBlocked(
-  type: TableColumnType,
-  existing: readonly TableColumnType[]
-): boolean {
-  return getBlockedColumnTypes(existing).has(type);
-}
-
-/** 根据类型键获取完整元数据 */
-export function getColumnMeta(type: TableColumnType): TableColumnMeta | undefined {
-  return META_BY_TYPE.get(type);
-}
-
-/** 创建多字段列空白叶子节点 */
-export function createMultiFieldLeaf(): MultiFieldLayoutNode {
-  return { direction: 'x', gap: 8, field: '', children: [] };
-}
-
-/** 创建多字段列默认布局：水平排列的两个叶子节点 */
-export function createMultiFieldLayout(): MultiFieldLayoutNode {
-  return {
-    direction: 'x',
-    gap: 8,
-    field: '',
-    children: [createMultiFieldLeaf(), createMultiFieldLeaf()],
-  };
-}
-
-// ---------- 以下为与列类型无关的其他配置（已迁移至 options.ts） ----------

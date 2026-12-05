@@ -1,48 +1,14 @@
 import type { FormItemProps } from '@neural/components/form';
 import { useApplyData } from '@neural/composables/useData';
+import { COLUMN_FORM_SCHEMA, COLUMN_DEFAULTS } from '@neural/core/tableCells/register';
+import { ALIGN_OPTIONS, FIXED_OPTIONS } from '@neural/data/options';
 import { preId } from '@neural/data/preId';
-import {
-  ALIGN_OPTIONS,
-  ALL_TYPE_VALUES,
-  FIXED_OPTIONS,
-  TABLE_COLUMN_TYPE_LABEL,
-} from '@neural/data/table';
+import { ALL_TYPE_VALUES, TABLE_COLUMN_TYPE_LABEL } from '@neural/data/table';
 import { usePageNeuralStore } from '@neural/store';
+import { useContainerStore } from '@neural/store/container';
 import type { TableColumn, TableColumnType } from '@neural/types/table';
 import { generateId } from '@neural/utils';
 import { cloneDeep } from 'lodash-es';
-
-/** 表单字段的隐藏联动：非数据列不渲染 field / width / align / fixed / sortable */
-// export const hideForNonDataColumn = {
-//   trigger: ['type'],
-//   resolve: ({ values }: { values: Record<string, any> }) => ({
-//     hidden: !isDataColumn(values.type as TableColumnType),
-//   }),
-// };
-
-// 记录哪些列有数据模型
-const columnsHasDataModel = new Set<TableColumnType>();
-
-/** 各列类型通过 registerTableColumn 追加的配置表单项 */
-const COLUMN_FORM_SCHEMA = new Map<TableColumnType, FormItemProps[]>();
-
-/** 各列类型新增列时的默认值（对应配置表单项的初始值） */
-const COLUMN_DEFAULTS = new Map<TableColumnType, Record<string, unknown>>();
-
-/** 注册某列类型追加的配置表单项 */
-export function registerColumnFormSchema(type: TableColumnType, schema: FormItemProps[]): void {
-  COLUMN_FORM_SCHEMA.set(type, [...schema]);
-  if (schema.some((item) => item.fieldName === 'dataModel')) {
-    columnsHasDataModel.add(type);
-  }
-}
-
-/** 注册某列类型新增列时的默认值 */
-export function registerColumnDefaults(type: TableColumnType, defaults: Record<string, unknown>) {
-  COLUMN_DEFAULTS.set(type, { ...defaults });
-}
-
-export { columnsHasDataModel };
 
 export const tableColumnSchema: FormItemProps[] = [
   {
@@ -78,7 +44,9 @@ export const tableColumnSchema: FormItemProps[] = [
       // filterInputAutoFocus: true,
       data: () => {
         const pageNeuralStore = usePageNeuralStore();
-        const activeContainer = pageNeuralStore.getContainer(pageNeuralStore.activeContainerId);
+        const containerStore = useContainerStore();
+
+        const activeContainer = pageNeuralStore.getContainer(containerStore.activeContainerId);
         if (!activeContainer) return {};
         const { data: containerData } = useApplyData(activeContainer);
         // 传入数组项用于获取字段
