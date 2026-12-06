@@ -29,8 +29,7 @@
   const pageStore = usePageStore();
   const layoutStore = useLayoutStore();
   // 工具条展开即进入编辑模式；解锁布局后全屏展示布局编辑器
-  const { neuralGraphEditable } = storeToRefs(pageNeuralStore);
-  const { activePage } = storeToRefs(pageStore);
+  const { neuralGraphEditable, selectedPage } = storeToRefs(pageNeuralStore);
   const { layoutEditorVisible, layersVisible } = storeToRefs(layoutStore);
 
   const { openModal, ModalEl } = useModal({
@@ -102,7 +101,8 @@
             class="flex h-9 items-center gap-4 rounded-full pl-10 pr-4 shadow-[0_18px_45px_-10px_rgba(0,0,0,0.75)] ring-1 ring-white/10 backdrop-blur-md"
           >
             <!-- 容器工具条 -->
-            <ContainerToolbar v-if="activePage?.layoutLock" />
+            <ContainerToolbar v-if="selectedPage?.layoutLock" />
+            <span class="mx-1 h-4 w-px bg-black/15" />
             <!-- 图层与属性面板切换按钮 -->
             <LayersTogger />
             <!-- 保存按钮 -->

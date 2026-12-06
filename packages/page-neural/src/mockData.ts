@@ -7,7 +7,7 @@ export const initialPages: Page[] = [
     name: '首页',
     description: '',
     layoutLock: true,
-    deletable: false,
+    isRoot: true,
     layoutId: 'l-8c86d1ce-6a49-4a20-9d44-80cf4f84af68',
     props: {
       backgroundModel: {

@@ -1,7 +1,8 @@
 <script setup lang="ts">
   import { usePageNeuralStore } from '@neural/store';
   import type { Container, DataSource, LayoutSplitterNode, Page } from '@neural/types';
-  import { onMounted, watch } from 'vue';
+  import { storeToRefs } from 'pinia';
+  import { computed, onMounted, watch } from 'vue';
 
   import LayoutRender from './layout/index.vue';
 
@@ -20,6 +21,13 @@
   }>();
 
   const pageNeuralStore = usePageNeuralStore();
+  const { rootLayout, selectedPage } = storeToRefs(pageNeuralStore);
+
+  const renderLayout = computed(() => {
+    return selectedPage.value
+      ? pageNeuralStore.getLayout(selectedPage.value.layoutId)
+      : rootLayout.value;
+  });
 
   function initRenderData(data?: NeuralRenderData) {
     if (!data) return;
@@ -38,6 +46,6 @@
 
 <template>
   <div class="page-neural-render w-full h-full flex flex-col relative overflow-hidden">
-    <LayoutRender :node="pageNeuralStore.rootLayout" />
+    <LayoutRender :node="renderLayout" />
   </div>
 </template>

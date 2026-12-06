@@ -92,10 +92,7 @@
 
 <template>
   <!-- 选中容器时显示：左侧为容器名称，右侧为平铺操作按钮 -->
-  <div
-    v-if="pageNeuralStore.selectedContainerId"
-    class="flex items-center gap-2 border-l border-white/15"
-  >
+  <div v-if="pageNeuralStore.selectedContainerId" class="flex items-center gap-2">
     <span class="truncate text-xs">
       {{ activeContainer?.name || '容器' }}
     </span>

@@ -25,8 +25,8 @@
   const pageStore = usePageStore();
   const layoutStore = useLayoutStore();
   const pageNeuralStore = usePageNeuralStore();
-  const { pages } = storeToRefs(pageNeuralStore);
-  const { activePageId, activePage } = storeToRefs(pageStore);
+  const { pages, selectedPageId, selectedPage } = storeToRefs(pageNeuralStore);
+  const { layoutEditorVisible } = storeToRefs(layoutStore);
 
   const options = computed(() => pages.value.map((page) => ({ label: page.name, value: page.id })));
 
@@ -37,13 +37,14 @@
         label: '编辑页面',
         icon: 'SquarePen',
         key: 'editPage',
+        hidden: layoutEditorVisible.value,
         command: handleEditPage,
       },
       {
         label: '删除页面',
         icon: 'Trash2',
         danger: true,
-        visible: !activePage.value || !activePage.value?.isRoot,
+        hidden: (selectedPage.value && selectedPage.value?.isRoot) || layoutEditorVisible.value,
         key: 'deletePage',
         command: handleDeletePage,
       },
@@ -51,12 +52,13 @@
         label: '锁定页面',
         icon: 'Lock',
         key: 'lockPage',
+        hidden: layoutEditorVisible.value,
         command: handleLockPage,
       },
       {
         label: '编辑布局',
         icon: 'LayoutDashboard',
-        visible: activePage.value?.layoutLock,
+        hidden: !selectedPage.value?.layoutLock || layoutEditorVisible.value,
         key: 'unlockLayout',
         command: handleUnlockLayout,
       },
@@ -64,6 +66,7 @@
         label: '数据源',
         icon: 'Database',
         key: 'addDataSource',
+        hidden: layoutEditorVisible.value,
         command: handleAddDataSource,
       },
     ],
@@ -93,25 +96,25 @@
 
   // 编辑页面
   function handleEditPage() {
-    if (!activePage.value) {
+    if (!selectedPage.value) {
       return;
     }
     const editProps = {
-      name: activePage.value.name,
-      description: activePage.value.description,
-      ...activePage.value.props,
+      name: selectedPage.value.name,
+      description: selectedPage.value.description,
+      ...selectedPage.value.props,
     };
     openModal?.({
       key: 'page',
       props: editProps,
-      nodeData: activePage.value,
+      nodeData: selectedPage.value,
       formConfig: {
         submitText: '保存',
         onSubmit: async (data, key) => {
           console.log('提交数据', key, data);
           const { name, description, ...props } = data;
           // 以新对象为 merge 目标，避免 lodash merge 原地修改页面已有的嵌套对象引用
-          const editPage = merge({}, activePage.value, { name, description, props });
+          const editPage = merge({}, selectedPage.value, { name, description, props });
           // 编辑页面逻辑
           pageStore.updatePage(editPage as Page);
         },
@@ -121,7 +124,7 @@
 
   // 删除页面
   function handleDeletePage() {
-    if (!activePage.value) {
+    if (!selectedPage.value) {
       return;
     }
     neuralConfirm({
@@ -129,7 +132,6 @@
       header: '删除页面',
       type: 'delete',
       confirm: () => {
-        // pageNeuralStore.deletePage(activePage.value.id);
         neuralToastSuccess('to do');
       },
       reject: () => {},
@@ -138,7 +140,6 @@
 
   // 锁定页面
   function handleLockPage() {
-    // pageNeuralStore.setPageLock(true);
     neuralToastSuccess('to do');
   }
 
@@ -171,7 +172,7 @@
 
   // 新增数据源
   function handleAddDataSource() {
-    if (!activePage.value) {
+    if (!selectedPage.value) {
       return;
     }
     openModal?.({
@@ -207,14 +208,14 @@
 
     <span class="mx-1 h-4 w-px bg-black/15" />
     <!-- 页面切换：点击页面名称弹出 Listbox 选择 -->
-    <ListBoxPopover v-model="activePageId" :options="options">
-      <span class="truncate text-xs">{{ activePage?.name }}</span>
+    <ListBoxPopover v-model="selectedPageId" :options="options">
+      <span class="truncate text-xs">{{ selectedPage?.name }}</span>
     </ListBoxPopover>
     <!-- 工具按钮 -->
     <NeuralToolbar :data="toolbarData" @click="handleClick" />
 
     <Button
-      v-if="!activePage?.layoutLock"
+      v-if="!selectedPage?.layoutLock"
       size="small"
       variant="text"
       class="h-7 px-2 text-xs text-nowrap"

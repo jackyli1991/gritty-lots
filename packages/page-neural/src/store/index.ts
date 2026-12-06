@@ -21,6 +21,8 @@ export const usePageNeuralStore = defineStore('page-neural', {
     neuralGraphEditable: false,
     // 选中的容器 id （编辑模式下有效）
     selectedContainerId: '',
+    // 选中的页面 id （编辑模式下有效）
+    selectedPageId: '',
   }),
   getters: {
     // 根页面
@@ -31,9 +33,17 @@ export const usePageNeuralStore = defineStore('page-neural', {
     },
     // 返回获取容器的函数
     getContainer: (state) => (id: string) => state.containers.find((item) => item.id === id),
+    // 返回获取页面的函数
+    getPage: (state) => (id: string) => state.pages.find((item) => item.id === id),
+    // 返回获取布局的函数
+    getLayout: (state) => (id: string) => state.layouts.find((item) => item.id === id),
     // 返回选中的容器
     selectedContainer(state): Container | undefined {
       return this.getContainer(state.selectedContainerId);
+    },
+    // 返回选中的页面
+    selectedPage(state): Page | undefined {
+      return this.getPage(state.selectedPageId);
     },
   },
   actions: {
@@ -60,6 +70,10 @@ export const usePageNeuralStore = defineStore('page-neural', {
     // 设置选中的容器 id （编辑模式下有效）
     setSelectedContainerId(id: string) {
       this.selectedContainerId = id;
+    },
+    // 设置选中的页面 id （编辑模式下有效）
+    setSelectedPageId(id: string) {
+      this.selectedPageId = id;
     },
     // 新增数据源
     addDataSource(dataSource: DataSource) {

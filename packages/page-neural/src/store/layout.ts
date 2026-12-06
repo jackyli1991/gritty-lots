@@ -7,7 +7,6 @@ import {
 } from '@neural/core/layout/utils';
 import { preId } from '@neural/data/preId';
 import { usePageNeuralStore } from '@neural/store';
-import { usePageStore } from '@neural/store/page';
 import type { LayoutPanelNode, LayoutSplitterNode } from '@neural/types';
 import { generateId } from '@neural/utils';
 import { defineStore } from 'pinia';
@@ -30,12 +29,12 @@ export const useLayoutStore = defineStore('page-neural-layout', {
   getters: {
     // 布局是否锁定：取当前激活页面的 layoutLock，作为所有编辑入口的统一开关
     locked(): boolean {
-      return !!usePageStore().activePage?.layoutLock;
+      return !!usePageNeuralStore().selectedPage?.layoutLock;
     },
     // 当前 layout
     activeLayout(): LayoutSplitterNode | undefined {
       return usePageNeuralStore().layouts.find(
-        (item) => item.id === usePageStore().activePage?.layoutId
+        (item) => item.id === usePageNeuralStore().selectedPage?.layoutId
       );
     },
   },
