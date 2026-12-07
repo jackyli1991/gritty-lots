@@ -7,9 +7,9 @@
   const { copy } = useClipboard();
 
   const renderData = {
-    // containers: initialContainers,
-    // layouts: initialLayouts,
-    // pages: initialPages,
+    containers: initialContainers,
+    layouts: initialLayouts,
+    pages: initialPages,
     dataSources: initialDataSources,
   };
 

@@ -157,6 +157,8 @@ export interface TableModelValue {
     showActionCount?: number;
     enable?: boolean;
   };
+  // 页面按钮配置
+  tableBtns?: ActionButton[];
   // 操作列按钮配置
   actionBtns?: ActionButton[];
   // 分页配置

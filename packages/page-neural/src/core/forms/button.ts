@@ -12,13 +12,36 @@ const schema: FormItemProps[] = [
     label: '文本',
     fieldName: 'content',
     component: 'InputText',
-    class: 'col-span-2',
+    class: 'col-span-1',
     componentProps: {
-      placeholder: '按钮文本',
+      placeholder: '按钮文本，必填',
     },
     required: true,
   },
-
+  {
+    label: '图标',
+    fieldName: 'icon',
+    component: 'InputText',
+    class: 'col-span-1',
+    componentProps: {
+      placeholder: '图标名称',
+    },
+    tips: () => {
+      return h('span', {}, [
+        '输入',
+        h(
+          Button,
+          {
+            security: 'primary',
+            variant: 'text',
+            size: 'small',
+            onClick: () => window.open('https://lucide.dev/icons', '_blank'),
+          },
+          { default: () => 'Lucide 图标' }
+        ),
+      ]);
+    },
+  },
   {
     label: '类型',
     fieldName: 'severity',
@@ -54,30 +77,6 @@ const schema: FormItemProps[] = [
         { label: '带边框', value: 'outlined' },
         { label: '填充', value: '' },
       ],
-    },
-  },
-  {
-    label: '图标',
-    fieldName: 'icon',
-    component: 'InputText',
-    class: 'col-span-2',
-    componentProps: {
-      placeholder: '图标名称',
-    },
-    tips: () => {
-      return h('span', {}, [
-        '输入',
-        h(
-          Button,
-          {
-            security: 'primary',
-            variant: 'text',
-            size: 'small',
-            onClick: () => window.open('https://lucide.dev/icons', '_blank'),
-          },
-          { default: () => 'Lucide 图标' }
-        ),
-      ]);
     },
   },
 ];

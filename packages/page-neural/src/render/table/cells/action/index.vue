@@ -1,8 +1,8 @@
 <script setup lang="ts">
   import { NeuralIcon } from '@neural/components';
+  import RenderButton from '@neural/render/materials/button.vue';
   import { MORE_ACTION_BTN_ID } from '@neural/types/table';
   import type { ActionButton, TableColumn } from '@neural/types/table';
-  import Button from 'primevue/button';
   import Menu from 'primevue/menu';
   import type { MenuItem } from 'primevue/menuitem';
   import { computed, ref } from 'vue';
@@ -46,10 +46,26 @@
   /** 收进「更多」下拉的按钮 */
   const overflowButtons = computed(() => otherButtons.value.slice(visibleCount.value));
 
+  /** 「更多」按钮展示配置：未配置时使用默认文本 / 样式 */
+  const displayMoreButton = computed<ActionButton>(() => ({
+    id: MORE_ACTION_BTN_ID,
+    content: moreButton.value?.content || '更多',
+    variant: moreButton.value?.variant ?? 'text',
+    severity: moreButton.value?.severity,
+    rounded: moreButton.value?.rounded,
+    raised: moreButton.value?.raised,
+    icon: moreButton.value?.icon,
+  }));
+
   /** 「更多」下拉菜单项：通过 custom 字段携带原始按钮数据，供 item 插槽使用 */
   const moreItems = computed<MenuItem[]>(() =>
     overflowButtons.value.map(
-      (btn) => ({ label: btn.content, icon: btn.icon, _btn: btn }) as MenuItem
+      (btn) =>
+        ({
+          label: btn.content,
+          icon: btn.icon,
+          _btn: { ...btn, variant: btn.variant ?? 'text' },
+        }) as MenuItem
     )
   );
 
@@ -62,48 +78,15 @@
 <template>
   <span class="inline-block">
     <div class="flex flex-nowrap items-center gap-1">
-      <Button
-        v-for="btn in visibleButtons"
-        :key="btn.id"
-        :severity="btn.severity"
-        :variant="btn.variant"
-        :rounded="btn.rounded"
-        :raised="btn.raised"
-        size="small"
-        class="gap-1!"
-      >
-        <NeuralIcon v-if="btn.icon" :name="btn.icon" :size="12" />
-        <span>{{ btn.content }}</span>
-      </Button>
+      <RenderButton v-for="btn in visibleButtons" :key="btn.id" :button="btn" />
       <!-- 超出展示数量的按钮收进「更多」下拉 -->
       <template v-if="overflowButtons.length > 0">
-        <Button
-          :severity="moreButton?.severity"
-          :variant="moreButton?.variant ?? 'text'"
-          :rounded="moreButton?.rounded"
-          :raised="moreButton?.raised"
-          size="small"
-          class="gap-1!"
-          @click="toggleMoreMenu"
-        >
-          <NeuralIcon v-if="moreButton?.icon" :name="moreButton?.icon || ''" :size="12" />
-          <span>{{ moreButton?.content || '更多' }}</span>
+        <RenderButton :button="displayMoreButton" @click="toggleMoreMenu">
           <NeuralIcon name="ChevronDown" :size="12" />
-        </Button>
+        </RenderButton>
         <Menu ref="moreMenu" :model="moreItems" :pt="{ root: { class: 'min-w-auto!' } }" popup>
           <template #item="{ item, props: itemProps }">
-            <Button
-              v-bind="itemProps.action"
-              :severity="(item._btn as ActionButton)?.severity"
-              :variant="(item._btn as ActionButton)?.variant ?? 'text'"
-              :rounded="(item._btn as ActionButton)?.rounded"
-              :raised="(item._btn as ActionButton)?.raised"
-              size="small"
-              class="gap-1!"
-            >
-              <NeuralIcon v-if="item.icon as string" :name="item.icon as string" :size="12" />
-              <span>{{ item.label }}</span>
-            </Button>
+            <RenderButton v-bind="itemProps.action" :button="item._btn as ActionButton" />
           </template>
         </Menu>
       </template>

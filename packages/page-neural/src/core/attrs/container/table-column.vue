@@ -84,7 +84,9 @@
 
     <!-- 上：Tab 头部（PrimeVue ScrollArea 横向滚动 + 拖拽排序） -->
     <ScrollArea class="border-0! px-2">
-      <ScrollAreaViewport class="px-0! py-2! overflow-y-hidden!">
+      <ScrollAreaViewport
+        class="px-0! py-2! overflow-y-hidden! rounded-md bg-gray-100 dark:bg-gray-800"
+      >
         <ScrollAreaContent>
           <div
             v-if="filteredColumns.length > 0"
@@ -100,7 +102,7 @@
             >
               <!-- 手绘下划线标注选中项 -->
               <div class="inline-block relative px-1.5 py-1 pb-3 overflow-hidden">
-                <Button size="small" severity="secondary" :raised="activeId === col.id">
+                <Button size="small" severity="secondary" raised>
                   <NeuralIcon :name="TYPE_ICON[col.type]" :size="14" />
                   <span :class="['truncate font-medium', col.hide && 'line-through']">
                     {{ col.title || '未命名' }}

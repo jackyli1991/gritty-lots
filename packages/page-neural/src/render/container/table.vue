@@ -6,6 +6,7 @@
   import { NeuralIcon } from '@neural/components';
   import { useData } from '@neural/composables/useData';
   import { getColumnMeta, isDataColumn } from '@neural/data/table';
+  import RenderButton from '@neural/render/materials/button.vue';
   import ActionColumn from '@neural/render/table/cells/action/index.vue';
   import {
     resolveColumnProps,
@@ -42,6 +43,9 @@
   const containerModel = computed<TableModelValue>(
     () => (props.container?.props.containerModel as TableModelValue) || ({} as TableModelValue)
   );
+
+  /** 页面顶部操作按钮 */
+  const tableBtns = computed(() => containerModel.value.tableBtns || []);
 
   const pageField = computed(() => containerModel.value.pageField || 'page');
   const pageSizeField = computed(() => containerModel.value.pageSizeField || 'pageSize');
@@ -143,7 +147,7 @@
     // 重置到第一页，取组件内部最新 rows（用户可能在分页器上调整过每页条数）
     dt?.resetPage?.();
     const pageRows = dt?.d_rows ?? rows.value;
-    const page = 0 + Number(pageStartWith.value);
+    const page = 0;
     handlePageChange({ page, rows: pageRows } as DataTablePageEvent);
   }
 </script>
@@ -168,9 +172,7 @@
           <span v-show="selectedRowsCount > 0" class="text-l font-bold"
             >已选 {{ selectedRowsCount }} 条</span
           >
-          <Button size="small">新增</Button>
-          <Button size="small" severity="secondary">导入</Button>
-          <Button size="small" variant="outlined">导出</Button>
+          <RenderButton v-for="btn in tableBtns" :key="btn.id" :button="btn" />
         </div>
         <div class="flex items-center gap-3">
           <Button

@@ -1,4 +1,5 @@
 import type { FormItemProps } from '@neural/components/form';
+import ButtonsAttrs from '@neural/core/attrs/container/buttons.vue';
 import TableActionAttrs from '@neural/core/attrs/container/table-action.vue';
 import TableColumnAttrs from '@neural/core/attrs/container/table-column.vue';
 import { tableColumnSchema, createTableColumn } from '@neural/core/forms/table-column';
@@ -10,7 +11,7 @@ import {
 import type { TableModelValue, ActionButton } from '@neural/types/table';
 import { z } from 'zod';
 
-const excludeFields = ['type', 'field', 'sortable', 'hide'];
+const excludeFields = ['type', 'field', 'sortable', 'hide', 'tips'];
 
 /**
  * 构建表格表单 schema。
@@ -65,6 +66,27 @@ function buildSchema(): FormItemProps[] {
           class: 'col-span-2',
           componentProps: {},
           tips: '表格单元格数据为空时的占位符',
+        },
+      ],
+    },
+    {
+      label: '页面按钮',
+      formGroup: true,
+      component: 'Panel',
+      dependencies: {
+        trigger: ['tableBtns'],
+        resolve: ({ values }) => ({
+          badge: `${values.tableBtns?.length ?? 0}个按钮`,
+        }),
+      },
+      children: [
+        {
+          fieldName: 'tableBtns',
+          label: '',
+          showLabel: false,
+          class: 'col-span-full',
+          renderComponent: ButtonsAttrs,
+          componentProps: {},
         },
       ],
     },
@@ -126,7 +148,7 @@ function buildSchema(): FormItemProps[] {
                 tips: '最多显示的按钮数量，超出时【更多】下拉显示',
               },
             ],
-            columns: 2,
+            columns: 3,
             rules: z.object({
               showActionCount: z.number().min(1, '展示按钮数量不能小于1'),
             }),
@@ -356,6 +378,7 @@ export function createTable(): TableModelValue {
       enable: true,
       tips: '',
     },
+    tableBtns: [],
     actionBtns: [],
     paginator: true,
     rows: 20,
