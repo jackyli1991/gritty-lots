@@ -81,7 +81,7 @@ export const formSchema: FormItemProps[] = [
     fieldName: 'defaultSeverity',
     label: '默认标签类型',
     component: 'TagTypes',
-    class: 'col-span-full',
+    class: 'col-span-1',
     componentProps: {},
     tips: '在枚举数据没有指定标签类型时，使用此类型',
   },
