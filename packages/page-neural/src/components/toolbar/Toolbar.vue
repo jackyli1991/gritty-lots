@@ -1,10 +1,12 @@
 <script setup lang="ts">
   import NeuralIcon from '@neural/components/icon';
+  import { isNumber } from 'lodash-es';
   import Button from 'primevue/button';
   import type { MenuItem } from 'primevue/menuitem';
+  import OverlayBadge from 'primevue/overlaybadge';
   import SplitButton from 'primevue/splitbutton';
   import vTooltip from 'primevue/tooltip';
-  import { computed } from 'vue';
+  import { computed, h } from 'vue';
 
   import type { ToolbarDropdownItem, ToolbarItem } from './index';
 
@@ -48,6 +50,50 @@
 
   function handleClick(key: string) {
     emit('click', key);
+  }
+
+  // 渲染图标和标签，带圆点提示
+  function renderIcon(item: ToolbarItem) {
+    const icon = item.icon
+      ? h(NeuralIcon, {
+          class: 'hover:text-(--p-primary-500)',
+          name: item.icon,
+          size: 14,
+          color: item.color,
+        })
+      : null;
+
+    const label = props.showLabel || item.showLabel ? item.label : '';
+
+    const iconPlusLabel = h('span', { class: 'flex items-center gap-1 text-nowrap' }, [
+      icon,
+      label,
+    ]);
+
+    const isDotNumber = isNumber(item.dot);
+    const pt = {
+      root: {
+        style: {
+          '--p-button-badge-size': isDotNumber ? '12px' : '6px',
+          '--p-badge-dot-size': isDotNumber ? '12px' : '6px',
+        },
+      },
+    };
+
+    return item.dot
+      ? h(
+          OverlayBadge,
+          {
+            severity: 'danger',
+            size: 'small',
+            value: isNumber(item.dot) ? item.dot : undefined,
+            pt,
+          },
+          {
+            default: () => iconPlusLabel,
+          }
+        )
+      : iconPlusLabel;
   }
 </script>
 
@@ -101,14 +147,7 @@
               :iconOnly="!(showLabel || item.showLabel)"
               @click="handleClick(item.key)"
             >
-              <NeuralIcon
-                class="hover:text-(--p-primary-500)"
-                v-if="item.icon"
-                :name="item.icon as string"
-                :size="14"
-                :color="item.color"
-              />
-              {{ showLabel || item.showLabel ? item.label : '' }}
+              <component :is="renderIcon(item)" />
             </Button>
           </template>
         </div>

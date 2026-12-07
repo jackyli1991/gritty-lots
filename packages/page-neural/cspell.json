@@ -70,7 +70,8 @@
     "pcrowperpagedropdown",
     "pcjumptopagedropdown",
     "pcjumptopageinputtext",
-    "uniqid"
+    "uniqid",
+    "overlaybadge"
   ],
   "ignoreWords": [],
   "dictionaries": ["vue", "typescript"],

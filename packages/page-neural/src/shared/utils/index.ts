@@ -1,7 +1,10 @@
 import type { DataModelOptions, DataModelMode, EnumOption } from '@neural/types';
 import type { Field } from '@neural/types/table';
-import { getObjectValueByPath } from '@neural/utils';
 import { isString } from 'lodash-es';
+
+import { getObjectValueByPath } from './object';
+
+export * from './object';
 
 /** 解析数据模型的获取方式 */
 export function resolveDataModelMode(dataModel?: DataModelOptions | null): DataModelMode | '' {

@@ -7,7 +7,7 @@ import {
   paginatorTemplateOptions,
   paginatorPositionOptions,
 } from '@neural/data/options';
-import type { TableModelValue } from '@neural/types/table';
+import type { TableModelValue, ActionButton } from '@neural/types/table';
 import { z } from 'zod';
 
 const excludeFields = ['type', 'field', 'sortable', 'hide'];
@@ -72,6 +72,12 @@ function buildSchema(): FormItemProps[] {
       label: '数据列',
       formGroup: true,
       component: 'Panel',
+      dependencies: {
+        trigger: ['columns'],
+        resolve: ({ values }) => ({
+          badge: `${values.columns?.length ?? 0}列`,
+        }),
+      },
       children: [
         {
           fieldName: 'columns',
@@ -87,6 +93,12 @@ function buildSchema(): FormItemProps[] {
       label: '操作列',
       formGroup: true,
       component: 'Panel',
+      dependencies: {
+        trigger: ['actionBtns'],
+        resolve: ({ values }) => ({
+          badge: `${values.actionBtns.filter((item: ActionButton) => item.id !== 'table-action-more').length ?? 0}个按钮`,
+        }),
+      },
       children: [
         {
           fieldName: 'actionColumnConfig',

@@ -22,6 +22,8 @@ export interface ToolbarItem {
   disabled?: boolean;
   /** 是否隐藏 */
   hidden?: boolean;
+  /** 是否显示小红点 */
+  dot?: boolean | number;
   /** 按钮颜色 */
   color?: string;
   /** 下拉菜单项，配置后该按钮渲染为 PrimeVue SplitButton */

@@ -4,9 +4,9 @@
   import type { OpenModal } from '@neural/composables/userModal';
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import containerForm from '@neural/core/forms/container';
+  import { getPlaceholderValue, isDataModelValid } from '@neural/core/utils';
   import { usePageNeuralStore } from '@neural/store';
   import { useContainerStore } from '@neural/store/container';
-  import { getPlaceholderValue } from '@neural/utils';
   import { computed, inject } from 'vue';
 
   const pageNeuralStore = usePageNeuralStore();
@@ -63,6 +63,13 @@
       key: item.schemaName,
       command: () => handleOpenField(item.schemaName),
     }));
+
+    // 配置了数据源时，显示小红点提示
+    const dataModel = activeContainer.value?.props?.dataModel || {};
+    if (isDataModelValid(dataModel)) {
+      group.forEach((item: ToolbarItem) => item.key === 'dataModel' && (item.dot = true));
+    }
+
     // 删除按钮
     if (modalConfig.delete.enable) {
       group.push({

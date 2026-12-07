@@ -1,5 +1,6 @@
 import type { DataSource } from '@neural/types';
-import { getObjectValueByPath } from '@neural/utils';
+
+import { getObjectValueByPath } from './object';
 
 /**
  * 请求数据源并返回解析后的数据

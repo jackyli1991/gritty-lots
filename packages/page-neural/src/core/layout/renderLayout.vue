@@ -1,10 +1,10 @@
 <script setup lang="ts">
   import { NeuralIcon } from '@neural/components';
+  import { generateId } from '@neural/core/utils/uuid';
   import { containerOptions } from '@neural/data/options';
   import { preId } from '@neural/data/preId';
   import { useLayoutStore } from '@neural/store/layout';
   import type { LayoutPanelNode, LayoutSplitterNode } from '@neural/types';
-  import { generateId } from '@neural/utils/uuid';
   import { storeToRefs } from 'pinia';
   import ContextMenu from 'primevue/contextmenu';
   import type { MenuItem } from 'primevue/menuitem';

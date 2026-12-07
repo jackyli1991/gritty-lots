@@ -1,8 +1,8 @@
 import type { FormItemProps } from '@neural/components/form';
 import { getFormSchema, getFormModel } from '@neural/core/models';
+import { generateId } from '@neural/core/utils';
 import { preId } from '@neural/data/preId';
 import type { Page } from '@neural/types';
-import { generateId } from '@neural/utils';
 import { merge } from 'lodash-es';
 import { z } from 'zod';
 

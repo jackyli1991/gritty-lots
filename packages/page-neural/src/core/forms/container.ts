@@ -1,10 +1,10 @@
 import type { FormItemProps } from '@neural/components/form';
 import { createTable } from '@neural/core/forms/table';
 import { getFormSchema, getFormModel } from '@neural/core/models';
+import { generateId } from '@neural/core/utils';
 import { containerSubTypes } from '@neural/data/const';
 import { preId } from '@neural/data/preId';
 import type { Container } from '@neural/types';
-import { generateId } from '@neural/utils';
 import { merge } from 'lodash-es';
 import { z } from 'zod';
 

@@ -13,7 +13,7 @@
           <template v-if="schemaItem.formGroup && schemaItem.children?.length">
             <component
               class="w-full col-span-full"
-              :is="components[schemaItem.component || 'Fieldset']"
+              :is="getGroupComponent(schemaItem)"
               v-show="schemaItem.visible !== false"
               v-bind="{
                 ...schemaItem.componentProps,
@@ -26,6 +26,12 @@
               "
               @update:collapsed="(val: boolean) => onToggleFieldset(index, val)"
             >
+              <template #header>
+                <div class="flex items-center gap-2">
+                  <span class="p-panel-title">{{ schemaItem.label }}</span>
+                  <Badge v-if="schemaItem.badge" :value="schemaItem.badge" severity="info" />
+                </div>
+              </template>
               <div :class="`grid grid-cols-${props.columns} gap-x-2 gap-y-1`">
                 <template
                   v-for="(item, childIndex) in schemaItem.children"
@@ -113,7 +119,9 @@
   import type { FormFieldState, FormInstance } from '@primevue/forms';
   import { Form } from '@primevue/forms';
   import { zodResolver } from '@primevue/forms/resolvers/zod'; // 重点！resolver单独路径
+  import Badge from 'primevue/badge';
   import Button from 'primevue/button';
+  import type { Component } from 'vue';
   import { computed, reactive, ref } from 'vue';
 
   import { useOverlayAppendTo } from '../../composables/useOverlayAppendTo';
@@ -174,6 +182,13 @@
   });
 
   const emit = defineEmits(['submit', 'close']);
+
+  /** 组件表快照：避免对导入命名空间直接做计算属性访问 */
+  const componentMap: Record<string, Component> = { ...components };
+
+  /** 分组容器组件：统一收敛为 Component，避免插槽类型被具体组件的联合类型限制 */
+  const getGroupComponent = (item: FormItemProps): Component =>
+    componentMap[item.component ?? 'Fieldset'];
 
   /** v-model 绑定值，优先使用；未传时回退到 data prop */
   const model = defineModel<Record<string, any>>();

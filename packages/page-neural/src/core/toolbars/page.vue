@@ -25,7 +25,7 @@
   const pageStore = usePageStore();
   const layoutStore = useLayoutStore();
   const pageNeuralStore = usePageNeuralStore();
-  const { pages, selectedPageId, selectedPage } = storeToRefs(pageNeuralStore);
+  const { pages, selectedPageId, selectedPage, dataSources } = storeToRefs(pageNeuralStore);
   const { layoutEditorVisible } = storeToRefs(layoutStore);
 
   const options = computed(() => pages.value.map((page) => ({ label: page.name, value: page.id })));
@@ -43,7 +43,7 @@
       {
         label: '删除页面',
         icon: 'Trash2',
-        danger: true,
+        color: 'red',
         hidden: (selectedPage.value && selectedPage.value?.isRoot) || layoutEditorVisible.value,
         key: 'deletePage',
         command: handleDeletePage,
@@ -66,6 +66,7 @@
         label: '数据源',
         icon: 'Database',
         key: 'addDataSource',
+        dot: dataSources.value.length, // 数据源数量
         hidden: layoutEditorVisible.value,
         command: handleAddDataSource,
       },

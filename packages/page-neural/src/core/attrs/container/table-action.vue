@@ -158,10 +158,10 @@
   import { useSortableList } from '@neural/composables/useSortableList';
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import buttonConfig, { createButton } from '@neural/core/forms/button';
+  import { generateId } from '@neural/core/utils';
   import { preId } from '@neural/data/preId';
   import { vRoughUnderline } from '@neural/directives/roughUnderline';
   import { MORE_ACTION_BTN_ID } from '@neural/types/table';
-  import { generateId } from '@neural/utils';
   import Button from 'primevue/button';
   import InputText from 'primevue/inputtext';
   import ScrollArea from 'primevue/scrollarea';

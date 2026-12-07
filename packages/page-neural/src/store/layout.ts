@@ -5,10 +5,10 @@ import {
   nextUnit,
   applySizeValue,
 } from '@neural/core/layout/utils';
+import { generateId } from '@neural/core/utils';
 import { preId } from '@neural/data/preId';
 import { usePageNeuralStore } from '@neural/store';
 import type { LayoutPanelNode, LayoutSplitterNode } from '@neural/types';
-import { generateId } from '@neural/utils';
 import { defineStore } from 'pinia';
 
 // 布局编辑状态：面板/分隔器的增删操作、悬停高亮与选中编辑

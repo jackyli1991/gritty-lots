@@ -1,8 +1,8 @@
 import type { FormItemProps } from '@neural/components/form';
+import { generateId } from '@neural/core/utils';
 import { SEVERITY_OPTIONS } from '@neural/data/options';
 import { preId } from '@neural/data/preId';
 import type { ActionButton } from '@neural/types/table';
-import { generateId } from '@neural/utils';
 import Button from 'primevue/button';
 import { h } from 'vue';
 import { z } from 'zod';

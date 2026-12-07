@@ -5,11 +5,11 @@
   import MethodTag from '@neural/core/components/MethodTag.vue';
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import { createRequest } from '@neural/core/forms/request';
+  import { generateId } from '@neural/core/utils';
   import { preId } from '@neural/data/preId';
   import { fetchDataSource } from '@neural/shared/utils/fetch';
   import { usePageNeuralStore } from '@neural/store';
   import type { DataSource } from '@neural/types';
-  import { generateId } from '@neural/utils';
   import Button from 'primevue/button';
   import Tag from 'primevue/tag';
   import { computed, ref, watch, inject } from 'vue';

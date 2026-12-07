@@ -2,11 +2,11 @@ import type { FormItemProps } from '@neural/components/form';
 import type { OpenModal } from '@neural/composables/userModal';
 // import requestFormConfig from '@neural/core/forms/request';
 import { createRequest } from '@neural/core/forms/request';
+import { generateId } from '@neural/core/utils';
 import { dataModel } from '@neural/data/dataModel';
 import { preId } from '@neural/data/preId';
 import { usePageNeuralStore } from '@neural/store';
 import type { DataSource } from '@neural/types';
-import { generateId } from '@neural/utils';
 import Button from 'primevue/button';
 import { h, inject } from 'vue';
 
