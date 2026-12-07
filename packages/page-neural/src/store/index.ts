@@ -1,3 +1,4 @@
+import { themeMode } from '@neural/data/theme';
 import type { Container, DataSource, LayoutSplitterNode, Page } from '@neural/types';
 import { defineStore } from 'pinia';
 
@@ -23,6 +24,11 @@ export const usePageNeuralStore = defineStore('page-neural', {
     selectedContainerId: '',
     // 选中的页面 id （编辑模式下有效）
     selectedPageId: '',
+    // 主题模式：初始化时跟随 html 上已有的 dark 类，避免与宿主首屏设置不一致
+    themeMode: (typeof document !== 'undefined' &&
+    document.documentElement.classList.contains(themeMode.dark)
+      ? themeMode.dark
+      : themeMode.light) as typeof themeMode.dark | typeof themeMode.light,
   }),
   getters: {
     // 根页面
@@ -74,6 +80,16 @@ export const usePageNeuralStore = defineStore('page-neural', {
     // 设置选中的页面 id （编辑模式下有效）
     setSelectedPageId(id: string) {
       this.selectedPageId = id;
+    },
+    // 切换主题模式：同步 html 的 dark 类，驱动 PrimeVue 暗色主题与 Tailwind dark: 样式
+    toggleTheme() {
+      this.themeMode = this.themeMode === themeMode.dark ? themeMode.light : themeMode.dark;
+      if (typeof document !== 'undefined') {
+        document.documentElement.classList.toggle(
+          themeMode.dark,
+          this.themeMode === themeMode.dark
+        );
+      }
     },
     // 新增数据源
     addDataSource(dataSource: DataSource) {

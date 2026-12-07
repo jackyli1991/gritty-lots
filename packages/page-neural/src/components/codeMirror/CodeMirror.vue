@@ -1,7 +1,7 @@
 <template>
   <div
     :style="{ height: props.height }"
-    class="border border-[var(--p-surface-300)] rounded-md overflow-hidden"
+    class="border border-(--p-surface-300) rounded-md overflow-hidden"
     ref="editorEl"
   ></div>
 </template>

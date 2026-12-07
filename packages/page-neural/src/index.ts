@@ -8,6 +8,7 @@ import ToastService from 'primevue/toastservice';
 import NeuralGraph from './core/index.vue';
 import { registerColumnFormSchema, registerColumnDefaults } from './core/tableCells/register.ts';
 import { registerTableColumn } from './data/table.ts';
+import { themeMode } from './data/theme.ts';
 import { mergeI18nMessages } from './i18n/index.ts';
 import NeuralRender from './render/index.vue';
 /* oxlint-disable import/no-unassigned-import */
@@ -73,7 +74,10 @@ export default {
       ripple: true,
       theme: {
         preset: MyPreset,
-        options: {},
+        options: {
+          darkModeSelector: `.${themeMode.dark}`,
+          cssVariables: true,
+        },
       },
       license,
     });

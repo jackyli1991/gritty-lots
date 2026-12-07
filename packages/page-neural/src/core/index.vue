@@ -18,6 +18,7 @@
   import LayersTogger from './layout/layers-togger.vue';
   import Layers from './layout/layers.vue';
   import MiniMaps from './layout/mini-maps.vue';
+  import ThemeTogger from './theme.vue';
   /* oxlint-disable import/no-unassigned-import */
   import './tableCells/register';
 
@@ -105,6 +106,8 @@
             <span class="mx-1 h-4 w-px bg-black/15" />
             <!-- 图层与属性面板切换按钮 -->
             <LayersTogger />
+            <!-- 主题切换按钮 -->
+            <ThemeTogger />
             <!-- 保存按钮 -->
             <NeuralIcon name="Save" @click="handleSave" />
           </div>
