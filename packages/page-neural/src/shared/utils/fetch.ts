@@ -1,3 +1,4 @@
+import { usePageNeuralStore } from '@neural/store';
 import type { DataSource } from '@neural/types';
 
 import { getObjectValueByPath } from './object';
@@ -23,10 +24,15 @@ export async function fetchDataSource(
   }
 
   const method = (source.method || 'GET').toUpperCase();
-  // 支持相对路径（如 /api/xxx），基于当前站点 origin 补全
   if (!source.url) throw new Error('HTTP 数据源未配置请求地址');
-  const url = new URL(source.url, window.location.origin);
-  const headers: Record<string, string> = { ...source.headers };
+  const { baseUrl = '', header: commonHeader = {} } = usePageNeuralStore().requestConfig;
+  // 相对地址拼接公共基础路径，绝对地址直接使用；基于当前站点 origin 补全
+  const requestUrl = /^https?:\/\//i.test(source.url)
+    ? source.url
+    : `${baseUrl.replace(/\/+$/, '')}/${source.url.replace(/^\/+/, '')}`;
+  const url = new URL(requestUrl, window.location.origin);
+  // 公共请求头 + 数据源自身请求头（同名时以数据源配置为准）
+  const headers: Record<string, string> = { ...commonHeader, ...source.headers };
   const requestParams = { ...source.params, ...params };
 
   let body: string | undefined;

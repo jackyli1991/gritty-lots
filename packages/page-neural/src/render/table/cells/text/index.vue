@@ -3,6 +3,7 @@
   import { useNeuralToast } from '@neural/composables/useToast';
   import type { TableColumn } from '@neural/types/table';
   import { useClipboard } from '@vueuse/core';
+  import { isObject } from 'lodash-es';
   import vTooltip from 'primevue/tooltip';
   import { computed, unref, type CSSProperties } from 'vue';
 
@@ -73,7 +74,10 @@
   const { copy } = useClipboard({ legacy: true });
 
   function handleCopy() {
-    copy(`${prefix.value}${fieldData.value ?? ''}${suffix.value}`);
+    const copyText = isObject(fieldData.value)
+      ? JSON.stringify(fieldData.value)
+      : String(fieldData.value);
+    copy(copyText);
     neuralToastSuccess('已复制');
   }
 </script>

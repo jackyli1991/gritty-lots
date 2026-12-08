@@ -36,6 +36,16 @@ export const initialDataSources: DataSource[] = ${JSON.stringify(unref(data.data
 </script>
 
 <template>
-  <GrittyNeuralRender :data="renderData" />
+  <GrittyNeuralRender
+    :data="renderData"
+    :requestConfig="{
+      header: {
+        accept: 'application/json, text/plain, */*',
+        authorization:
+          'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3OTUyNjY1OTUsIm5iZiI6MTc5NTI2NjU5NSwiZXhwIjoxODI2ODAyNTk1LCJyY29kZSI6OTI5NzA0LCJ1aWQiOjI3MDR9.QuZvKDJ1qTp46s7Xh6cUrpOPOfDWGW5VHrB8jEBK5WY',
+      },
+      baseUrl: '/baseUrl',
+    }"
+  />
   <GrittyNeuralGraph @save="handleSave" />
 </template>

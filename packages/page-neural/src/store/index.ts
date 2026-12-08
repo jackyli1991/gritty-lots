@@ -1,5 +1,5 @@
 import { themeMode } from '@neural/data/theme';
-import type { Container, DataSource, LayoutSplitterNode, Page } from '@neural/types';
+import type { Container, DataSource, LayoutSplitterNode, Page, RequestConfig } from '@neural/types';
 import { defineStore } from 'pinia';
 
 // 主 store：仅保留数据源列表、图节点/边数据，以及跨子 store 的数据初始化入口。
@@ -24,6 +24,11 @@ export const usePageNeuralStore = defineStore('page-neural', {
     selectedContainerId: '',
     // 选中的页面 id （编辑模式下有效）
     selectedPageId: '',
+    // 请求配置（宿主传入，统一数据源请求与表单前缀）
+    requestConfig: {
+      baseUrl: '',
+      header: {},
+    } as RequestConfig,
     // 主题模式：初始化时跟随 html 上已有的 dark 类，避免与宿主首屏设置不一致
     themeMode: (typeof document !== 'undefined' &&
     document.documentElement.classList.contains(themeMode.dark)
@@ -80,6 +85,10 @@ export const usePageNeuralStore = defineStore('page-neural', {
     // 设置选中的页面 id （编辑模式下有效）
     setSelectedPageId(id: string) {
       this.selectedPageId = id;
+    },
+    // 设置请求配置：合并宿主传入的配置，未传字段保留默认值
+    setRequestConfig(config: RequestConfig) {
+      this.requestConfig = { ...this.requestConfig, ...config };
     },
     // 切换主题模式：同步 html 的 dark 类，驱动 PrimeVue 暗色主题与 Tailwind dark: 样式
     toggleTheme() {

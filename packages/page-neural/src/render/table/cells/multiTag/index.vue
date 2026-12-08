@@ -27,7 +27,16 @@
   /** 拆分多值字段：数组原样使用，字符串兼容逗号/顿号拼接，其他非空值视为单值 */
   function parseValues(value: unknown): unknown[] {
     if (Array.isArray(value)) {
-      return value.filter((item) => item !== undefined && item !== null && item !== '');
+      return value
+        .map((item) => {
+          // 数组项为对象时，依次取 label、name 字段作为展示值
+          if (item !== null && typeof item === 'object' && !Array.isArray(item)) {
+            const record = item as Record<string, unknown>;
+            return record.label ?? record.name;
+          }
+          return item;
+        })
+        .filter((item) => item !== undefined && item !== null && item !== '');
     }
     if (typeof value === 'string') {
       return value

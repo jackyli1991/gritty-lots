@@ -1,6 +1,6 @@
 import { paginatorTemplateOptions } from '@neural/data/options';
 import { isDataColumn } from '@neural/data/table';
-import { resolveField } from '@neural/shared/utils';
+import { getObjectValueByPath, resolveField } from '@neural/shared/utils';
 import type { TableColumn, TableModelValue, TableColumnType, Field } from '@neural/types/table';
 import { isObject, isString } from 'lodash-es';
 
@@ -222,7 +222,8 @@ export function resolveFieldOriginData(
   if (!isObject(data)) return undefined;
   const field = resolveField(fieldArray);
   if (!field) return undefined;
-  return data[field];
+  // 字段可能是 'object.key.arr' 形式，按路径取嵌套值
+  return getObjectValueByPath(data, field);
 }
 
 /**

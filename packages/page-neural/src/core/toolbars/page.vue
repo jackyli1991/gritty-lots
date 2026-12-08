@@ -30,6 +30,12 @@
 
   const options = computed(() => pages.value.map((page) => ({ label: page.name, value: page.id })));
 
+  /** 切换页面：同步选中页面，并清空编辑模式下已选中的容器 */
+  function handlePageChange(id: string | number | undefined) {
+    pageNeuralStore.setSelectedPageId(String(id ?? ''));
+    pageNeuralStore.setSelectedContainerId('');
+  }
+
   // 工具栏配置：平铺按钮，按 visible 控制显隐
   const toolbarData = computed<ToolbarItem[][]>(() => [
     [
@@ -209,7 +215,11 @@
 
     <span class="mx-1 h-4 w-px bg-black/15" />
     <!-- 页面切换：点击页面名称弹出 Listbox 选择 -->
-    <ListBoxPopover v-model="selectedPageId" :options="options">
+    <ListBoxPopover
+      :model-value="selectedPageId"
+      :options="options"
+      @update:model-value="handlePageChange"
+    >
       <span class="truncate text-xs">{{ selectedPage?.name }}</span>
     </ListBoxPopover>
     <!-- 工具按钮 -->

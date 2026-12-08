@@ -1,6 +1,12 @@
 <script setup lang="ts">
   import { usePageNeuralStore } from '@neural/store';
-  import type { Container, DataSource, LayoutSplitterNode, Page } from '@neural/types';
+  import type {
+    Container,
+    DataSource,
+    LayoutSplitterNode,
+    Page,
+    RequestConfig,
+  } from '@neural/types';
   import { storeToRefs } from 'pinia';
   import { computed, onMounted, watch } from 'vue';
 
@@ -18,6 +24,8 @@
   const props = defineProps<{
     /** 宿主传入的页面数据（首次挂载时写入 store） */
     data?: NeuralRenderData;
+    /** 请求配置（写入 store，统一数据源请求与表单前缀） */
+    requestConfig?: RequestConfig;
   }>();
 
   const pageNeuralStore = usePageNeuralStore();
@@ -41,6 +49,13 @@
   watch(
     () => props.data,
     (val) => initRenderData(val)
+  );
+
+  // 请求配置写入 store，供数据源请求与表单前缀统一使用
+  watch(
+    () => props.requestConfig,
+    (config) => pageNeuralStore.setRequestConfig(config ?? {}),
+    { immediate: true, deep: true }
   );
 </script>
 

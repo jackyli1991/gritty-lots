@@ -97,6 +97,12 @@ export interface Page {
   props: Record<string, any>; // 页面属性
 }
 
+// 请求配置：宿主通过渲染组件 props 传入，统一数据源请求与表单前缀
+export interface RequestConfig {
+  baseUrl?: string; // 请求基础路径（数据源 URL 前缀，同时作为表单前缀展示）
+  header?: Record<string, string>; // 公共请求头
+}
+
 // 数据源
 export interface DataSource {
   id?: string; // 数据源 id
