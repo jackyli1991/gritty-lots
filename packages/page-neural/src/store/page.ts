@@ -22,7 +22,11 @@ export const usePageStore = defineStore('page-neural-page', {
         newPage.name = '首页';
         this.addPage(newPage);
       }
-      pageNeuralStore.setSelectedPageId(pages[0].id);
+      const rootPage = pages.find((item) => item.isRoot);
+      if (!rootPage) {
+        throw new Error('根页面不存在');
+      }
+      pageNeuralStore.setSelectedPageId(rootPage.id);
     },
     // 新增页面：为其生成独立的根布局并自动切换到该页面
     addPage(page: Page) {

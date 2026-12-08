@@ -9,11 +9,13 @@
   import { computed } from 'vue';
 
   import TableAttrs from './table.vue';
+  import TabsAttrs from './tabs.vue';
 
   defineOptions({ name: 'ContainerAttrs' });
 
   const maps: Record<string, Component> = {
     [containerSubTypes.table]: TableAttrs, // 表格容器属性编辑组件
+    [containerSubTypes.tabs]: TabsAttrs, // 选项卡容器属性编辑组件
   };
 
   const pageNeuralStore = usePageNeuralStore();

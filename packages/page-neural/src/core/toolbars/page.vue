@@ -92,7 +92,7 @@
           console.log('提交数据', key, data);
           const { name, description, ...props } = data;
           newPage.name = name;
-          newPage.description = description;
+          newPage.description = description ?? '';
           newPage.props = { ...newPage.props, ...props };
           // 新增页面逻辑
           pageStore.addPage(newPage);
