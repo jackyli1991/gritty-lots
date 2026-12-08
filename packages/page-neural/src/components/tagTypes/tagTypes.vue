@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import { nestedFormControl } from '@neural/composables/useForm';
   // import { NeuralIcon } from '@neural/components';
   import { defaultProps } from '@neural/data/defaultProps';
+  import { nestedFormControl } from '@neural/data/form';
   import { SEVERITY_OPTIONS } from '@neural/data/options';
   import Select from 'primevue/select';
   import Tag from 'primevue/tag';

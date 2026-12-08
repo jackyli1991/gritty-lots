@@ -2,8 +2,8 @@
   import { NeuralIcon } from '@neural/components';
   import CodeMirror from '@neural/components/codeMirror';
   import ObjectEditor from '@neural/components/objectEditor';
-  import { nestedFormControl } from '@neural/composables/useForm';
   import MethodTag from '@neural/core/components/MethodTag.vue';
+  import { nestedFormControl } from '@neural/data/form';
   import { usePageNeuralStore } from '@neural/store';
   import { resolveDataModelMode, useDataSourceStore } from '@neural/store/dataSource';
   import type { DataModelMode, DataModelOptions } from '@neural/types';

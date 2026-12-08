@@ -17,7 +17,7 @@
     TextWrap,
   } from '@lucide/vue';
   import type { LucideIcon } from '@lucide/vue';
-  import { nestedFormControl } from '@neural/composables/useForm';
+  import { nestedFormControl } from '@neural/data/form';
   import InputNumber from 'primevue/inputnumber';
   import SelectButton from 'primevue/selectbutton';
   import vTooltip from 'primevue/tooltip';

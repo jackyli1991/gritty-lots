@@ -8,12 +8,13 @@
       :size="props.size"
       :append-to="appendTo"
       v-model="selectValue"
-      :formControl="novalidateControl"
+      :formControl="nestedFormControl"
     />
   </InputGroup>
 </template>
 
 <script lang="ts" setup>
+  import { nestedFormControl } from '@neural/data/form';
   import InputGroup from 'primevue/inputgroup';
   import InputNumber from 'primevue/inputnumber';
   import Select from 'primevue/select';
@@ -38,11 +39,8 @@
     optionValue: 'value',
   });
 
-  // 阻止内部 InputNumber/Select 通过 inject $pcFormField 自动注册到外层 FormField。
-  // 否则 Select 切换单位时，BaseEditableHolder.writeValue 会直接调用 formField.onChange，
-  // 把单位值（如 "rem"）写入外层字段（如 width），绕过 Form.vue 的 handleChange，
-  // 导致 InputNumber 收到字符串而非数字。
-  const novalidateControl = { novalidate: true };
+  // 阻止内部 InputNumber/Select 通过 inject $pcFormField 自动注册到外层 FormField，
+  // 避免 Select 切换单位时把单位值（如 "rem"）写入外层字段；统一使用共享的 nestedFormControl。
 
   // 独立窗口模式下把覆盖层渲染到新窗口内，未提供时保持默认 body
   const appendTo = useOverlayAppendTo();

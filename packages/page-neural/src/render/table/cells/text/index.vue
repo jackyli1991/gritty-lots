@@ -30,20 +30,31 @@
     return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 1;
   });
 
-  /** 多行省略样式：行数 > 1 时启用 line-clamp；单行走 truncate 类 */
-  const clampStyle = computed<CSSProperties | undefined>(() =>
-    rows.value > 1
-      ? {
-          display: '-webkit-box',
-          WebkitLineClamp: String(rows.value),
-          WebkitBoxOrient: 'vertical',
-          overflow: 'hidden',
-          // DataTable 的 td 默认 white-space: nowrap，需复位才能换行
-          whiteSpace: 'normal',
-          overflowWrap: 'break-word',
-        }
-      : undefined
-  );
+  // 样式
+  const clampStyle = computed<CSSProperties | undefined>(() => {
+    /** 多行省略样式：行数 > 1 时启用 line-clamp；单行走 truncate 类 */
+    const styles: CSSProperties =
+      rows.value > 1
+        ? {
+            display: '-webkit-box',
+            WebkitLineClamp: String(rows.value),
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+            // DataTable 的 td 默认 white-space: nowrap，需复位才能换行
+            whiteSpace: 'normal',
+            overflowWrap: 'break-word',
+          }
+        : {};
+    // 下划线和自定义颜色
+    const { underline, fontColor } = props.column || {};
+    if (underline) {
+      styles.textDecoration = 'underline';
+    }
+    if (fontColor) {
+      styles.color = fontColor as string;
+    }
+    return styles;
+  });
 
   /**
    * tooltip 配置：

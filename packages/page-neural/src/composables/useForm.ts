@@ -1,7 +1,5 @@
+import { nestedFormControl } from '@neural/data/form';
 import { computed, inject, provide, ref, watch, toValue, type MaybeRefOrGetter } from 'vue';
-
-/** Nested PrimeVue inputs must opt out, otherwise they inherit FormField name and overwrite the parent value. */
-export const nestedFormControl = { novalidate: true };
 
 interface FormLike {
   register?: (

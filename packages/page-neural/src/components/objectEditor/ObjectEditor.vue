@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { defaultProps } from '@neural/data/defaultProps';
+  import { nestedFormControl } from '@neural/data/form';
   import { isEqual } from 'lodash-es';
   import Button from 'primevue/button';
   import InputText from 'primevue/inputtext';
@@ -8,7 +9,7 @@
   import ToggleSwitch from 'primevue/toggleswitch';
   import { computed, nextTick, ref, watch } from 'vue';
 
-  import { nestedFormControl, useFormControl } from '../../composables/useForm';
+  import { useFormControl } from '../../composables/useForm';
   import { useOverlayAppendTo } from '../../composables/useOverlayAppendTo';
   import CodeMirror from '../codeMirror';
   import NeuralIcon from '../icon';

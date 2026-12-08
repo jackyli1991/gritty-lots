@@ -46,7 +46,7 @@ const schema: FormItemProps[] = [
     label: '类型',
     fieldName: 'severity',
     component: 'TagTypes',
-    class: 'col-span-2',
+    class: 'col-span-1',
     componentProps: {
       options: SEVERITY_OPTIONS,
     },
@@ -69,7 +69,7 @@ const schema: FormItemProps[] = [
     label: '样式',
     fieldName: 'variant',
     component: 'SelectButton',
-    class: 'col-span-2',
+    class: 'col-span-1',
     componentProps: {
       class: 'whitespace-nowrap',
       options: [
@@ -90,7 +90,7 @@ export default {
   formConfig: {
     schema,
     rules,
-    columns: 4,
+    columns: 3,
     autoComplete: false,
   },
   // 弹窗配置

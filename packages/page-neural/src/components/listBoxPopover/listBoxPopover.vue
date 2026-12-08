@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { defaultProps } from '@neural/data/defaultProps';
+  import { nestedFormControl } from '@neural/data/form';
   import Listbox from 'primevue/listbox';
   import Popover from 'primevue/popover';
   import { useTemplateRef } from 'vue';
@@ -61,7 +62,7 @@
       :options="options"
       :modelValue="model"
       @update:modelValue="onSelect"
-      :formControl="{ novalidate: true }"
+      :formControl="nestedFormControl"
     />
   </Popover>
 </template>

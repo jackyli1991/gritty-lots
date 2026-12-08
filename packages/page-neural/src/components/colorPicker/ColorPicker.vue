@@ -1,6 +1,11 @@
 <template>
   <div class="inline-block" @click.stop>
-    <InputColor v-model="value" :formControl="formControl" format="rgba">
+    <InputColor
+      :modelValue="value"
+      @update:modelValue="syncModel"
+      :formControl="effectiveFormControl"
+      format="rgba"
+    >
       <InputColorSwatch @click="handleClick" :class="['cursor-pointer', sizeClass]">
         <InputColorTransparencyGrid />
         <InputColorSwatchBackground />
@@ -36,6 +41,8 @@
 </template>
 
 <script lang="ts" setup>
+  import { nestedFormControl } from '@neural/data/form';
+  import { useDebounceFn } from '@vueuse/core';
   import InputColor from 'primevue/inputcolor';
   import InputColorArea from 'primevue/inputcolorarea';
   import InputColorAreaBackground from 'primevue/inputcolorareabackground';
@@ -66,6 +73,23 @@
 
   const model = defineModel<string>();
 
+  /** 防抖写回外部 v-model，避免拖动取色时高频触发父级更新 */
+  const syncModel = useDebounceFn((val: string | undefined) => {
+    model.value = val ?? undefined;
+  }, 300);
+
+  /**
+   * 隔离内部 InputColor 的 PrimeVue Form 注册：
+   * InputColor 默认会从注入的 $pcFormField 继承 name 并自行写回 FormField，
+   * 这会绕过外层 @update:modelValue 的防抖链路，并让 defineModel 的 localValue
+   * 在防抖触发前就被 prop 回流成新值，最终被 Vue useModel 判定为「值未变化」而跳过 emit。
+   * 统一强制 novalidate，值只经 defineModel → 外层 handleChange 写回。
+   */
+  const effectiveFormControl = computed<Record<string, any>>(() => ({
+    ...props.formControl,
+    ...nestedFormControl,
+  }));
+
   /**
    * 空值归一化：
    * PrimeVue InputColor 收到 null/undefined 时内部回退为默认色 #ff0000；
@@ -73,12 +97,7 @@
    * 因此对外统一将空值（undefined / null / ''）视为「未选色」，
    * 保证 swatch 展示为空，而不是默认红色。
    */
-  const value = computed<string | undefined>({
-    get: () => model.value || undefined,
-    set: (val) => {
-      model.value = val ?? undefined;
-    },
-  });
+  const value = computed<string | undefined>(() => model.value || undefined);
 
   /** 根据 size 属性映射 swatch 尺寸类名 */
   const sizeClass = computed(() => {

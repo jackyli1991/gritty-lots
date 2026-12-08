@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { nestedFormControl } from '@neural/composables/useForm';
+  import { nestedFormControl } from '@neural/data/form';
   import SelectButton from 'primevue/selectbutton';
   import { provide } from 'vue';
 

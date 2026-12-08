@@ -5,7 +5,7 @@
 <script setup lang="ts">
   import ColorPicker from '@neural/components/colorPicker';
   import TagTypes from '@neural/components/tagTypes';
-  import { nestedFormControl } from '@neural/composables/useForm';
+  import { nestedFormControl } from '@neural/data/form';
   import { getColumnMeta } from '@neural/data/table';
   import { resolveColumnProps } from '@neural/render/utils/table';
   import type { BuiltinEditComponentType, TableColumn } from '@neural/types/table';

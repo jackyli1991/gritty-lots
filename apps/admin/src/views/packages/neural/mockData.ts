@@ -153,7 +153,7 @@ export const initialContainers: Container[] = [
             type: 'multiSelection',
             title: '多选列',
             field: [],
-            width: 200,
+            width: 60,
             align: 'left',
             fixed: null,
             sortable: false,
@@ -170,6 +170,8 @@ export const initialContainers: Container[] = [
             sortable: false,
             hide: false,
             rows: 1,
+            fontColor: '#a51f1f',
+            underline: true,
           },
           {
             id: 'column-QldB2u2jrtfb',

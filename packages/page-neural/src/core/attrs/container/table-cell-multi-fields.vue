@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { NeuralIcon } from '@neural/components';
-  import { nestedFormControl } from '@neural/composables/useForm';
   import { useOverlayAppendTo } from '@neural/composables/useOverlayAppendTo';
+  import { nestedFormControl } from '@neural/data/form';
   import { DATA_COLUMN_TYPES } from '@neural/data/table';
   import { usePageNeuralStore } from '@neural/store';
   import type { MultiFieldLayoutNode, TableColumn } from '@neural/types/table';

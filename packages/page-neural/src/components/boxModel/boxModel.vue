@@ -31,7 +31,7 @@
           >
             <ColorPicker
               v-model="model.border.color"
-              :formControl="{ novalidate: true }"
+              :formControl="nestedFormControl"
               size="small"
               class="absolute top-2 right-4 z-20"
             />
@@ -155,7 +155,7 @@
                 class: 'w-25!',
               },
             }"
-            :formControl="{ novalidate: true }"
+            :formControl="nestedFormControl"
             @keydown.enter="closeEditor"
           />
           <Button v-if="showApplyAll" label="应用到所有" size="small" text @click="applyToAll" />
@@ -169,6 +169,7 @@
 
 <script lang="ts" setup>
   import { borderStyleOptions, unitOptions } from '@neural/data';
+  import { nestedFormControl } from '@neural/data/form';
   import Badge from 'primevue/badge';
   import Button from 'primevue/button';
   import InputNumber from 'primevue/inputnumber';

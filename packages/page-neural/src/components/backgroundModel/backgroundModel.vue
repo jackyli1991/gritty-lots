@@ -1,5 +1,6 @@
 <script lang="ts" setup>
   import { defaultProps } from '@neural/data/defaultProps';
+  import { nestedFormControl } from '@neural/data/form';
   import Button from 'primevue/button';
   import type { FileUploadUploaderEvent } from 'primevue/fileupload';
   import FileUpload from 'primevue/fileupload';
@@ -186,7 +187,7 @@
       <ColorPicker
         v-tooltip.top="'背景颜色'"
         :modelValue="model.backgroundColor"
-        :formControl="{ novalidate: true }"
+        :formControl="nestedFormControl"
         size="small"
         @update:modelValue="onColorChange"
       />
@@ -221,7 +222,7 @@
           :options="flipOptions"
           :multiple="true"
           class="w-32"
-          :formControl="{ novalidate: true }"
+          :formControl="nestedFormControl"
           @update:modelValue="flipSelection = $event"
         />
       </div>

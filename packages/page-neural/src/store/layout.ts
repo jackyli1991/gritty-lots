@@ -22,7 +22,7 @@ export const useLayoutStore = defineStore('page-neural-layout', {
     // 当前选中的节点（树、属性面板与画布共享，单选）
     selectedNode: null as { id: string; type: 'splitter' | 'splitterPanel' } | null,
     // 右下角图层与属性面板显隐
-    layersVisible: true,
+    layersVisible: false,
     // 页面布局编辑器是否全屏显示
     layoutEditorVisible: false,
   }),

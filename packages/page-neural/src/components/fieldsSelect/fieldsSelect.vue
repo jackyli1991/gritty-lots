@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { useSortableList } from '@neural/composables/useSortableList';
+  import { nestedFormControl } from '@neural/data/form';
   import type { Field, CustomField } from '@neural/types/table';
   import { computedAsync } from '@vueuse/core';
   import { isFunction } from 'lodash-es';
@@ -204,7 +205,7 @@
     :options="options"
     :selection-mode="selectionMode"
     v-bind="$attrs"
-    :formControl="{ novalidate: true }"
+    :formControl="nestedFormControl"
     @update:modelValue="onSelectionChange"
   >
     <!-- 回显：树选项用 Tag，自定义值用普通 span，均支持单个删除 -->
@@ -260,7 +261,7 @@
           size="small"
           placeholder="输入自定义选项后回车"
           class="min-w-0 flex-1"
-          :formControl="{ novalidate: true }"
+          :formControl="nestedFormControl"
           @keydown.enter.stop.prevent="confirmCustom"
           @blur="adding = false"
         />

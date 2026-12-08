@@ -11,7 +11,7 @@
           class="w-50 border-0! shadow-none! bg-(--p-primary-50)!"
           size="small"
           placeholder="按标题、类型、字段检索"
-          :formControl="{ noValidate: true }"
+          :formControl="nestedFormControl"
         />
         <!-- <span class="shrink-0 text-xs text-gray-500 dark:text-gray-400"
           >共 {{ model.length }} 列</span
@@ -61,7 +61,7 @@
               option-disabled="disabled"
               size="small"
               class="min-w-40"
-              :form-control="{ novalidate: true }"
+              :form-control="nestedFormControl"
               @update:modelValue="addColumn"
             >
               <template #option="{ option }">
@@ -157,6 +157,7 @@
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import { createTableColumn, getColumnSchema } from '@neural/core/forms/table-column';
   import { generateId } from '@neural/core/utils';
+  import { nestedFormControl } from '@neural/data/form';
   import { preId } from '@neural/data/preId';
   import { ALL_TYPE_VALUES, TABLE_COLUMN_TYPE_LABEL, TYPE_ICON } from '@neural/data/table';
   import { vRoughUnderline } from '@neural/directives/roughUnderline';

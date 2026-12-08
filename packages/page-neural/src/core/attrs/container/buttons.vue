@@ -11,7 +11,7 @@
           class="w-50 border-0! shadow-none! bg-(--p-primary-50)!"
           size="small"
           placeholder="按名称检索"
-          :formControl="{ noValidate: true }"
+          :formControl="nestedFormControl"
         />
       </div>
       <div class="flex shrink-0 items-center gap-1">
@@ -126,6 +126,7 @@
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import buttonConfig, { createButton } from '@neural/core/forms/button';
   import { generateId } from '@neural/core/utils';
+  import { nestedFormControl } from '@neural/data/form';
   import { preId } from '@neural/data/preId';
   import { vRoughUnderline } from '@neural/directives/roughUnderline';
   import type { ActionButton } from '@neural/types/table';
