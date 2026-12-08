@@ -1,6 +1,6 @@
-import type { DataModelOptions } from '@neural/types';
-
 export interface TabsModelValue {
   size: 'small' | 'medium' | 'large' /** 尺寸 */;
-  dataModel: DataModelOptions /** 数据模型 */;
+  nameField: string /** 选项卡名称字段 */;
+  valueField: string /** 选项卡值字段 */;
+  numField: string /** 选项卡数值字段 */;
 }

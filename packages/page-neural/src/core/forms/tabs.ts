@@ -1,6 +1,6 @@
 import type { FormItemProps } from '@neural/components/form';
-import { dataModel } from '@neural/data/dataModel';
 import type { TabsModelValue } from '@neural/types/tabs';
+// import type { TableColumn } from '@neural/types/table';
 import { z } from 'zod';
 
 /**
@@ -31,18 +31,33 @@ function buildSchema(): FormItemProps[] {
       ],
     },
     {
-      label: '选项卡项',
+      label: '字段映射关系',
       formGroup: true,
       component: 'Panel',
       children: [
         {
-          fieldName: 'dataModel',
-          label: '数据来源',
-          component: 'DataSourcePicker',
-          class: 'col-span-full',
-          componentProps: {
-            options: [],
-          },
+          fieldName: 'nameField',
+          label: '名称',
+          component: 'Input',
+          class: 'col-span-1',
+          componentProps: {},
+          tips: '名称对应字段',
+        },
+        {
+          fieldName: 'valueField',
+          label: 'tab值',
+          component: 'Input',
+          class: 'col-span-1',
+          componentProps: {},
+          tips: '值对应字段，不填使用数值索引',
+        },
+        {
+          fieldName: 'numField',
+          label: '徽标',
+          component: 'Input',
+          class: 'col-span-1',
+          componentProps: {},
+          tips: '徽标对应字段，不填不显示徽标',
         },
       ],
     },
@@ -67,7 +82,7 @@ export default {
       return getSchema();
     },
     rules,
-    columns: 4,
+    columns: 3,
   },
   // 弹窗配置
   // modalConfig: {
@@ -83,6 +98,8 @@ export default {
 export function createTabs(): TabsModelValue {
   return {
     size: 'medium',
-    dataModel: { ...dataModel },
+    nameField: '',
+    valueField: '',
+    numField: '',
   };
 }

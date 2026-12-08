@@ -3,39 +3,81 @@ Tabs 容器（渲染层）
 基于 PrimeVue Tabs 的基座，仅一个占位标签页
 -->
 <script setup lang="ts">
+  import { useData } from '@neural/composables/useData';
   import type { Container } from '@neural/types';
+  import type { TabsModelValue } from '@neural/types/tabs';
+  import Badge from 'primevue/badge';
   import Tab from 'primevue/tab';
   import TabList from 'primevue/tablist';
   import TabPanel from 'primevue/tabpanel';
   import TabPanels from 'primevue/tabpanels';
   import Tabs from 'primevue/tabs';
+  // import { NeuralIcon } from '@neural/components';
+  import { computed, ref, watch } from 'vue';
 
   defineOptions({
-    name: 'PageTabsContainer',
+    name: 'TabsContainer',
   });
 
   interface ContainerProps {
     container: Container;
   }
 
-  defineProps<ContainerProps>();
+  const props = defineProps<ContainerProps>();
 
-  // 基座占位标签页标识，后续按容器子节点生成
-  const BASE_TAB_VALUE = 'tab-1';
+  const activeTab = ref<string | number>('');
+
+  /** 容器级配置 */
+  const containerModel = computed<TabsModelValue>(
+    () => (props.container?.props.containerModel as TabsModelValue) || ({} as TabsModelValue)
+  );
+
+  const nameField = computed(() => containerModel.value.nameField || 'label');
+  const valueField = computed(() => containerModel.value.valueField);
+  const numField = computed(() => containerModel.value.numField || 'num');
+
+  const { data: sourceData } = useData(props.container, {});
+
+  /** 标签页数据，统一为对象数组以便模板安全取值 */
+  const data = computed<Record<string, any>[]>(() =>
+    Array.isArray(sourceData.value) ? (sourceData.value as Record<string, any>[]) : []
+  );
+
+  // 监听数据变化，初始化默认选中项
+  watch(
+    data,
+    (newData) => {
+      if (newData.length) {
+        activeTab.value = valueField.value ? newData[0][valueField.value] : 0;
+      }
+    },
+    { immediate: true, deep: true }
+  );
 </script>
 
 <template>
-  <Tabs :value="BASE_TAB_VALUE" class="page-tabs-container flex h-full w-full flex-col">
+  <Tabs v-model:value="activeTab" class="tabs-container flex h-full w-full">
     <TabList>
-      <Tab :value="BASE_TAB_VALUE">标签页 1</Tab>
+      <Tab
+        v-for="(tab, index) in data"
+        :key="index"
+        :value="valueField ? tab[valueField] : index"
+        class="flex items-center gap-2"
+      >
+        <!-- <NeuralIcon name="Eye" /> -->
+        {{ tab[nameField] }}
+        <Badge v-if="tab[numField]" type="primary" size="small">{{ tab[numField] }}</Badge>
+      </Tab>
     </TabList>
     <TabPanels class="flex-1 overflow-auto">
-      <TabPanel :value="BASE_TAB_VALUE">
-        <div
-          class="flex h-full items-center justify-center text-xs text-gray-400 dark:text-gray-500"
-        >
-          Tabs 容器
-        </div>
+      <TabPanel
+        v-for="(tab, index) in data"
+        :key="index"
+        :value="valueField ? tab[valueField] : index"
+        class="h-full"
+      >
+        {{ activeTab }}
+        {{ data }}
       </TabPanel>
     </TabPanels>
   </Tabs>
