@@ -7,18 +7,17 @@
   import { usePageNeuralStore } from '@neural/store';
   import { resolveDataModelMode, useDataSourceStore } from '@neural/store/dataSource';
   import type { DataModelMode, DataModelOptions } from '@neural/types';
-  import type { Container, DataSource, LayoutSplitterNode } from '@neural/types';
+  import type { DataSource } from '@neural/types';
   import Button from 'primevue/button';
   import Dialog from 'primevue/dialog';
   import InputText from 'primevue/inputtext';
   import Select from 'primevue/select';
   import SelectButton from 'primevue/selectbutton';
   import vTooltip from 'primevue/tooltip';
-  import type { TreeNode } from 'primevue/treenode';
-  import TreeSelect from 'primevue/treeselect';
-  import { computed, provide, ref, watch } from 'vue';
+  import { computed, provide, ref } from 'vue';
 
   import { useOverlayAppendTo } from '../../composables/useOverlayAppendTo';
+  import PageTreePicker from '../pageTreePicker';
 
   interface Props {
     /** 数据模型配置，三种模式共用同一份扁平结构 */
@@ -120,205 +119,6 @@
 
   function onCustomJsonChange(value: string) {
     emitPatch({ customJson: value }, 'custom');
-  }
-
-  /** 层级实体：页面 / 容器 / 节点均可能挂载 props.dataModel */
-  interface HierarchyEntity {
-    id?: string;
-    name?: string;
-    title?: string;
-    parentId?: string;
-    containerId?: string;
-    props?: Record<string, unknown>;
-    children?: string[];
-  }
-
-  /** 可选中节点的业务值 */
-  interface NodeData {
-    referenceId: string;
-    sourceId: string;
-  }
-
-  /** key → 节点数据，用于把 TreeSelect 的选中 key 还原为业务值 */
-  const nodeDataMap = new Map<string, NodeData>();
-
-  /** 读取实体上的 dataModel 配置 */
-  function getDataModel(entity: { props?: Record<string, unknown> }): DataModelOptions | undefined {
-    return entity.props?.dataModel as DataModelOptions | undefined;
-  }
-
-  /**
-   * 实体作为引用来源时的数据源 id
-   * 返回 null 表示不可选择；返回空字符串表示数据可自给（自定义 / 引用链），无需数据源
-   */
-  function getSelectableSourceId(entity: { props?: Record<string, unknown> }): string | null {
-    const dataModel = getDataModel(entity);
-    const entityMode = resolveDataModelMode(dataModel);
-    if (!dataModel || !entityMode) return null;
-    if (entityMode === 'source') return dataModel.sourceId || null;
-    if (entityMode === 'custom') return dataModel.customJson?.trim() ? '' : null;
-    return dataModel.referenceId ? dataModel.sourceId || '' : null;
-  }
-
-  /** 生成层级节点：未配置数据来源的实体仍然展示，但不可选择 */
-  function createEntityNode(
-    entity: HierarchyEntity,
-    keyPrefix: 'page' | 'container' | 'node',
-    fallbackLabel: string,
-    children: TreeNode[] = []
-  ): TreeNode {
-    const key = `${keyPrefix}:${entity.id}`;
-    const sourceId = getSelectableSourceId(entity);
-
-    if (sourceId !== null) {
-      nodeDataMap.set(key, { referenceId: entity.id ?? '', sourceId });
-    }
-
-    return {
-      key,
-      label: entity.name || entity.title || fallbackLabel,
-      selectable: sourceId !== null,
-      children,
-    };
-  }
-
-  /** store 中的 nodes 暂无强类型，按 parentId / containerId 归属到容器 */
-  function getContainerNodes(containerId: string): HierarchyEntity[] {
-    return (pageNeuralStore.nodes as unknown as HierarchyEntity[]).filter(
-      (node) => !!node.id && (node.parentId === containerId || node.containerId === containerId)
-    );
-  }
-
-  /** 按 id 查找节点，用于递归挂载子节点 */
-  function getNodeById(id: string): HierarchyEntity | undefined {
-    return (pageNeuralStore.nodes as unknown as HierarchyEntity[]).find((node) => node.id === id);
-  }
-
-  /** 构建节点及其子节点，ancestors 用于避免循环引用 */
-  function buildNode(node: HierarchyEntity, ancestors: Set<string>): TreeNode {
-    const children: TreeNode[] = [];
-
-    if (node.id && !ancestors.has(node.id)) {
-      const nextAncestors = new Set(ancestors).add(node.id);
-      for (const childId of node.children ?? []) {
-        const child = getNodeById(childId);
-        if (child) children.push(buildNode(child, nextAncestors));
-      }
-    }
-
-    return createEntityNode(node, 'node', '未命名节点', children);
-  }
-
-  /** 构建容器及其子容器、归属节点 */
-  function buildContainer(container: Container, ancestors: Set<string>): TreeNode {
-    const children: TreeNode[] = [];
-
-    if (!ancestors.has(container.id)) {
-      const nextAncestors = new Set(ancestors).add(container.id);
-      const addedNodeIds = new Set<string>();
-
-      for (const childId of container.children ?? []) {
-        if (nextAncestors.has(childId)) continue;
-
-        const childContainer = pageNeuralStore.getContainer(childId);
-        if (childContainer) {
-          children.push(buildContainer(childContainer, nextAncestors));
-          continue;
-        }
-
-        // children 也可能直接引用节点
-        const childNode = getNodeById(childId);
-        if (childNode) {
-          children.push(buildNode(childNode, nextAncestors));
-          if (childNode.id) addedNodeIds.add(childNode.id);
-        }
-      }
-
-      // 兼容通过 parentId / containerId 归属的节点
-      for (const node of getContainerNodes(container.id)) {
-        if (!node.id || addedNodeIds.has(node.id)) continue;
-        children.push(buildNode(node, nextAncestors));
-      }
-    }
-
-    return createEntityNode(container, 'container', '未命名容器', children);
-  }
-
-  /** 递归收集布局面板上挂载的所有容器 id */
-  function collectContainerIds(splitter: LayoutSplitterNode): string[] {
-    const ids: string[] = [];
-    for (const panel of splitter.children) {
-      if (panel.children.length) {
-        for (const child of panel.children) {
-          ids.push(...collectContainerIds(child));
-        }
-      } else if (panel.containerId) {
-        ids.push(panel.containerId);
-      }
-    }
-    return ids;
-  }
-
-  /** 页面 → 容器 → 节点（跳过布局层） */
-  const treeOptions = computed<TreeNode[]>(() => {
-    nodeDataMap.clear();
-    const options: TreeNode[] = [];
-
-    for (const page of pageNeuralStore.pages) {
-      const layout = pageNeuralStore.layouts.find((item) => item.id === page.layoutId);
-      const childContainers: TreeNode[] = [];
-
-      if (layout) {
-        const ancestors = new Set<string>();
-        const added = new Set<string>();
-        for (const containerId of collectContainerIds(layout)) {
-          if (added.has(containerId)) continue;
-          const container = pageNeuralStore.getContainer(containerId);
-          if (!container) continue;
-          childContainers.push(buildContainer(container, ancestors));
-          added.add(containerId);
-        }
-      }
-
-      options.push(createEntityNode(page, 'page', '未命名页面', childContainers));
-    }
-
-    return options;
-  });
-
-  /** TreeSelect 的选中 key 映射（单选模式仅一个 key） */
-  const selectedKeys = ref<Record<string, boolean>>({});
-
-  /** 根据外部选中值定位对应的树节点 key */
-  function findKeyByValue(value?: Partial<DataModelOptions> | null): string | undefined {
-    if (!value?.referenceId) return undefined;
-    for (const [key, item] of nodeDataMap) {
-      if (item.referenceId === value.referenceId && item.sourceId === (value.sourceId ?? ''))
-        return key;
-    }
-    return undefined;
-  }
-
-  /** 同步外部值到 TreeSelect 选中状态，数据树变化后重新映射 */
-  watch(
-    [treeOptions, () => props.modelValue],
-    () => {
-      const key = findKeyByValue(props.modelValue);
-      selectedKeys.value = key ? { [key]: true } : {};
-    },
-    { immediate: true }
-  );
-
-  /** 将选中的 key 还原为业务值 */
-  function onSelectionChange(keys: Record<string, boolean> | null) {
-    const selectedKey = keys ? Object.keys(keys).find((key) => keys[key]) : undefined;
-    const data = selectedKey ? nodeDataMap.get(selectedKey) : undefined;
-    emitPatch(
-      data
-        ? { referenceId: data.referenceId, sourceId: data.sourceId }
-        : { referenceId: '', sourceId: '' },
-      'reference'
-    );
   }
 
   /** 预览弹窗显隐 */
@@ -424,32 +224,16 @@
     <!-- 引用：页面 → 布局 → 容器 → 节点 -->
     <template v-if="mode === 'reference'">
       <div class="mb-1 text-xs text-gray-500 dark:text-gray-400">选择来源</div>
-      <TreeSelect
-        :model-value="selectedKeys"
-        :append-to="appendTo"
-        :options="treeOptions"
+      <PageTreePicker
+        :model-value="modelValue?.referenceId"
         :name="name"
         :invalid="invalid"
         :disabled="disabled"
         :size="size"
-        selection-mode="single"
-        filter
-        filter-placeholder="搜索页面 / 容器 / 节点"
-        placeholder="使用已有页面/容器/组件的数据"
-        empty-message="暂无可引用的数据"
-        show-clear
-        fluid
-        scroll-height="18rem"
-        class="min-w-0 flex-1"
-        :form-control="nestedFormControl"
-        @update:model-value="onSelectionChange"
-      >
-        <template #option="{ node }">
-          <span :class="node.selectable === false ? 'text-gray-400 dark:text-gray-500' : ''">
-            {{ node.label }}
-          </span>
-        </template>
-      </TreeSelect>
+        @update:model-value="
+          (value: string | undefined) => emitPatch({ referenceId: value }, 'reference')
+        "
+      />
 
       <div>
         <div class="mb-1 text-xs text-gray-500 dark:text-gray-400">数据字段</div>

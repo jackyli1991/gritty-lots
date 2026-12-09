@@ -215,7 +215,7 @@
           v-for="(item, index) in selectedValues"
           :key="getItemKey(item)"
           data-sortable-item
-          class="inline-flex cursor-grab"
+          class="inline-flex cursor-grab -mt-1 -mb-1"
         >
           <Tag v-if="isTreeValue(item)" severity="secondary" class="max-w-full">
             <span class="inline-flex min-w-0 items-center gap-1">

@@ -23,6 +23,7 @@
   import { computed, h, shallowRef, watch, type Component } from 'vue';
 
   import NeuralIcon from '../icon';
+  import PageTreePicker from '../pageTreePicker';
 
   type EditComponentMap = Partial<Record<BuiltinEditComponentType, Component>>;
 
@@ -37,8 +38,11 @@
     Select: Select,
     ColorPicker: ColorPicker,
     TagTypes: TagTypes,
+    PageTreePicker: PageTreePicker,
     ToggleSwitch: ToggleSwitch,
   };
+
+  const placeholder = h('span', { class: 'text-gray-400 text-xs' }, '点击编辑');
 
   // 不同的编辑类型对应的渲染函数
   const renderComponent: EditComponentMap = {
@@ -47,11 +51,11 @@
       const option = column.editConfig?.options?.find(
         (m: { value: string; label: string }) => m.value === value
       );
-      return h('div', {}, option ? `${option?.label || ''}(${value})` : '点击编辑');
+      return h('div', {}, option ? `${option?.label || ''}(${value})` : placeholder);
     },
     TagTypes: ({ row, column }: { row: Record<string, any>; column: TableColumn }) => {
       const value = row[column.field as string];
-      return h(Tag, { severity: value || 'info' }, { default: () => value || '点击编辑' });
+      return h(Tag, { severity: value || 'info' }, { default: () => value || placeholder });
     },
     ToggleSwitch: ({ row, column }: { row: Record<string, any>; column: TableColumn }) => {
       const value = row[column.field as string];
@@ -70,7 +74,7 @@
   };
 
   /** 编辑配置中需要剥离的字段，不作为 props 透传给编辑组件 */
-  const EDIT_CONFIG_RESERVED = new Set(['enable', 'component', 'options']);
+  const EDIT_CONFIG_RESERVED = new Set(['enable', 'component', 'options', 'componentProps']);
 
   // ---------- Props & v-model ----------
 
@@ -158,6 +162,7 @@
       if (!EDIT_CONFIG_RESERVED.has(key)) out[key] = val;
     }
     if (cfg.options) out.options = cfg.options;
+    if (cfg.componentProps) Object.assign(out, cfg.componentProps || {});
     return out;
   }
 
@@ -208,10 +213,17 @@
   }
 
   const onCellEditComplete = (event: DataTableCellEditCompleteEvent) => {
-    // 颜色选择器弹层经 Portal 挂载到 body，点击弹层会被 DataTable 判定为「单元格外部」而结束编辑。
-    // 拦截弹层内部点击，保持编辑态，避免点一次就关闭、无法连续选色。
+    // PrimeVue 弹层（TreeSelect / Select / ColorPicker / DatePicker 等）经 Portal 挂载到 body，
+    // 点击弹层会被 DataTable 的 documentEditListener 判定为「单元格外部」而结束编辑。
+    // 拦截弹层内部点击，保持编辑态。
+    // PrimeVue 5 组件命名约定：弹层/面板元素类名以 -overlay / -panel / -menu 结尾。
     const target = event.originalEvent?.target as Element | null;
-    if (target?.closest?.('.p-popover')) {
+
+    if (
+      target?.closest?.(
+        '.p-popover, [class$="-overlay"], [class$="-panel"], [class$="-menu"], [class$="-tooltip"]'
+      )
+    ) {
       (
         event as DataTableCellEditCompleteEvent & { preventDefault?: () => void }
       ).preventDefault?.();
@@ -289,6 +301,7 @@
             v-bind="resolveEditProps(col)"
             size="small"
             :form-control="nestedFormControl"
+            autofocus
           />
         </template>
       </Column>

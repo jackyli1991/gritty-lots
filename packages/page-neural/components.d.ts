@@ -31,5 +31,6 @@ declare module 'vue' {
     SelectButton: typeof import('./src/components/selectButton/selectButton.vue')['default']
     TagTypes: typeof import('./src/components/tagTypes/tagTypes.vue')['default']
     Toolbar: typeof import('./src/components/toolbar/Toolbar.vue')['default']
+    PageTreePicker: typeof import('./src/components/pageTreePicker/PageTreePicker.vue')['default']
   }
 }

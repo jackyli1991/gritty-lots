@@ -6,3 +6,19 @@ export const containerSubTypes = {
   tabs: 'tabs', // Tabs容器
   normal: 'normal', // 普通容器
 };
+
+// 节点类型
+export const nodeTypes = {
+  page: 'page', // 页面
+  layout: 'layout', // 布局
+  container: 'container', // 容器
+  node: 'node', // 节点
+};
+
+// 节点类型名称
+export const nodeTypeNames = {
+  page: '页面',
+  layout: '布局',
+  container: '容器',
+  node: '节点',
+};

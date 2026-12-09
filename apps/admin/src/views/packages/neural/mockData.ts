@@ -174,12 +174,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -212,12 +230,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -284,8 +320,18 @@ export const initialContainers: Container[] = [
               gap: 8,
               field: '',
               children: [
-                { direction: 'x', gap: 8, field: 'column-5NM-J98YDvX_', children: [] },
-                { direction: 'x', gap: 8, field: 'column-1SNq8zw5tKRy', children: [] },
+                {
+                  direction: 'x',
+                  gap: 8,
+                  field: 'column-5NM-J98YDvX_',
+                  children: [],
+                },
+                {
+                  direction: 'x',
+                  gap: 8,
+                  field: 'column-1SNq8zw5tKRy',
+                  children: [],
+                },
               ],
             },
           },
@@ -333,10 +379,20 @@ export const initialContainers: Container[] = [
                   gap: 8,
                   field: '',
                   children: [
-                    { direction: 'x', gap: 8, field: 'column-ZgQtsiqTxZyR', children: [] },
+                    {
+                      direction: 'x',
+                      gap: 8,
+                      field: 'column-ZgQtsiqTxZyR',
+                      children: [],
+                    },
                   ],
                 },
-                { direction: 'x', gap: 8, field: 'column-j-KbPQX3PiIU', children: [] },
+                {
+                  direction: 'x',
+                  gap: 8,
+                  field: 'column-j-KbPQX3PiIU',
+                  children: [],
+                },
               ],
             },
           },
@@ -431,14 +487,29 @@ export const initialContainers: Container[] = [
               gap: 8,
               field: '',
               children: [
-                { direction: 'x', gap: 8, field: 'column-1Y1ZL8WxHZmY', children: [] },
+                {
+                  direction: 'x',
+                  gap: 8,
+                  field: 'column-1Y1ZL8WxHZmY',
+                  children: [],
+                },
                 {
                   direction: 'x',
                   gap: 8,
                   field: '',
                   children: [
-                    { direction: 'x', gap: 8, field: 'column-n8_E3opuIhI6', children: [] },
-                    { direction: 'x', gap: 8, field: 'column-L5I-Ze31NRN7', children: [] },
+                    {
+                      direction: 'x',
+                      gap: 8,
+                      field: 'column-n8_E3opuIhI6',
+                      children: [],
+                    },
+                    {
+                      direction: 'x',
+                      gap: 8,
+                      field: 'column-L5I-Ze31NRN7',
+                      children: [],
+                    },
                   ],
                 },
               ],
@@ -591,12 +662,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -743,12 +832,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -781,12 +888,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -806,7 +931,16 @@ export const initialContainers: Container[] = [
         responseField: 'nav.navList',
         customJson: '',
       },
-      containerModel: { nameField: 'name', numField: 'num', valueField: '' },
+      containerModel: {
+        nameField: ['name'],
+        numField: ['num'],
+        valueField: [],
+        tabMaps: [
+          { tabKey: 2, badgeType: 'warn', referenceId: 'container-EJobIiAS_CeA', icon: 'Computer' },
+          { tabKey: 0, badgeType: 'info', referenceId: '', icon: '' },
+          { tabKey: 1, badgeType: 'success', referenceId: '', icon: 'GraduationCap' },
+        ],
+      },
     },
     children: [],
   },

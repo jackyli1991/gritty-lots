@@ -1,7 +1,35 @@
+import { NeuralIcon } from '@neural/components';
 import type { FormItemProps } from '@neural/components/form';
-import type { TabsModelValue } from '@neural/types/tabs';
+import { useApplyData } from '@neural/composables/useData';
+import { resolveField } from '@neural/shared/utils';
 // import type { TableColumn } from '@neural/types/table';
+import { usePageNeuralStore } from '@neural/store';
+import type { TabsModelValue } from '@neural/types/tabs';
+import type { ComputedRef } from 'vue';
+import { h } from 'vue';
 import { z } from 'zod';
+
+// tab数据源列表
+function tabsList(): ComputedRef<Record<string, unknown>[]> {
+  const pageNeuralStore = usePageNeuralStore();
+  const activeContainer = pageNeuralStore.selectedContainer;
+  if (!activeContainer) return [] as unknown as ComputedRef<Record<string, unknown>[]>;
+  const { data } = useApplyData(activeContainer);
+  return data as unknown as ComputedRef<Record<string, unknown>[]>;
+}
+
+// tab数据源列表中字段汇总
+function tabsData() {
+  const containerData = tabsList();
+  const obj = {};
+  // 确保包含所有字段
+  if (Array.isArray(containerData.value)) {
+    containerData.value.forEach((item) => {
+      Object.assign(obj, item);
+    });
+  }
+  return obj;
+}
 
 /**
  * 构建表格表单 schema。
@@ -31,33 +59,133 @@ function buildSchema(): FormItemProps[] {
       ],
     },
     {
-      label: '字段映射关系',
+      label: 'tab栏及内容配置',
       formGroup: true,
       component: 'Panel',
       children: [
         {
           fieldName: 'nameField',
           label: '名称',
-          component: 'Input',
+          component: 'FieldsSelect',
           class: 'col-span-1',
-          componentProps: {},
+          componentProps: {
+            selectionMode: 'single', // 只能选择一个字段
+            customOption: false, // 不允许添加自定义选项
+            data: tabsData,
+            placeholder: '请选择',
+          },
           tips: '名称对应字段',
         },
         {
           fieldName: 'valueField',
           label: 'tab值',
-          component: 'Input',
+          component: 'FieldsSelect',
           class: 'col-span-1',
-          componentProps: {},
-          tips: '值对应字段，不填使用数值索引',
+          componentProps: {
+            selectionMode: 'single', // 只能选择一个字段
+            customOption: false, // 不允许添加自定义选项
+            data: tabsData,
+            placeholder: '请选择',
+          },
+          tips: '值对应字段，不填使用数组索引',
         },
         {
           fieldName: 'numField',
           label: '徽标',
-          component: 'Input',
+          component: 'FieldsSelect',
           class: 'col-span-1',
-          componentProps: {},
+          componentProps: {
+            selectionMode: 'single', // 只能选择一个字段
+            customOption: false, // 不允许添加自定义选项
+            data: tabsData,
+            placeholder: '请选择',
+          },
           tips: '徽标对应字段，不填不显示徽标',
+        },
+        {
+          fieldName: 'tabMaps',
+          label: 'tab自定义配置',
+          component: 'EditorTable',
+          class: 'col-span-full',
+          componentProps: {
+            columns: async ({ values }) => {
+              const tabs = tabsList();
+              // 根据配置的nameField 和 valueField 生成options选项
+              const labelField = resolveField(values.nameField);
+              const valueField = resolveField(values.valueField);
+              const tabOptions = tabs.value?.map((item, index) => ({
+                label: item[labelField || 'label'],
+                value: valueField ? item[valueField] : index,
+              }));
+              return [
+                {
+                  field: 'tabKey',
+                  title: '选择tab',
+                  type: 'text',
+                  align: 'center',
+                  width: 100,
+                  editConfig: {
+                    enable: true,
+                    component: 'Select',
+                    fluid: true,
+                    placeholder: '请选择tab',
+                    options: tabOptions,
+                    optionLabel: 'label',
+                    optionValue: 'value',
+                  },
+                },
+                {
+                  field: 'referenceId',
+                  title: '内容',
+                  type: 'text',
+                  align: 'center',
+                  width: 160,
+                  editConfig: {
+                    enable: true,
+                    component: 'PageTreePicker',
+                    class: 'col-span-full',
+                    componentProps: {
+                      fluid: true,
+                      filter: false, // 在编辑表格中开启后会报错，导致下拉框不显示
+                      placeholder: '选择tab内容区域要渲染的页面/容器/组件',
+                    },
+                  },
+                },
+                {
+                  field: 'badgeType',
+                  title: '徽标类型',
+                  type: 'text',
+                  align: 'center',
+                  width: 60,
+                  editConfig: {
+                    enable: true,
+                    component: 'TagTypes',
+                    class: 'col-span-full',
+                    componentProps: {},
+                  },
+                },
+                {
+                  field: 'icon',
+                  title: '图标',
+                  type: 'icon',
+                  align: 'center',
+                  width: 60,
+                  renderComponent: ({ row }: { row: Record<string, any> }) =>
+                    h(NeuralIcon, { name: row.icon }),
+                  editConfig: {
+                    enable: true,
+                    component: 'InputText',
+                    class: 'col-span-full',
+                    componentProps: {
+                      fluid: true,
+                      placeholder: '请输入Lucide图标',
+                    },
+                  },
+                },
+              ];
+            },
+          },
+          tips: '配置tab显示内容，以及tab栏个性化展示。',
         },
       ],
     },
@@ -98,8 +226,9 @@ export default {
 export function createTabs(): TabsModelValue {
   return {
     size: 'medium',
-    nameField: '',
-    valueField: '',
-    numField: '',
+    nameField: [],
+    valueField: [],
+    numField: [],
+    tabMaps: [],
   };
 }

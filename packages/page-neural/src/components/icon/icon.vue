@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { type LucideProps } from '@lucide/vue';
-  import { setLucideProps } from '@lucide/vue';
+  import { setLucideProps, CircleDashed } from '@lucide/vue';
   import { computed, type Component } from 'vue';
 
   import icons from '../../icons';
@@ -39,6 +39,8 @@
     <component v-if="icon" :is="icon" v-bind="$attrs">
       <slot></slot>
     </component>
-    <template v-else>图标未找到</template>
+    <template v-else>
+      <CircleDashed />
+    </template>
   </button>
 </template>
