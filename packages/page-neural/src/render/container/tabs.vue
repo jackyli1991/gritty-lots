@@ -120,9 +120,7 @@ Tabs 容器（渲染层）
     </TabList>
     <TabPanels class="flex-1 overflow-auto">
       <TabPanel v-for="(tab, index) in renderTabs" :key="index" :value="tab.value" class="h-full">
-        {{ activeTab }}
-        {{ data }}
-        {{ renderTabs }}
+        {{ renderTabs.find((t) => t.value === activeTab)?.referenceId || '' }}
       </TabPanel>
     </TabPanels>
   </Tabs>

@@ -4,7 +4,8 @@
   import { usePageNeuralStore } from '@neural/store';
   import { resolveDataModelMode } from '@neural/store/dataSource';
   import type { Container, DataModelOptions, LayoutSplitterNode } from '@neural/types';
-  import Badge from 'primevue/badge';
+  import { storeToRefs } from 'pinia';
+  import Tag from 'primevue/tag';
   import type { TreeNode } from 'primevue/treenode';
   import TreeSelect from 'primevue/treeselect';
   import { computed, ref, useAttrs, watch } from 'vue';
@@ -33,6 +34,8 @@
   const appendTo = useOverlayAppendTo();
 
   const pageNeuralStore = usePageNeuralStore();
+
+  const { selectedPageId, selectedContainerId } = storeToRefs(pageNeuralStore);
 
   /** 层级实体：页面 / 容器 / 节点均可能挂载 props.dataModel */
   interface HierarchyEntity {
@@ -90,6 +93,7 @@
 
     return {
       key,
+      id: entity.id,
       type: keyPrefix,
       label: entity.name || entity.title || fallbackLabel,
       selectable: sourceId !== null,
@@ -266,7 +270,9 @@
         <span :class="node.selectable === false ? 'text-gray-400 dark:text-gray-500' : ''">
           {{ node.label }}
         </span>
-        <Badge severity="secondary">{{ nodeTypeNames[node.type as NodeType] ?? node.type }}</Badge>
+        <Tag severity="secondary">{{ nodeTypeNames[node.type as NodeType] ?? node.type }}</Tag>
+        <Tag v-if="selectedPageId === node.id" severity="warn">当前页</Tag>
+        <Tag v-if="selectedContainerId === node.id" severity="info">当前容器</Tag>
       </div>
     </template>
   </TreeSelect>
