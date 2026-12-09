@@ -5,6 +5,8 @@ Tabs 容器（渲染层）
 <script setup lang="ts">
   import { NeuralIcon } from '@neural/components';
   import { useData } from '@neural/composables/useData';
+  import StatusPlaceholder from '@neural/render/components/statusPlaceholder/index.vue';
+  import ContainerComp from '@neural/render/container/index.vue';
   import { resolveField, getObjectValueByPath } from '@neural/shared/utils';
   import type { Container } from '@neural/types';
   import type { TabMap, TabsModelValue } from '@neural/types/tabs';
@@ -90,6 +92,10 @@ Tabs 容器（渲染层）
     })
   );
 
+  const activeReferenceId = computed(
+    () => renderTabs.value.find((t) => t.value === activeTab.value)?.referenceId || ''
+  );
+
   // 监听数据变化，初始化默认选中项
   watch(
     renderTabs,
@@ -120,7 +126,13 @@ Tabs 容器（渲染层）
     </TabList>
     <TabPanels class="flex-1 overflow-auto">
       <TabPanel v-for="(tab, index) in renderTabs" :key="index" :value="tab.value" class="h-full">
-        {{ renderTabs.find((t) => t.value === activeTab)?.referenceId || '' }}
+        <StatusPlaceholder
+          v-if="!activeReferenceId"
+          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+          status="configuration"
+          text="tab内容为空, 请配置"
+        />
+        <ContainerComp v-else :id="activeReferenceId" />
       </TabPanel>
     </TabPanels>
   </Tabs>

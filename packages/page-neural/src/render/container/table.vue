@@ -6,6 +6,7 @@
   import { NeuralIcon } from '@neural/components';
   import { useData } from '@neural/composables/useData';
   import { getColumnMeta, isDataColumn } from '@neural/data/table';
+  import StatusPlaceholder from '@neural/render/components/statusPlaceholder/index.vue';
   import RenderButton from '@neural/render/materials/button.vue';
   import ActionColumn from '@neural/render/table/cells/action/index.vue';
   import {
@@ -202,11 +203,11 @@
       </div>
     </template>
     <template v-if="!loading" #empty>
-      <div
-        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center text-xs text-gray-400 dark:text-gray-500"
-      >
-        {{ containerModel.emptyText }}
-      </div>
+      <StatusPlaceholder
+        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+        status="empty"
+        :text="containerModel.emptyText"
+      />
     </template>
 
     <!-- 动态列：按配置顺序渲染，属性映射由 resolveColumnProps 统一处理 -->
