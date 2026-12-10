@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { NeuralIcon } from '@neural/components';
+  import { getPanelSplitter } from '@neural/shared/layout';
   import { usePageNeuralStore } from '@neural/store';
   import { useLayoutStore } from '@neural/store/layout';
   import type { LayoutPanelNode, LayoutSplitterNode } from '@neural/types';
@@ -8,7 +9,6 @@
   import { computed, ref } from 'vue';
 
   import LayerProperties from './layerProperties.vue';
-  import { getPanelSplitter } from './utils';
 
   // 布局图层：左侧树形展示布局层级，右侧展示选中分隔器/面板的属性，悬停画布时对应节点高亮
   defineOptions({ name: 'Layers' });

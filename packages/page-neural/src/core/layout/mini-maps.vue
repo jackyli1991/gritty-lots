@@ -1,11 +1,10 @@
 <script setup lang="ts">
+  import { getPanelSplitter, percentFlexStyle } from '@neural/shared/layout';
   import { usePageNeuralStore } from '@neural/store';
   import { useLayoutStore } from '@neural/store/layout';
   import type { LayoutSplitterNode, LayoutPanelNode } from '@neural/types';
   import { storeToRefs } from 'pinia';
   import { computed } from 'vue';
-
-  import { getPanelSplitter, percentFlexStyle } from './utils';
 
   // 布局缩略图：等比缩略布局树，悬停画布面板时对应色块高亮；直接展示缩略主体
   defineOptions({ name: 'MiniMaps' });

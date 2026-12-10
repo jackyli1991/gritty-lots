@@ -7,7 +7,7 @@ export type PanelUnit = NonNullable<LayoutPanelNode['useUnit']>;
 export const DEFAULT_PANEL_UNIT: PanelUnit = '%';
 
 /**
- * 计算面板的 inline flex 样式：
+ * 计算面板的 inline flex 样式（画布渲染与缩略图共用）：
  * - useUnit !== '%' → flex: 0 0 {sizeValue}{unit}（固定不伸缩）
  * - useUnit === '%' → flex: {sizeValue} 1 0px（按 sizeValue 权重伸缩，basis=0px）
  * @param panel 面板节点
@@ -31,6 +31,23 @@ export function panelStyle(panel: LayoutPanelNode): Record<string, string> {
   const style = panelFlexStyle(panel);
   if (panel.backgroundColor) style.backgroundColor = panel.backgroundColor;
   return style;
+}
+
+/**
+ * 计算分隔器的样式：gap 为分隔器间距
+ * @param splitter 分隔器节点（渲染态可能缺省）
+ */
+export function splitteStyle(splitter?: LayoutSplitterNode): Record<string, string> {
+  return { gap: `${splitter?.gap || 0}px` };
+}
+
+/**
+ * 计算面板在缩略图中的 flex 样式：始终按 panel.percentage 等比分配，
+ * 与画布中实际单位（px / %）无关，保证缩略图比例稳定
+ * @param panel 面板节点
+ */
+export function percentFlexStyle(panel: LayoutPanelNode): Record<string, string> {
+  return { flex: `${panel.percentage} 1 0px` };
 }
 
 /**

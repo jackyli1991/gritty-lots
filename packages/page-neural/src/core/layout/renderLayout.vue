@@ -3,6 +3,7 @@
   import { generateId } from '@neural/core/utils/uuid';
   import { nodeTypes } from '@neural/data/const';
   import { containerOptions } from '@neural/data/options';
+  import { getPanelSplitter, panelStyle, splitteStyle } from '@neural/shared/layout';
   import { useLayoutStore } from '@neural/store/layout';
   import type { LayoutPanelNode, LayoutSplitterNode } from '@neural/types';
   import { storeToRefs } from 'pinia';
@@ -21,14 +22,7 @@
   } from 'vue';
 
   import IndicatorLine from './indicatorLine.vue';
-  import {
-    applySizeValue,
-    generatePanelNode,
-    generateSplitterNode,
-    getPanelSplitter,
-    panelStyle,
-    toPercentage,
-  } from './utils';
+  import { applySizeValue, generatePanelNode, generateSplitterNode, toPercentage } from './utils';
 
   // 模板存在多个根节点，需手动把 class 等属性透传给 flex 容器
   defineOptions({ name: 'RenderLayout', inheritAttrs: false });
@@ -445,7 +439,7 @@
       isSelectedSplitter ? SELECTED_SPLITTER_CLASS : '',
       gutterDrag ? 'select-none' : '',
     ]"
-    :style="{ gap: `${node?.gap || 0}px` }"
+    :style="splitteStyle(node)"
     @contextmenu="onSplitterContextMenu"
     @mouseover.stop="onSplitterMouseOver"
     @mouseleave.stop="onSplitterMouseLeave"

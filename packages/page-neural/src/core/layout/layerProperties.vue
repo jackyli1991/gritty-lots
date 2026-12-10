@@ -2,6 +2,7 @@
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import { defaultProps } from '@neural/data/defaultProps';
   import { containerOptions } from '@neural/data/options';
+  import { getPanelSplitter } from '@neural/shared/layout';
   import { usePageNeuralStore } from '@neural/store';
   import { useLayoutStore } from '@neural/store/layout';
   import type { ContainerType, LayoutPanelNode } from '@neural/types';
@@ -14,7 +15,7 @@
   import { computed } from 'vue';
 
   import ColorPicker from '../../components/colorPicker';
-  import { findLayoutNode, findPanelParentSplitter, getPanelSplitter } from './utils';
+  import { findLayoutNode, findPanelParentSplitter } from './utils';
 
   // 图层属性面板：展示并编辑当前选中分隔器 / 面板的属性
   defineOptions({ name: 'LayerProperties' });

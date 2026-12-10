@@ -1,9 +1,8 @@
 <script setup lang="ts">
   import Container from '@neural/render/container/index.vue';
+  import { getPanelSplitter, panelFlexStyle, splitteStyle } from '@neural/shared/layout';
   import type { LayoutSplitterNode } from '@neural/types';
   import { computed } from 'vue';
-
-  import { getPanelSplitter, panelFlexStyle } from './utils';
 
   // 布局运行时渲染：按布局树数据以 flex 布局纯展示（无编辑交互），编辑态见 core/layout
   defineOptions({ name: 'LayoutRender' });
@@ -17,7 +16,11 @@
 
 <template>
   <!-- gap-px 露出的容器背景充当分割线，与编辑态的 gutter 对应 -->
-  <div class="p-neural-layout flex h-full w-full gap-px" :class="isHorizontal ? '' : 'flex-col'">
+  <div
+    class="p-neural-layout flex h-full w-full gap-px"
+    :class="isHorizontal ? '' : 'flex-col'"
+    :style="splitteStyle(node)"
+  >
     <div
       v-for="panel in node?.children ?? []"
       :key="panel.id"

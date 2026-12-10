@@ -1,12 +1,8 @@
 import { createContainer } from '@neural/core/forms/container';
-import {
-  DEFAULT_PANEL_UNIT,
-  generatePanelNode,
-  nextUnit,
-  applySizeValue,
-} from '@neural/core/layout/utils';
+import { applySizeValue, generatePanelNode, nextUnit } from '@neural/core/layout/utils';
 import { generateId } from '@neural/core/utils';
 import { nodeTypes } from '@neural/data/const';
+import { DEFAULT_PANEL_UNIT } from '@neural/shared/layout';
 import { usePageNeuralStore } from '@neural/store';
 import type { LayoutPanelNode, LayoutSplitterNode } from '@neural/types';
 import { defineStore } from 'pinia';
