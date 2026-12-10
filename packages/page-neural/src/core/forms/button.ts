@@ -1,7 +1,7 @@
 import type { FormItemProps } from '@neural/components/form';
 import { generateId } from '@neural/core/utils';
+import { nodeTypes } from '@neural/data/const';
 import { SEVERITY_OPTIONS } from '@neural/data/options';
-import { preId } from '@neural/data/preId';
 import type { ActionButton } from '@neural/types/table';
 import Button from 'primevue/button';
 import { h } from 'vue';
@@ -107,7 +107,7 @@ export default {
  */
 export function createButton(): ActionButton {
   return {
-    id: generateId(preId.button),
+    id: generateId(nodeTypes.button),
     content: '',
     severity: 'secondary',
     variant: 'text',

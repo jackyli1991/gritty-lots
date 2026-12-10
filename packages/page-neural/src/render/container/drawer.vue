@@ -27,7 +27,9 @@
     :block-scroll="false"
     header="抽屉容器"
   >
-    <div class="flex h-full items-center justify-center text-xs text-gray-400 dark:text-gray-500">
+    <div
+      class="p-neural-container-drawer flex h-full items-center justify-center text-xs text-gray-400 dark:text-gray-500"
+    >
       抽屉容器
     </div>
   </Drawer>

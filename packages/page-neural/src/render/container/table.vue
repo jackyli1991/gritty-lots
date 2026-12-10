@@ -159,7 +159,7 @@
     ref="dataTable"
     :value="tableData as unknown as any[]"
     v-bind="resolveTableProps(containerModel)"
-    class="page-table-container h-full w-full"
+    class="p-neural-container-table h-full w-full"
     :loading="loading"
     :first="0"
     :totalRecords="totalRecords"

@@ -3,8 +3,8 @@ import type { OpenModal } from '@neural/composables/userModal';
 // import requestFormConfig from '@neural/core/forms/request';
 import { createRequest } from '@neural/core/forms/request';
 import { generateId } from '@neural/core/utils';
+import { nodeTypes } from '@neural/data/const';
 import { dataModel } from '@neural/data/dataModel';
-import { preId } from '@neural/data/preId';
 import { usePageNeuralStore } from '@neural/store';
 import type { DataSource } from '@neural/types';
 import Button from 'primevue/button';
@@ -22,7 +22,7 @@ function handleAddDataSource(openModal: OpenModal | null) {
       submitText: '新增',
       onSubmit: (data: DataSource) => {
         const dataSource: DataSource = {
-          id: generateId(preId.data),
+          id: generateId(nodeTypes.data),
           ...data,
         };
         usePageNeuralStore().addDataSource(dataSource);

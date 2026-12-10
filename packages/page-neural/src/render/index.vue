@@ -10,7 +10,7 @@
   import { storeToRefs } from 'pinia';
   import { computed, onMounted, watch } from 'vue';
 
-  import LayoutRender from './layout/index.vue';
+  import PageRender from './page/index.vue';
 
   defineOptions({ name: 'NeuralRender' });
 
@@ -29,12 +29,13 @@
   }>();
 
   const pageNeuralStore = usePageNeuralStore();
-  const { rootLayout, selectedPage } = storeToRefs(pageNeuralStore);
+  const { selectedPageId, rootPage } = storeToRefs(pageNeuralStore);
 
-  const renderLayout = computed(() => {
-    return selectedPage.value
-      ? pageNeuralStore.getLayout(selectedPage.value.layoutId)
-      : rootLayout.value;
+  const renderPageId = computed<string | undefined>(() => {
+    if (selectedPageId.value) {
+      return selectedPageId.value;
+    }
+    return rootPage.value?.id;
   });
 
   function initRenderData(data?: NeuralRenderData) {
@@ -60,7 +61,7 @@
 </script>
 
 <template>
-  <div class="page-neural-render w-full h-full flex flex-col relative overflow-hidden">
-    <LayoutRender :node="renderLayout" />
+  <div class="p-neural-render w-full h-full relative">
+    <PageRender v-if="renderPageId" :id="renderPageId" />
   </div>
 </template>

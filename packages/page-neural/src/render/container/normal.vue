@@ -17,7 +17,7 @@
 </script>
 
 <template>
-  <div class="page-normal-container w-full h-full">
+  <div class="p-neural-container-normal w-full h-full">
     <slot></slot>
   </div>
 </template>

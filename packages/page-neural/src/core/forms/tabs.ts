@@ -148,6 +148,7 @@ function buildSchema(): FormItemProps[] {
                       fluid: true,
                       filter: false, // 在编辑表格中开启后会报错，导致下拉框不显示
                       placeholder: '选择tab内容区域要渲染的页面/容器/组件',
+                      selectMode: 'page', // 仅选择页面
                     },
                   },
                 },

@@ -90,6 +90,7 @@ export interface LayoutSplitterNode {
 export interface Page {
   id: string; // 页面 id
   name: string; // 页面名称
+  type: string; // 页面类型
   description: string; // 页面描述
   layoutLock: boolean; // 是否锁定布局
   isRoot: boolean; // 是否为根页面

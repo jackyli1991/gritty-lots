@@ -13,6 +13,10 @@ export const nodeTypes = {
   layout: 'layout', // 布局
   container: 'container', // 容器
   node: 'node', // 节点
+  edge: 'edge', // 边
+  column: 'column', // 表格列
+  button: 'button', // 按钮
+  data: 'data', // 数据
 };
 
 // 节点类型名称
@@ -21,4 +25,8 @@ export const nodeTypeNames = {
   layout: '布局',
   container: '容器',
   node: '节点',
+  edge: '边',
+  column: '表格列',
+  button: '按钮',
+  data: '数据',
 };

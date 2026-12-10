@@ -1,7 +1,7 @@
 import type { FormItemProps } from '@neural/components/form';
 import { getFormSchema, getFormModel } from '@neural/core/models';
 import { generateId } from '@neural/core/utils';
-import { preId } from '@neural/data/preId';
+import { nodeTypes } from '@neural/data/const';
 import type { Page } from '@neural/types';
 import { merge } from 'lodash-es';
 import { z } from 'zod';
@@ -84,8 +84,9 @@ export function createPage({
   props?: Page['props'];
 }): Page {
   return {
-    id: id || generateId(preId.page),
+    id: id || generateId(nodeTypes.page),
     name: name || '',
+    type: nodeTypes.page,
     description: '',
     layoutLock: false,
     isRoot: false,

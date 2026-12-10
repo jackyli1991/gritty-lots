@@ -7,6 +7,7 @@
   import { getPlaceholderValue, isDataModelValid } from '@neural/core/utils';
   import { usePageNeuralStore } from '@neural/store';
   import { useContainerStore } from '@neural/store/container';
+  import vTooltip from 'primevue/tooltip';
   import { computed, inject } from 'vue';
 
   const pageNeuralStore = usePageNeuralStore();
@@ -100,7 +101,7 @@
 <template>
   <!-- 选中容器时显示：左侧为容器名称，右侧为平铺操作按钮 -->
   <div v-if="pageNeuralStore.selectedContainerId" class="flex items-center gap-2">
-    <span class="truncate text-xs">
+    <span class="truncate text-xs" v-tooltip.top="{ value: activeContainer?.id, autoHide: false }">
       {{ activeContainer?.name || '容器' }}
     </span>
     <NeuralToolbar :data="toolbarData" @click="handleClick" />

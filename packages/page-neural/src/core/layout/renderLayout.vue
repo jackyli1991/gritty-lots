@@ -1,8 +1,8 @@
 <script setup lang="ts">
   import { NeuralIcon } from '@neural/components';
   import { generateId } from '@neural/core/utils/uuid';
+  import { nodeTypes } from '@neural/data/const';
   import { containerOptions } from '@neural/data/options';
-  import { preId } from '@neural/data/preId';
   import { useLayoutStore } from '@neural/store/layout';
   import type { LayoutPanelNode, LayoutSplitterNode } from '@neural/types';
   import { storeToRefs } from 'pinia';
@@ -292,7 +292,7 @@
   function wrapSplitter(target: LayoutSplitterNode, layout: LayoutSplitterNode['layout']) {
     const preserved: LayoutSplitterNode = {
       ...target,
-      id: generateId(preId.layout),
+      id: generateId(nodeTypes.layout),
       children: [...target.children],
     };
 

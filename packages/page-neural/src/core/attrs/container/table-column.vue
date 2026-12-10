@@ -157,8 +157,8 @@
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import { createTableColumn, getColumnSchema } from '@neural/core/forms/table-column';
   import { generateId } from '@neural/core/utils';
+  import { nodeTypes } from '@neural/data/const';
   import { nestedFormControl } from '@neural/data/form';
-  import { preId } from '@neural/data/preId';
   import { ALL_TYPE_VALUES, TABLE_COLUMN_TYPE_LABEL, TYPE_ICON } from '@neural/data/table';
   import { vRoughUnderline } from '@neural/directives/roughUnderline';
   import { resolveField } from '@neural/shared/utils';
@@ -307,7 +307,7 @@
       )
     )
       return;
-    const column: TableColumn = { ...source, id: generateId(preId.column) };
+    const column: TableColumn = { ...source, id: generateId(nodeTypes.column) };
     model.value.splice(index + 1, 0, column);
     activeId.value = column.id;
     commit();

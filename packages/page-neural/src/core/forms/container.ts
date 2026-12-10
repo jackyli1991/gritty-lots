@@ -1,9 +1,10 @@
 import type { FormItemProps } from '@neural/components/form';
 import { createTable } from '@neural/core/forms/table';
+import { createTabs } from '@neural/core/forms/tabs';
 import { getFormSchema, getFormModel } from '@neural/core/models';
 import { generateId } from '@neural/core/utils';
 import { containerSubTypes } from '@neural/data/const';
-import { preId } from '@neural/data/preId';
+import { nodeTypes } from '@neural/data/const';
 import type { Container } from '@neural/types';
 import { merge } from 'lodash-es';
 import { z } from 'zod';
@@ -72,9 +73,9 @@ export function createContainer({
   props?: Container['props'];
 }): Container {
   const container: Container = {
-    id: id || generateId(preId.container),
+    id: id || generateId(nodeTypes.container),
     name: name || '容器',
-    type: 'container',
+    type: nodeTypes.container,
     subType,
     parentId,
     props: merge(getFormModel(fieldSetMaps), props || {}),
@@ -83,6 +84,10 @@ export function createContainer({
   // 表格容器属性
   if (subType === containerSubTypes.table) {
     container.props.containerModel = createTable();
+  }
+  // 选项卡容器属性
+  else if (subType === containerSubTypes.tabs) {
+    container.props.containerModel = createTabs();
   }
   return container;
 }

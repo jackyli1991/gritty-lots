@@ -2,8 +2,8 @@ import type { FormItemProps } from '@neural/components/form';
 import { useApplyData } from '@neural/composables/useData';
 import { COLUMN_FORM_SCHEMA, COLUMN_DEFAULTS } from '@neural/core/tableCells/register';
 import { generateId } from '@neural/core/utils';
+import { nodeTypes } from '@neural/data/const';
 import { ALIGN_OPTIONS, FIXED_OPTIONS } from '@neural/data/options';
-import { preId } from '@neural/data/preId';
 import { ALL_TYPE_VALUES, TABLE_COLUMN_TYPE_LABEL } from '@neural/data/table';
 import { usePageNeuralStore } from '@neural/store';
 import type { TableColumn, TableColumnType } from '@neural/types/table';
@@ -145,7 +145,7 @@ export function createTableColumn(type: TableColumnType): TableColumn {
   delete defaults.id;
   delete defaults.type;
   return {
-    id: generateId(preId.column),
+    id: generateId(nodeTypes.column),
     type,
     title: TABLE_COLUMN_TYPE_LABEL[type],
     field: [],

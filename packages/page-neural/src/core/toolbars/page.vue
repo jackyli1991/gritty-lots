@@ -10,7 +10,6 @@
   import { useLayoutStore } from '@neural/store/layout';
   import { usePageStore } from '@neural/store/page';
   import type { Page } from '@neural/types';
-  import { merge } from 'lodash-es';
   import { storeToRefs } from 'pinia';
   import Button from 'primevue/button';
   import vTooltip from 'primevue/tooltip';
@@ -117,13 +116,9 @@
       nodeData: selectedPage.value,
       formConfig: {
         submitText: '保存',
-        onSubmit: async (data, key) => {
-          console.log('提交数据', key, data);
-          const { name, description, ...props } = data;
-          // 以新对象为 merge 目标，避免 lodash merge 原地修改页面已有的嵌套对象引用
-          const editPage = merge({}, selectedPage.value, { name, description, props });
-          // 编辑页面逻辑
-          pageStore.updatePage(editPage as Page);
+        onSubmit: async (data) => {
+          // 更新页面
+          pageStore.updatePage(data as Page);
         },
       },
     });
@@ -220,7 +215,9 @@
       :options="options"
       @update:model-value="handlePageChange"
     >
-      <span class="truncate text-xs">{{ selectedPage?.name }}</span>
+      <span class="truncate text-xs" v-tooltip.top="{ value: selectedPageId, autoHide: false }">{{
+        selectedPage?.name
+      }}</span>
     </ListBoxPopover>
     <!-- 工具按钮 -->
     <NeuralToolbar :data="toolbarData" @click="handleClick" />

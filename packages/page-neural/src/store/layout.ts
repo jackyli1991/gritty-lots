@@ -6,7 +6,7 @@ import {
   applySizeValue,
 } from '@neural/core/layout/utils';
 import { generateId } from '@neural/core/utils';
-import { preId } from '@neural/data/preId';
+import { nodeTypes } from '@neural/data/const';
 import { usePageNeuralStore } from '@neural/store';
 import type { LayoutPanelNode, LayoutSplitterNode } from '@neural/types';
 import { defineStore } from 'pinia';
@@ -172,7 +172,7 @@ export const useLayoutStore = defineStore('page-neural-layout', {
       for (const panel of leafPanels) {
         // 确保 panel.containerId 有值
         if (!panel.containerId) {
-          panel.containerId = generateId(preId.container);
+          panel.containerId = generateId(nodeTypes.container);
         }
         const containerExit = pageNeuralStore.getContainer(panel.containerId);
         // 容器不存在才生成

@@ -8,5 +8,5 @@ import { nanoid } from 'nanoid';
  */
 export function generateId(prefix = '') {
   const id = nanoid(12);
-  return prefix ? `${prefix}${id}` : id;
+  return prefix ? `${prefix}-${id}` : id;
 }

@@ -24,6 +24,7 @@ export function pickByResponseField(data: unknown, responseField?: string): unkn
 
 // 从配置中解析出有效字段
 export function resolveField(fieldArray: Field[] | string): string | undefined {
+  if (!fieldArray) return undefined;
   return isString(fieldArray) ? fieldArray : fieldArray.find((item) => isString(item));
 }
 

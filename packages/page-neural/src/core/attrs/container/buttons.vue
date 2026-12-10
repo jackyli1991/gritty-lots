@@ -126,8 +126,8 @@
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import buttonConfig, { createButton } from '@neural/core/forms/button';
   import { generateId } from '@neural/core/utils';
+  import { nodeTypes } from '@neural/data/const';
   import { nestedFormControl } from '@neural/data/form';
-  import { preId } from '@neural/data/preId';
   import { vRoughUnderline } from '@neural/directives/roughUnderline';
   import type { ActionButton } from '@neural/types/table';
   import Button from 'primevue/button';
@@ -230,7 +230,7 @@
     const source = model.value[index];
     // 锁定项由系统管理，不允许复制
     if (index < 0 || !source || isLocked(source)) return;
-    const action: ActionButton = { ...source, id: generateId(preId.button) };
+    const action: ActionButton = { ...source, id: generateId(nodeTypes.button) };
     const list = [...model.value];
     list.splice(index + 1, 0, action);
     model.value = list;

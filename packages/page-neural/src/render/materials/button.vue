@@ -18,7 +18,7 @@
     :rounded="button.rounded"
     :raised="button.raised"
     size="small"
-    class="gap-1!"
+    class="p-neural-button gap-1!"
   >
     <NeuralIcon v-if="button.icon" :name="button.icon" :size="12" />
     <span>{{ button.content }}</span>

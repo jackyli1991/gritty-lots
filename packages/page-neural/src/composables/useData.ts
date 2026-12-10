@@ -1,7 +1,7 @@
 import { getObjectValueByPath } from '@neural/shared/utils';
 import { useDataSourceStore } from '@neural/store/dataSource';
 import type { DataModelOptions } from '@neural/types';
-import type { Container } from '@neural/types';
+import type { Container, Page } from '@neural/types';
 import type { TableColumn } from '@neural/types/table';
 import { useDebounceFn } from '@vueuse/core';
 import { isFunction } from 'lodash-es';
@@ -41,7 +41,7 @@ interface UseApplyDataReturn {
  * - 监听 dataModel 变化，自动加载数据。
  * - 支持手动触发数据加载，会写入统一数据源 store。
  */
-export function useApplyData(container: Container | TableColumn): UseApplyDataReturn {
+export function useApplyData(container: Container | TableColumn | Page): UseApplyDataReturn {
   const dataSourceStore = useDataSourceStore();
 
   /** 实体id */
@@ -81,7 +81,7 @@ export function useApplyData(container: Container | TableColumn): UseApplyDataRe
  * - 可配置 autoRefresh、debounceMs、params 等选项。
  */
 export function useFetchData(
-  container: Container,
+  container: Container | Page | undefined,
   options: UseDataOptions = {}
 ): UseFetchDataReturn {
   const { autoRefresh = true, debounceMs = 300, params: initialParams } = options;
@@ -148,7 +148,7 @@ export function useFetchData(
 }
 
 export function useData(
-  container: Container,
+  container: Container | Page,
   options: UseDataOptions = {}
 ): UseApplyDataReturn & UseFetchDataReturn {
   return {

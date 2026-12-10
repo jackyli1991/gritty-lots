@@ -157,7 +157,7 @@
     previewVisible.value = true;
     previewLoading.value = true;
     try {
-      await dataSourceStore.fetchDataByModel(PREVIEW_ORIGIN_ID, dataModel);
+      await dataSourceStore.fetchDataByModel(PREVIEW_ORIGIN_ID, dataModel, { force: true });
       previewData.value = dataSourceStore.applyDataByModel(PREVIEW_ORIGIN_ID, dataModel);
     } catch {
       previewData.value = null;

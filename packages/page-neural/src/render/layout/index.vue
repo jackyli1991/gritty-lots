@@ -17,11 +17,11 @@
 
 <template>
   <!-- gap-px 露出的容器背景充当分割线，与编辑态的 gutter 对应 -->
-  <div class="flex h-full w-full gap-px overflow-hidden" :class="isHorizontal ? '' : 'flex-col'">
+  <div class="p-neural-layout flex h-full w-full gap-px" :class="isHorizontal ? '' : 'flex-col'">
     <div
       v-for="panel in node?.children ?? []"
       :key="panel.id"
-      class="min-h-0 min-w-0"
+      class="p-neural-layout-panel min-h-0 min-w-0"
       :style="panelFlexStyle(panel)"
     >
       <!-- 嵌套分隔器：递归渲染 -->

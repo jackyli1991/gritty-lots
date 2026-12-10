@@ -14,9 +14,12 @@
 
   defineOptions({ name: 'PageTreePicker', inheritAttrs: false });
 
+  /** 选择模式：dataModel 返回引用实体 id；page 仅可选其他页面，返回页面 id；container 仅可选容器，返回容器 id */
+  type SelectMode = 'dataModel' | 'page' | 'container';
+
   interface Props {
-    /** 选中的引用实体 id（页面 / 容器 / 节点） */
     modelValue?: string | null;
+    selectMode?: SelectMode;
     name?: string;
     invalid?: boolean;
     disabled?: boolean;
@@ -25,6 +28,7 @@
 
   const props = withDefaults(defineProps<Props>(), {
     modelValue: null,
+    selectMode: 'dataModel',
     size: 'small',
   });
 
@@ -77,7 +81,19 @@
     return dataModel.referenceId ? dataModel.sourceId || '' : null;
   }
 
-  /** 生成层级节点：未配置数据来源的实体仍然展示，但不可选择 */
+  /** 判断实体在当前选择模式下是否可选中 */
+  function isSelectable(kind: NodeType, entity: HierarchyEntity, sourceId: string | null): boolean {
+    if (!entity.id) return false;
+    if (props.selectMode === 'page') {
+      return kind === (nodeTypes.page as NodeType) && entity.id !== selectedPageId.value;
+    }
+    if (props.selectMode === 'container') {
+      return kind === (nodeTypes.container as NodeType) && entity.id !== selectedContainerId.value;
+    }
+    return sourceId !== null;
+  }
+
+  /** 生成层级节点：不可选中的实体仍然展示，但置灰不可选择 */
   function createEntityNode(
     entity: HierarchyEntity,
     keyPrefix: NodeType,
@@ -86,9 +102,10 @@
   ): TreeNode {
     const key = `${keyPrefix}:${entity.id}`;
     const sourceId = getSelectableSourceId(entity);
+    const selectable = isSelectable(keyPrefix, entity, sourceId);
 
-    if (sourceId !== null) {
-      nodeDataMap.set(key, { referenceId: entity.id ?? '', sourceId });
+    if (selectable && entity.id) {
+      nodeDataMap.set(key, { referenceId: entity.id, sourceId: sourceId ?? '' });
     }
 
     return {
@@ -96,7 +113,7 @@
       id: entity.id,
       type: keyPrefix,
       label: entity.name || entity.title || fallbackLabel,
-      selectable: sourceId !== null,
+      selectable,
       children,
     };
   }
@@ -128,8 +145,10 @@
     return createEntityNode(node, nodeTypes.node as NodeType, '未命名节点', children);
   }
 
-  /** 构建容器及其子容器、归属节点 */
-  function buildContainer(container: Container, ancestors: Set<string>): TreeNode {
+  /** 构建容器及其子容器、归属节点；返回 null 表示该容器被排除（容器模式下排除当前容器） */
+  function buildContainer(container: Container, ancestors: Set<string>): TreeNode | null {
+    if (props.selectMode === 'container' && container.id === selectedContainerId.value) return null;
+
     const children: TreeNode[] = [];
 
     if (!ancestors.has(container.id)) {
@@ -141,7 +160,8 @@
 
         const childContainer = pageNeuralStore.getContainer(childId);
         if (childContainer) {
-          children.push(buildContainer(childContainer, nextAncestors));
+          const childTree = buildContainer(childContainer, nextAncestors);
+          if (childTree) children.push(childTree);
           continue;
         }
 
@@ -178,12 +198,19 @@
     return ids;
   }
 
-  /** 页面 → 容器 → 节点（跳过布局层） */
+  /** 页面 → 容器 → 节点（跳过布局层）；page 模式仅保留其他页面 */
   const treeOptions = computed<TreeNode[]>(() => {
     nodeDataMap.clear();
     const options: TreeNode[] = [];
 
     for (const page of pageNeuralStore.pages) {
+      // 页面模式：只展示除当前页以外的页面，不挂载子层级
+      if (props.selectMode === 'page') {
+        if (page.id === selectedPageId.value) continue;
+        options.push(createEntityNode(page, nodeTypes.page as NodeType, '未命名页面'));
+        continue;
+      }
+
       const layout = pageNeuralStore.layouts.find((item) => item.id === page.layoutId);
       const childContainers: TreeNode[] = [];
 
@@ -194,7 +221,8 @@
           if (added.has(containerId)) continue;
           const container = pageNeuralStore.getContainer(containerId);
           if (!container) continue;
-          childContainers.push(buildContainer(container, ancestors));
+          const containerTree = buildContainer(container, ancestors);
+          if (containerTree) childContainers.push(containerTree);
           added.add(containerId);
         }
       }

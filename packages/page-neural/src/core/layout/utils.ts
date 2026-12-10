@@ -1,5 +1,5 @@
 import { generateId } from '@neural/core/utils';
-import { preId } from '@neural/data/preId';
+import { nodeTypes } from '@neural/data/const';
 import type { LayoutPanelNode, LayoutSplitterNode } from '@neural/types';
 
 /** 面板尺寸单位，取自节点类型定义 */
@@ -54,7 +54,7 @@ export function percentFlexStyle(panel: LayoutPanelNode): Record<string, string>
  */
 export function generatePanelNode(overrides?: Partial<LayoutPanelNode>): LayoutPanelNode {
   return {
-    id: generateId(preId.layout),
+    id: generateId(nodeTypes.layout),
     name: '面板',
     type: 'splitterPanel',
     useUnit: DEFAULT_PANEL_UNIT,
@@ -82,7 +82,7 @@ export function generateSplitterNode({
 }): LayoutSplitterNode {
   const panels = children ?? [generatePanelNode(), generatePanelNode()];
   return {
-    id: generateId(preId.layout),
+    id: generateId(nodeTypes.layout),
     name: layout === 'horizontal' ? '水平分隔器' : '垂直分隔器',
     type: 'splitter',
     layout,

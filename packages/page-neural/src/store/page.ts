@@ -40,12 +40,24 @@ export const usePageStore = defineStore('page-neural-page', {
       layoutStore.setLayoutEditorVisible(true);
       pageNeuralStore.setSelectedPageId(page.id);
     },
-    // 更新页面
+    // 更新页面：传入的新对象仅用于同步字段，原页面对象与 props 对象的引用保持不变
     updatePage(page: Page) {
-      const index = usePageNeuralStore().pages.findIndex((item) => item.id === page.id);
-      if (index !== -1) {
-        usePageNeuralStore().pages[index] = page;
+      const pageNeuralStore = usePageNeuralStore();
+      // 页面级字段与属性字段分开，剩余字段（如表单提交的扁平属性）归入 props
+      const { id, name, description, ...flatProps } = page;
+      // 表单提交的数据可能不含 id，此时回退到当前选中页面
+      const target = pageNeuralStore.pages.find(
+        (item) => item.id === (id || pageNeuralStore.selectedPageId)
+      );
+      if (!target) {
+        return;
       }
+
+      // 页面级字段原地赋值，保持页面对象引用不变
+      if (name) target.name = name;
+      if (description) target.description = description;
+      // 属性原地合并，保持 props 对象引用不变
+      Object.assign(target.props, flatProps);
     },
     // 设置当前激活页面的布局锁定状态
     setLayoutLock(locked: boolean) {

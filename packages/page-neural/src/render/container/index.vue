@@ -58,7 +58,7 @@
 
 <template>
   <div
-    class="page-neural-container group/editor relative"
+    class="p-neural-container group/editor relative"
     :class="[containerClassList, neuralGraphEditable ? 'cursor-pointer' : '']"
     :style="containerStyle"
     @click.stop="handleSelect"

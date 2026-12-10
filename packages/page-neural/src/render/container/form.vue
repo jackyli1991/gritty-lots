@@ -18,7 +18,7 @@
 </script>
 
 <template>
-  <Form class="page-form-container flex h-full w-full flex-col" :initial-values="{}">
+  <Form class="p-neural-container-form flex h-full w-full flex-col" :initial-values="{}">
     <div class="flex flex-1 items-center justify-center text-xs text-gray-400 dark:text-gray-500">
       表单容器
     </div>

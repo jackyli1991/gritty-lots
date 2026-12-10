@@ -1,3 +1,4 @@
+import { nodeTypes } from '@neural/data/const';
 import type { EnumOption } from '@neural/types';
 
 /**
@@ -57,4 +58,19 @@ export function getEnumProps(data: unknown, value: unknown): Record<string, unkn
   delete (restProps as { label?: unknown }).label;
   delete restProps.value;
   return restProps;
+}
+
+/**
+ * 从节点ID中提取节点类型
+ * @param id 节点ID
+ * @returns 节点类型（详见 nodeTypes 定义的类型）；未匹配时返回 undefined
+ */
+export function getNodeTypeById(id: string): keyof typeof nodeTypes | undefined {
+  const nodeType: keyof typeof nodeTypes = id.split('-')[0] as keyof typeof nodeTypes;
+  // 判断nodeType 是否在nodeTypes中
+  if (!nodeTypes[nodeType]) {
+    console.warn('[Neural] 节点ID:', `节点类型 ${nodeType} 未定义`);
+    return undefined;
+  }
+  return nodeType;
 }
