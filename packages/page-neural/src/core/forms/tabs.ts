@@ -140,6 +140,12 @@ function buildSchema(): FormItemProps[] {
                   type: 'text',
                   align: 'center',
                   width: 160,
+                  renderComponent: ({ row }: { row: Record<string, any> }) => {
+                    const pageId = row.referenceId;
+                    const pageNeuralStore = usePageNeuralStore();
+                    const page = pageNeuralStore.getPage(pageId);
+                    return page?.name || '-';
+                  },
                   editConfig: {
                     enable: true,
                     component: 'PageTreePicker',
