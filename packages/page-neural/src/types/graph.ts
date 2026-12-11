@@ -1,10 +1,10 @@
 /** 图节点关联的实体类型 */
-export type GraphEntityType = 'page' | 'layout' | 'container' | 'data';
+export type GraphEntityType = 'page' | 'container' | 'data';
 
 /** 图节点：仅保存节点自身 id 与关联实体 id */
 export interface GraphNode {
   nodeId: string; // 创建节点时生成（node-xxx）
-  referId: string; // 关联的 page / layout / container / data 实体 id
+  referId: string; // 关联的 page / container / data 实体 id
 }
 
 /** 图边：由节点间引用关系生成，source / target 均为 nodeId */
@@ -12,6 +12,7 @@ export interface GraphEdge {
   id: string;
   source: string;
   target: string;
+  dataLink?: boolean; // 数据模型引用边：默认隐藏，选中节点后按引用链路展示
 }
 
 /** 图节点渲染数据：节点本体字段 + 运行时状态 */

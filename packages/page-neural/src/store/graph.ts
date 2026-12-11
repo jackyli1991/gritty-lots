@@ -11,36 +11,26 @@ export const useGraphStore = defineStore('page-neural-graph', {
     graphVisible: false,
   }),
   getters: {
-    // 返回图节点关联实体的展示信息（页面 / 布局 / 容器 / 数据源）
+    // 返回图节点关联实体的展示信息（页面 / 容器 / 数据源）
     getGraphEntity:
       () =>
       (referId: string): GraphEntity | undefined => {
         if (!referId) return undefined;
         const { pages, layouts, containers, dataSources } = usePageNeuralStore();
 
-        // 页面
+        // 页面：附带所关联布局的信息（方向 / 面板数量）
         const page = pages.find((item) => item.id === referId);
         if (page) {
+          const layout = layouts.find((item) => item.id === page.layoutId);
           return {
             id: page.id,
             name: page.name || nodeTypeNames.page,
             type: 'page',
             typeLabel: nodeTypeNames.page,
-            subTypeLabel: '',
-            description: page.description || '',
-          };
-        }
-
-        // 布局
-        const layout = layouts.find((item) => item.id === referId);
-        if (layout) {
-          return {
-            id: layout.id,
-            name: layout.name || nodeTypeNames.layout,
-            type: 'layout',
-            typeLabel: nodeTypeNames.layout,
-            subTypeLabel: layout.layout === 'horizontal' ? '水平分隔' : '垂直分隔',
-            description: `${layout.children.length} 个面板`,
+            subTypeLabel: layout ? (layout.layout === 'horizontal' ? '水平布局' : '垂直布局') : '',
+            description: [layout ? `${layout.children.length} 个面板` : '', page.description]
+              .filter(Boolean)
+              .join(' · '),
           };
         }
 

@@ -17,6 +17,14 @@ interface GraphSource {
   dataSources: DataSource[];
 }
 
+/** 递归收集布局树中的全部面板容器 id（含嵌套分隔器） */
+function collectContainerIds(splitter: LayoutSplitterNode): string[] {
+  return splitter.children.flatMap((panel) => [
+    panel.containerId,
+    ...(panel.children[0] ? collectContainerIds(panel.children[0]) : []),
+  ]);
+}
+
 /**
  * 依据页面 / 布局 / 容器 / 数据源之间的引用关系生成流程图数据
  * 节点只保存 nodeId 与 referId；边由引用关系推导，source / target 均为 nodeId
@@ -33,10 +41,9 @@ export function buildGraphData(source: GraphSource): { nodes: GraphNode[]; edges
   // 已有边的 source => target 组合，避免同一关系重复绘线
   const edgeKeySet = new Set<string>();
 
-  // 只允许真实存在的实体成为节点，避免生成无法展示信息的悬空节点
+  // 只允许真实存在的实体成为节点，避免生成无法展示信息的悬空节点（布局不参与绘图，其信息展示在页面节点上）
   const entityIds = new Set<string>([
     ...pages.map((item) => item.id),
-    ...layouts.map((item) => item.id),
     ...containers.map((item) => item.id),
     ...dataSources.map((item) => item.id ?? ''),
   ]);
@@ -52,15 +59,21 @@ export function buildGraphData(source: GraphSource): { nodes: GraphNode[]; edges
     return nodeId;
   }
 
-  /** 建立两条实体之间的引用边 */
-  function connect(fromReferId?: string, toReferId?: string) {
+  /** 建立两条实体之间的引用边；dataLink 表示数据模型引用边（默认不展示） */
+  function connect(fromReferId?: string, toReferId?: string, dataLink = false) {
     const sourceNodeId = ensureNode(fromReferId);
     const targetNodeId = ensureNode(toReferId);
     if (!sourceNodeId || !targetNodeId || sourceNodeId === targetNodeId) return;
-    const key = `${sourceNodeId}=>${targetNodeId}`;
+    // 同一对实体可能既是结构引用又是数据模型引用，需分别成边
+    const key = `${sourceNodeId}=>${targetNodeId}=>${dataLink ? 'data' : 'ref'}`;
     if (edgeKeySet.has(key)) return;
     edgeKeySet.add(key);
-    edges.push({ id: generateId(nodeTypes.edge), source: sourceNodeId, target: targetNodeId });
+    edges.push({
+      id: generateId(nodeTypes.edge),
+      source: sourceNodeId,
+      target: targetNodeId,
+      ...(dataLink ? { dataLink: true } : {}),
+    });
   }
 
   /** 数据模型引用：source 模式连数据源，reference 模式连被引用实体 */
@@ -68,29 +81,18 @@ export function buildGraphData(source: GraphSource): { nodes: GraphNode[]; edges
     if (!dataModel) return;
     const mode =
       dataModel.mode ?? (dataModel.referenceId ? 'reference' : dataModel.sourceId ? 'source' : '');
-    if (mode === 'source') connect(originReferId, dataModel.sourceId);
-    else if (mode === 'reference') connect(originReferId, dataModel.referenceId);
+    if (mode === 'source') connect(originReferId, dataModel.sourceId, true);
+    else if (mode === 'reference') connect(originReferId, dataModel.referenceId, true);
   }
 
-  /** 递归遍历布局面板，连通分隔器与面板容器 */
-  function walkSplitter(splitter: LayoutSplitterNode) {
-    for (const panel of splitter.children) {
-      connect(splitter.id, panel.containerId);
-      const nested = panel.children[0];
-      if (nested) walkSplitter(nested);
-    }
-  }
-
-  // 页面：关联布局 + 页面级数据模型引用
+  // 页面：直连其所用布局下的面板容器 + 页面级数据模型引用
   for (const page of pages) {
     ensureNode(page.id);
-    connect(page.id, page.layoutId);
+    const layout = layouts.find((item) => item.id === page.layoutId);
+    if (layout) {
+      for (const containerId of collectContainerIds(layout)) connect(page.id, containerId);
+    }
     connectDataModel(page.id, page.props?.dataModel);
-  }
-
-  // 布局：分隔器 → 面板容器
-  for (const layout of layouts) {
-    walkSplitter(layout);
   }
 
   // 容器：容器级数据模型引用 + tabs 内容页引用
