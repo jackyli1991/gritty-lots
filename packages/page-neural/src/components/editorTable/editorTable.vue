@@ -7,7 +7,7 @@
   import TagTypes from '@neural/components/tagTypes';
   import { nestedFormControl } from '@neural/data/form';
   import { getColumnMeta } from '@neural/data/table';
-  import { resolveColumnProps } from '@neural/render/utils/table';
+  import { resolveColumnProps } from '@neural/shared/table';
   import type { BuiltinEditComponentType, TableColumn } from '@neural/types/table';
   import { computedAsync } from '@vueuse/core';
   import { isEqual, isFunction } from 'lodash-es';

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { NeuralIcon } from '@neural/components';
+  import NeuralIcon from '@neural/components/icon';
   import { useNeuralToast } from '@neural/composables/useToast';
   import type { TableColumn } from '@neural/types/table';
   import { useClipboard } from '@vueuse/core';

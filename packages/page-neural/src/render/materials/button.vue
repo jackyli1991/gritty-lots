@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { NeuralIcon } from '@neural/components';
+  import NeuralIcon from '@neural/components/icon';
   import type { ActionButton } from '@neural/types/table';
   import Button from 'primevue/button';
 

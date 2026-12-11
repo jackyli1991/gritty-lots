@@ -3,7 +3,7 @@ Tabs 容器（渲染层）
 基于 PrimeVue Tabs 的基座，仅一个占位标签页
 -->
 <script setup lang="ts">
-  import { NeuralIcon } from '@neural/components';
+  import NeuralIcon from '@neural/components/icon';
   import { useData } from '@neural/composables/useData';
   import { nodeTypes } from '@neural/data/const';
   import StatusPlaceholder from '@neural/render/components/statusPlaceholder/index.vue';

@@ -3,20 +3,20 @@
 基于 PrimeVue DataTable 的基座，列由配置动态渲染
 -->
 <script setup lang="ts">
-  import { NeuralIcon } from '@neural/components';
+  import NeuralIcon from '@neural/components/icon';
   import { useData } from '@neural/composables/useData';
   import { getColumnMeta, isDataColumn } from '@neural/data/table';
   import StatusPlaceholder from '@neural/render/components/statusPlaceholder/index.vue';
   import RenderButton from '@neural/render/materials/button.vue';
   import ActionColumn from '@neural/render/table/cells/action/index.vue';
   import {
-    resolveColumnProps,
     resolveSelectionMode,
     resolveTableProps,
     resolveFieldOriginData,
     resolveFieldPrefix,
     resolveFieldSuffix,
   } from '@neural/render/utils/table';
+  import { resolveColumnProps } from '@neural/shared/table';
   import { useDataSourceStore } from '@neural/store/dataSource';
   import type { Container } from '@neural/types';
   import type { TableColumn, TableColumnRender, TableModelValue } from '@neural/types/table';

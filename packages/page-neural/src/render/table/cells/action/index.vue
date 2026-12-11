@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { NeuralIcon } from '@neural/components';
+  import NeuralIcon from '@neural/components/icon';
   import RenderButton from '@neural/render/materials/button.vue';
   import { MORE_ACTION_BTN_ID } from '@neural/types/table';
   import type { ActionButton, TableColumn } from '@neural/types/table';
