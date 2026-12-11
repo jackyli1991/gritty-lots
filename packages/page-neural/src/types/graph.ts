@@ -1,0 +1,32 @@
+/** 图节点关联的实体类型 */
+export type GraphEntityType = 'page' | 'layout' | 'container' | 'data';
+
+/** 图节点：仅保存节点自身 id 与关联实体 id */
+export interface GraphNode {
+  nodeId: string; // 创建节点时生成（node-xxx）
+  referId: string; // 关联的 page / layout / container / data 实体 id
+}
+
+/** 图边：由节点间引用关系生成，source / target 均为 nodeId */
+export interface GraphEdge {
+  id: string;
+  source: string;
+  target: string;
+}
+
+/** 图节点渲染数据：节点本体字段 + 运行时状态 */
+export interface GraphNodeData {
+  nodeId: string;
+  referId: string;
+  referenced: boolean; // 是否被其它节点引用（存在入边）
+}
+
+/** 节点展示信息：由 referId 反查各实体后归一的统一结构 */
+export interface GraphEntity {
+  id: string;
+  name: string;
+  type: GraphEntityType;
+  typeLabel: string; // 类型名称（页面 / 布局 / 容器 / 数据源）
+  subTypeLabel: string; // 子类型名称（容器类型 / 布局方向 / 数据源类型），无则为空串
+  description: string; // 补充说明（页面描述 / 面板数量 / url | json）
+}

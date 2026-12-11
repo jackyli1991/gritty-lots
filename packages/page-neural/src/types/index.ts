@@ -1,4 +1,5 @@
 export * from './dataModel';
+export * from './graph';
 
 /** 枚举项：label 为展示文本，value 为匹配值 */
 export interface EnumOption {

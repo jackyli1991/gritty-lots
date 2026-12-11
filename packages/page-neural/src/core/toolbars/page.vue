@@ -14,6 +14,7 @@
   import type { Page } from '@neural/types';
   import { storeToRefs } from 'pinia';
   import Button from 'primevue/button';
+  import OverlayBadge from 'primevue/overlaybadge';
   import Popover from 'primevue/popover';
   import vTooltip from 'primevue/tooltip';
   import type { DefineComponent } from 'vue';
@@ -109,14 +110,14 @@
         key: 'unlockLayout',
         command: handleUnlockLayout,
       },
-      {
-        label: '数据源',
-        icon: 'Database',
-        key: 'addDataSource',
-        dot: dataSources.value.length, // 数据源数量
-        hidden: layoutEditorVisible.value,
-        command: handleAddDataSource,
-      },
+      // {
+      //   label: '数据源',
+      //   icon: 'Database',
+      //   key: 'addDataSource',
+      //   dot: dataSources.value.length, // 数据源数量
+      //   hidden: layoutEditorVisible.value,
+      //   command: handleAddDataSource,
+      // },
     ],
   ]);
 
@@ -242,23 +243,46 @@
 
 <template>
   <div class="flex items-center gap-2">
-    <button
+    <NeuralIcon
       v-tooltip.top="{ value: '新增页面' }"
-      class="flex h-6 w-6 items-center justify-center rounded-full text-white bg-(--p-primary-500)"
+      class="rounded-full text-white bg-(--p-primary-500) p-1"
+      name="Plus"
       @click.stop="handleAddPage"
-    >
-      <NeuralIcon name="Plus" :size="16" />
-    </button>
-
+    />
     <!-- 页面切换：单独图标打开页面列表 -->
     <ListBoxPopover
       :model-value="selectedPageId"
       :options="options"
       @update:model-value="handlePageChange"
     >
-      <NeuralIcon name="ChevronsUpDown" :size="14" aria-label="切换页面" />
+      <NeuralIcon
+        v-tooltip.top="{ value: '切换页面' }"
+        class="rounded-full text-white bg-(--p-primary-500) p-1"
+        name="ChevronsUpDown"
+      />
     </ListBoxPopover>
-
+    <OverlayBadge
+      severity="danger"
+      size="small"
+      :value="dataSources.length"
+      :pt="{
+        root: {
+          style: {
+            '--p-overlaybadge-outline-width': '1px',
+            '--p-badge-sm-min-width': '12px',
+            '--p-badge-sm-height': '12px',
+          },
+        },
+      }"
+    >
+      <NeuralIcon
+        v-tooltip.top="{ value: '数据源' }"
+        class="rounded-full text-white bg-(--p-primary-500) p-1.5"
+        name="Database"
+        :size="12"
+        @click.stop="handleAddDataSource"
+      />
+    </OverlayBadge>
     <span class="mx-1 h-4 w-px bg-black/15" />
     <!-- 页面名称：点击查看页面信息 -->
     <span

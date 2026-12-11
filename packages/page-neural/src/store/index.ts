@@ -1,5 +1,13 @@
 import { themeMode } from '@neural/data/theme';
-import type { Container, DataSource, LayoutSplitterNode, Page, RequestConfig } from '@neural/types';
+import type {
+  Container,
+  DataSource,
+  GraphEdge,
+  GraphNode,
+  LayoutSplitterNode,
+  Page,
+  RequestConfig,
+} from '@neural/types';
 import { defineStore } from 'pinia';
 
 // 主 store：仅保留数据源列表、图节点/边数据，以及跨子 store 的数据初始化入口。
@@ -12,10 +20,10 @@ export const usePageNeuralStore = defineStore('page-neural', {
     layouts: [] as LayoutSplitterNode[],
     // 容器列表
     containers: [] as Container[],
-    // 图节点数据（仅读取，由宿主初始化后写入）
-    nodes: [],
-    // 图边数据（仅读取，由宿主初始化后写入）
-    edges: [],
+    // 图节点数据：仅保留节点 id 与关联实体 id
+    nodes: [] as GraphNode[],
+    // 图边数据：由节点间的引用关系生成，source / target 为节点 id
+    edges: [] as GraphEdge[],
     // 数据源列表
     dataSources: [] as DataSource[],
     // 低代码工具条是否展开（编辑模式）
@@ -48,6 +56,8 @@ export const usePageNeuralStore = defineStore('page-neural', {
     getPage: (state) => (id: string) => state.pages.find((item) => item.id === id),
     // 返回获取布局的函数
     getLayout: (state) => (id: string) => state.layouts.find((item) => item.id === id),
+    // 返回获取数据源的函数
+    getDataSource: (state) => (id: string) => state.dataSources.find((item) => item.id === id),
     // 返回选中的容器
     selectedContainer(state): Container | undefined {
       return this.getContainer(state.selectedContainerId);

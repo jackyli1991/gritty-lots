@@ -1,0 +1,22 @@
+<script setup lang="ts">
+  import { useGraphStore } from '@neural/store/graph';
+  import type { GraphEntity, GraphNodeData } from '@neural/types';
+  import { computed } from 'vue';
+
+  import BaseNode from './baseNode.vue';
+
+  defineOptions({ name: 'GraphDataNode' });
+
+  const props = defineProps<{ data: GraphNodeData }>();
+
+  const graphStore = useGraphStore();
+
+  // 依据 referId 反查数据源展示信息
+  const entity = computed<GraphEntity | undefined>(() =>
+    graphStore.getGraphEntity(props.data.referId)
+  );
+</script>
+
+<template>
+  <BaseNode v-if="entity" :entity="entity" :referenced="data.referenced" icon="Database" />
+</template>

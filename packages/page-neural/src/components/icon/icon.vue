@@ -14,6 +14,7 @@
   interface Props extends /* @vue-ignore */ LucideProps {
     label?: string;
     name: string;
+    size?: number;
   }
 
   const props = defineProps<Props>();
@@ -36,7 +37,7 @@
 
 <template>
   <button type="button" :aria-label="label" @click="handleClick">
-    <component v-if="icon" :is="icon" v-bind="$attrs">
+    <component v-if="icon" :is="icon" :size="size">
       <slot></slot>
     </component>
     <template v-else>

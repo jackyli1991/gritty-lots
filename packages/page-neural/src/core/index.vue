@@ -7,6 +7,7 @@
   import ContainerToolbar from '@neural/core/toolbars/container.vue';
   import PageToolbar from '@neural/core/toolbars/page.vue';
   import { usePageNeuralStore } from '@neural/store';
+  import { useGraphStore } from '@neural/store/graph';
   import { useLayoutStore } from '@neural/store/layout';
   import { usePageStore } from '@neural/store/page';
   import { storeToRefs } from 'pinia';
@@ -14,6 +15,7 @@
   import { nextTick, ref, provide } from 'vue';
 
   import ConfirmDialog from './confirmDialog.vue';
+  import Graph from './graph/index.vue';
   import Layout from './layout/index.vue';
   import LayersTogger from './layout/layers-togger.vue';
   import Layers from './layout/layers.vue';
@@ -29,6 +31,7 @@
   const pageNeuralStore = usePageNeuralStore();
   const pageStore = usePageStore();
   const layoutStore = useLayoutStore();
+  const graphStore = useGraphStore();
   // 工具条展开即进入编辑模式；解锁布局后全屏展示布局编辑器
   const { neuralGraphEditable, selectedPage } = storeToRefs(pageNeuralStore);
   const { layoutEditorVisible, layersVisible } = storeToRefs(layoutStore);
@@ -110,6 +113,7 @@
             <ThemeTogger />
             <!-- 保存按钮 -->
             <NeuralIcon name="Save" @click="handleSave" />
+            <NeuralIcon name="BrainCircuit" @click.stop="graphStore.toggleGraphVisible()" />
           </div>
         </Transition>
       </div>
@@ -118,6 +122,8 @@
 
   <!-- 页面布局编辑器：解锁布局后全屏覆盖页面（z-40 低于悬浮工具条 z-50，仍可再次锁定） -->
   <Layout v-if="layoutEditorVisible" />
+  <!-- 流程图：全屏覆盖页面，点击工具条 BrainCircuit 图标切换显隐 -->
+  <Graph v-if="graphStore.graphVisible" />
   <!-- 右下角图层与属性面板：左侧图层树，右侧选中节点属性 -->
   <div
     v-show="neuralGraphEditable && layersVisible"
