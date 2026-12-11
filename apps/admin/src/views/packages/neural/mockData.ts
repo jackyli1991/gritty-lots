@@ -425,7 +425,7 @@ export const initialContainers: Container[] = [
 // 数据源
 export const initialDataSources: DataSource[] = [
   {
-    id: 'd-ebf0f2e6-dfe9-4f5e-a726-793ee1e54167',
+    id: 'data-793ee1e54167',
     name: '盘点明细列表查询',
     type: 'http',
     url: 'http://localhost:5666/api/inventory/execute/getPageList',
@@ -436,13 +436,13 @@ export const initialDataSources: DataSource[] = [
     params: {},
   },
   {
-    id: 'd-40708f69-3570-4ed6-807d-dd9b41dc5d98',
+    id: 'data-dd9b41dc5d98',
     name: '发票来源',
     type: 'json',
     json: '[\n  { "label": "手工录入", "value": 1 },\n  { "label": "API采集", "value": 2 },\n  { "label": "OCR识别", "value": 3 }\n]',
   },
   {
-    id: 'd-d700ac0a-de65-473e-9c98-cd6e8d210244',
+    id: 'data-dcd6e8d210244',
     name: '是否绑定',
     type: 'json',
     json: '{\n  "1": "展厅显示",\n  "0": {\n    "label": "否"\n  }\n}',

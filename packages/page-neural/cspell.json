@@ -73,7 +73,8 @@
     "pcjumptopagedropdown",
     "pcjumptopageinputtext",
     "uniqid",
-    "overlaybadge"
+    "overlaybadge",
+    "maxlength"
   ],
   "ignoreWords": [],
   "dictionaries": ["vue", "typescript"],

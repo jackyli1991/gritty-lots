@@ -21,6 +21,7 @@ const schema: FormItemProps[] = [
     component: 'Input',
     class: 'col-span-1',
     componentProps: {
+      maxlength: 20,
       placeholder: '页面名称',
     },
     help: [],
@@ -33,6 +34,7 @@ const schema: FormItemProps[] = [
     component: 'Input',
     class: 'col-span-1',
     componentProps: {
+      maxlength: 50,
       placeholder: '简要描述页面功能',
     },
     help: [],

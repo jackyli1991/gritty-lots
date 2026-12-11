@@ -86,7 +86,7 @@
   <span
     v-if="fieldData"
     v-tooltip.top="tooltipValue"
-    class="group block"
+    class="group/text block"
     :class="{ truncate: rows === 1 }"
     :style="clampStyle"
   >
@@ -94,7 +94,7 @@
     <NeuralIcon
       name="Copy"
       :size="10"
-      class="invisible w-0 align-middle group-hover:visible group-hover:w-auto"
+      class="invisible w-0 align-middle group-hover/text:visible group-hover/text:w-auto"
       @click.stop="handleCopy"
     />
   </span>

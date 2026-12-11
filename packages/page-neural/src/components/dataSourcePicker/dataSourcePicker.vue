@@ -4,6 +4,7 @@
   import ObjectEditor from '@neural/components/objectEditor';
   import MethodTag from '@neural/core/components/MethodTag.vue';
   import { nestedFormControl } from '@neural/data/form';
+  import { DATA_MODEL_MODE_OPTIONS } from '@neural/data/options';
   import { usePageNeuralStore } from '@neural/store';
   import { resolveDataModelMode, useDataSourceStore } from '@neural/store/dataSource';
   import type { DataModelMode, DataModelOptions } from '@neural/types';
@@ -45,13 +46,6 @@
 
   /** 数据源缓存与取数 store，预览复用它保证与渲染时一致 */
   const dataSourceStore = useDataSourceStore();
-
-  /** 三种获取方式 */
-  const MODE_OPTIONS: { label: string; value: DataModelMode }[] = [
-    { label: '引用', value: 'reference' },
-    { label: '数据源', value: 'source' },
-    { label: '自定义', value: 'custom' },
-  ];
 
   /** 当前模式，空配置默认展示数据源 */
   const mode = computed<DataModelMode>(() => resolveDataModelMode(props.modelValue) || 'source');
@@ -172,7 +166,7 @@
     <div class="flex items-center gap-2">
       <SelectButton
         :model-value="mode"
-        :options="MODE_OPTIONS"
+        :options="DATA_MODEL_MODE_OPTIONS"
         option-label="label"
         option-value="value"
         :size="size"

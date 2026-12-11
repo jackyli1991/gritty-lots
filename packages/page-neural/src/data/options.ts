@@ -1,4 +1,5 @@
-import { containerSubTypes } from '@neural/data/const';
+import { containerSubTypeNames, containerSubTypes } from '@neural/data/const';
+import type { DataModelMode } from '@neural/types';
 import type { TableColumnAlign, TableColumnFixed } from '@neural/types/table';
 
 // 单位选项
@@ -54,11 +55,18 @@ export const sizeOptions = [
 
 // 容器类型选项
 export const containerOptions = [
-  { label: '普通容器', value: containerSubTypes.normal },
-  { label: '表格容器', value: containerSubTypes.table },
-  { label: '表单容器', value: containerSubTypes.form },
-  { label: '抽屉容器', value: containerSubTypes.drawer },
-  { label: 'Tabs容器', value: containerSubTypes.tabs },
+  { label: containerSubTypeNames.normal, value: containerSubTypes.normal },
+  { label: containerSubTypeNames.table, value: containerSubTypes.table },
+  { label: containerSubTypeNames.form, value: containerSubTypes.form },
+  { label: containerSubTypeNames.drawer, value: containerSubTypes.drawer },
+  { label: containerSubTypeNames.tabs, value: containerSubTypes.tabs },
+];
+
+// 数据模型取数方式选项
+export const DATA_MODEL_MODE_OPTIONS: { label: string; value: DataModelMode }[] = [
+  { label: '引用', value: 'reference' },
+  { label: '数据源', value: 'source' },
+  { label: '自定义', value: 'custom' },
 ];
 
 // 列水平对齐选项

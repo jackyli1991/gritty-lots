@@ -2,18 +2,25 @@
   import { NeuralIcon, NeuralToolbar } from '@neural/components';
   import ListBoxPopover from '@neural/components/listBoxPopover';
   import type { ToolbarItem } from '@neural/components/toolbar';
+  import { useOverlayAppendTo } from '@neural/composables/useOverlayAppendTo';
   import type { OpenModal } from '@neural/composables/userModal';
   import { useNeuralToast } from '@neural/composables/useToast';
   import { useNeuralConfirm } from '@neural/core/confirmDialog.vue';
   import { createPage } from '@neural/core/forms/page';
+  import { nodeTypeNames } from '@neural/data/const';
   import { usePageNeuralStore } from '@neural/store';
   import { useLayoutStore } from '@neural/store/layout';
   import { usePageStore } from '@neural/store/page';
   import type { Page } from '@neural/types';
   import { storeToRefs } from 'pinia';
   import Button from 'primevue/button';
+  import Popover from 'primevue/popover';
   import vTooltip from 'primevue/tooltip';
-  import { computed, inject } from 'vue';
+  import type { DefineComponent } from 'vue';
+  import { computed, inject, useTemplateRef } from 'vue';
+
+  import DataModelInfo from './dataModelInfo.vue';
+  import NodeInfo, { type NodeInfoRow } from './nodeInfo.vue';
 
   // 由最外层 core/index.vue 注入，此处不再创建独立弹窗实例
   const openModal = inject<OpenModal | null>('neural-modal', null);
@@ -28,6 +35,41 @@
   const { layoutEditorVisible } = storeToRefs(layoutStore);
 
   const options = computed(() => pages.value.map((page) => ({ label: page.name, value: page.id })));
+
+  // 独立窗口模式下把覆盖层渲染到新窗口内，未提供时保持默认 body
+  const appendTo = useOverlayAppendTo();
+
+  /** 页面信息弹层引用 */
+  const infoPopover = useTemplateRef<DefineComponent<typeof Popover>>('infoPopover');
+
+  /** 点击页面名称打开/关闭页面信息弹层 */
+  function toggleInfo(event: MouseEvent) {
+    infoPopover.value?.toggle(event);
+  }
+
+  /** 按字典取展示名称，未命中时回退原始值 */
+  function dictLabel(dict: Record<string, string>, value?: string): string {
+    return (value ? dict[value] : '') || value || '-';
+  }
+
+  // 页面基础信息：名称可编辑，类型以标签展示
+  const pageRows = computed<NodeInfoRow[]>(() => {
+    const page = selectedPage.value;
+    if (!page) return [];
+
+    return [
+      { label: '名称', value: page.name, editable: true, field: 'name' },
+      { label: 'ID', value: page.id || '-' },
+      { label: '描述', value: page.description || '-' },
+      { label: '类型', value: dictLabel(nodeTypeNames, page.type), showTag: true },
+    ];
+  });
+
+  /** 保存可编辑行：按 field 写回页面字段 */
+  function handleSaveRow(row: NodeInfoRow, value: string) {
+    const page = selectedPage.value;
+    if (page && row.field) (page as Record<string, any>)[row.field] = value;
+  }
 
   /** 切换页面：同步选中页面，并清空编辑模式下已选中的容器 */
   function handlePageChange(id: string | number | undefined) {
@@ -208,17 +250,32 @@
       <NeuralIcon name="Plus" :size="16" />
     </button>
 
-    <span class="mx-1 h-4 w-px bg-black/15" />
-    <!-- 页面切换：点击页面名称弹出 Listbox 选择 -->
+    <!-- 页面切换：单独图标打开页面列表 -->
     <ListBoxPopover
       :model-value="selectedPageId"
       :options="options"
       @update:model-value="handlePageChange"
     >
-      <span class="truncate text-xs" v-tooltip.top="{ value: selectedPageId, autoHide: false }">{{
-        selectedPage?.name
-      }}</span>
+      <NeuralIcon name="ChevronsUpDown" :size="14" aria-label="切换页面" />
     </ListBoxPopover>
+
+    <span class="mx-1 h-4 w-px bg-black/15" />
+    <!-- 页面名称：点击查看页面信息 -->
+    <span
+      class="max-w-40 cursor-pointer truncate text-xs hover:text-(--p-primary-500)"
+      @click="toggleInfo"
+    >
+      {{ selectedPage?.name || '页面' }}
+    </span>
+    <!-- 页面信息弹层：基础信息 + 类型标签 -->
+    <Popover ref="infoPopover" :appendTo="appendTo">
+      <div class="flex w-72 flex-col gap-2 text-xs">
+        <div class="text-sm font-medium text-gray-800 dark:text-gray-100">页面信息</div>
+        <NodeInfo :rows="pageRows" @save="handleSaveRow" />
+        <div class="border-t border-gray-200 dark:border-gray-700"></div>
+        <DataModelInfo :data-model="selectedPage?.props?.dataModel" />
+      </div>
+    </Popover>
     <!-- 工具按钮 -->
     <NeuralToolbar :data="toolbarData" @click="handleClick" />
 

@@ -47,7 +47,7 @@ const pt = {
     },
   },
   header: {
-    class: 'px-0!',
+    class: 'px-2!',
   },
   tablecontainer: {
     class: 'flex-1',

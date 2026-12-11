@@ -7,6 +7,15 @@ export const containerSubTypes = {
   normal: 'normal', // 普通容器
 };
 
+// 容器子类型名称
+export const containerSubTypeNames = {
+  table: '表格', // 表格容器
+  form: '表单', // 表单容器
+  drawer: '抽屉', // 抽屉容器
+  tabs: 'Tabs', // Tabs容器
+  normal: '普通', // 普通容器
+};
+
 // 节点类型
 export const nodeTypes = {
   page: 'page', // 页面

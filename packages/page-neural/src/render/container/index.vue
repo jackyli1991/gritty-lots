@@ -58,7 +58,7 @@
 
 <template>
   <div
-    class="p-neural-container group/editor relative"
+    class="p-neural-container relative"
     :class="[containerClassList, neuralGraphEditable ? 'cursor-pointer' : '']"
     :style="containerStyle"
     @click.stop="handleSelect"
@@ -68,12 +68,24 @@
     <!-- 编辑态描边：绝对定位覆盖在内容之上，避免被容器内部元素遮挡 -->
     <div
       v-if="neuralGraphEditable"
-      class="pointer-events-none absolute inset-0 z-20 border border-transparent"
-      :class="
-        isActive
-          ? 'border-solid border-(--p-primary-500)!'
-          : 'border-dashed group-hover/editor:border-(--p-primary-500)'
-      "
+      class="p-neural-container-outline pointer-events-none absolute inset-0 z-20 border border-transparent transition-colors"
+      :class="isActive ? 'border-solid border-2 border-(--p-primary-500)!' : 'border-dashed'"
     />
   </div>
 </template>
+
+<style scoped>
+  /*
+ * 编辑态 hover 描边只高亮「当前鼠标所在的最深层容器」。
+ *
+ * 不能直接用 group-hover：它编译为 `.group\\/editor:hover &`，属于「任意祖先」语义；
+ * 而 CSS :hover 天然冒泡到所有祖先。嵌套时 hover 子容器会让所有外层容器同时亮边。
+ *
+ * :not(:has(.p-neural-container:hover)) 表示「自身内部没有别的容器也处于 hover」，
+ * 即自身是最深的那个容器；外层容器因为内部有 hover 容器而被排除。
+ * 选中态（isActive）用 Tailwind 的 !important 类，优先级高于这里，保持常亮。
+ */
+  .p-neural-container:hover:not(:has(.p-neural-container:hover)) > .p-neural-container-outline {
+    border-color: var(--p-primary-500);
+  }
+</style>
