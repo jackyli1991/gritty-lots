@@ -194,8 +194,16 @@
       if (!depthMap.has(node.nodeId)) walk(node.nodeId, maxDepth);
     }
 
+    // 容器内嵌套的按钮数量：叶节点行距需容纳分组框高度，避免相邻容器重叠
+    const buttonCountMap = new Map<string, number>();
+    for (const node of pageNeuralStore.nodes) {
+      if (!node.parentNode) continue;
+      if (graphStore.getGraphEntity(node.referId)?.type !== 'button') continue;
+      buttonCountMap.set(node.parentNode, (buttonCountMap.get(node.parentNode) ?? 0) + 1);
+    }
+
     // 叶节点依次占用行高，父节点取子节点纵坐标范围的中点
-    let leafIndex = 0;
+    let leafCursorY = 0;
     const layoutNode = (nodeId: string): number => {
       const cached = positionCache.get(nodeId);
       if (cached) return cached.y;
@@ -203,8 +211,10 @@
       const depth = depthMap.get(nodeId) ?? 0;
       const children = treeChildren.get(nodeId) ?? [];
       if (!children.length) {
-        const y = leafIndex * ROW_HEIGHT;
-        leafIndex += 1;
+        const y = leafCursorY;
+        // 分组框高度：按钮按 36px 行距排列，另加边框留白；普通节点沿用默认行高
+        const buttonCount = buttonCountMap.get(nodeId) ?? 0;
+        leafCursorY += Math.max(ROW_HEIGHT, buttonCount * 36 + 24);
         positionCache.set(nodeId, { x: depth * COLUMN_WIDTH, y });
         return y;
       }
@@ -271,6 +281,8 @@
         type: entity.type,
         position,
         ...(node.parentNode ? { parentNode: node.parentNode } : {}),
+        // 按钮节点嵌套在表格容器内：限制拖拽范围，不能拖出容器的分组框
+        ...(entity.type === 'button' && node.parentNode ? { extent: 'parent' as const } : {}),
         data: {
           nodeId: node.nodeId,
           referId: node.referId,
