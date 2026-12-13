@@ -74,6 +74,8 @@ export const usePageNeuralStore = defineStore('page-neural', {
       layouts?: LayoutSplitterNode[];
       pages?: Page[];
       dataSources?: DataSource[];
+      nodes?: GraphNode[];
+      edges?: GraphEdge[];
     }) {
       // 初始化页面
       if (payload.pages?.length) this.pages = payload.pages;
@@ -83,6 +85,10 @@ export const usePageNeuralStore = defineStore('page-neural', {
       if (payload.containers?.length) this.containers = payload.containers;
       // 初始化数据源
       if (payload.dataSources?.length) this.dataSources = payload.dataSources;
+      // 初始化节点
+      if (payload.nodes?.length) this.nodes = payload.nodes;
+      // 初始化边
+      if (payload.edges?.length) this.edges = payload.edges;
     },
     // 启用低代码工具条（编辑模式）：设置为 true 即可触发编辑模式
     updateNeuralGraphEditable(editable: boolean) {

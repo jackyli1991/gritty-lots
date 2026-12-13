@@ -2,7 +2,14 @@
   import { useClipboard } from '@vueuse/core';
   import { unref } from 'vue';
 
-  import { initialContainers, initialDataSources, initialLayouts, initialPages } from './mockData';
+  import {
+    initialContainers,
+    initialDataSources,
+    initialLayouts,
+    initialPages,
+    initialNodes,
+    initialEdges,
+  } from './mockData';
 
   const { copy } = useClipboard();
 
@@ -11,13 +18,15 @@
     layouts: initialLayouts,
     pages: initialPages,
     dataSources: initialDataSources,
+    nodes: initialNodes,
+    edges: initialEdges,
   };
 
   /** 保存当前布局 */
   function handleSave(data: any) {
     console.log('保存数据', data);
     const source = `
-import type { Container, LayoutSplitterNode, Page, DataSource } from '@neural/types';
+import type { Container, LayoutSplitterNode, Page, DataSource, GraphNode, GraphEdge } from '@neural/types';
 
 // 页面
 export const initialPages: Page[] = ${JSON.stringify(unref(data.pages))}
@@ -30,6 +39,12 @@ export const initialContainers: Container[] = ${JSON.stringify(unref(data.contai
 
 // 数据源
 export const initialDataSources: DataSource[] = ${JSON.stringify(unref(data.dataSources))}
+
+// 节点
+export const initialNodes: GraphNode[] = ${JSON.stringify(unref(data.nodes))}
+
+// 边
+export const initialEdges: GraphEdge[] = ${JSON.stringify(unref(data.edges))}
 `;
     copy(source);
   }

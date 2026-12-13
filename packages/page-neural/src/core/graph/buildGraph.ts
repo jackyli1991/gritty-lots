@@ -1,7 +1,8 @@
 import { generateId } from '@neural/core/utils/uuid';
-import { nodeTypes } from '@neural/data/const';
+import { containerSubTypes, nodeTypes } from '@neural/data/const';
 import type {
   Container,
+  DataModelMode,
   DataModelOptions,
   DataSource,
   GraphEdge,
@@ -41,26 +42,41 @@ export function buildGraphData(source: GraphSource): { nodes: GraphNode[]; edges
   // 已有边的 source => target 组合，避免同一关系重复绘线
   const edgeKeySet = new Set<string>();
 
+  // 表格容器的页面按钮 / 操作按钮 id（按钮也作为节点参与绘图）
+  const containerButtonIds = containers
+    .filter((container) => container.subType === containerSubTypes.table)
+    .flatMap((container) => [
+      ...(container.props?.containerModel?.tableBtns ?? []),
+      ...(container.props?.containerModel?.actionBtns ?? []),
+    ])
+    .map((button: { id?: string }) => button?.id ?? '');
+
   // 只允许真实存在的实体成为节点，避免生成无法展示信息的悬空节点（布局不参与绘图，其信息展示在页面节点上）
   const entityIds = new Set<string>([
     ...pages.map((item) => item.id),
     ...containers.map((item) => item.id),
+    ...containerButtonIds,
     ...dataSources.map((item) => item.id ?? ''),
   ]);
 
-  /** 确保实体存在对应节点，返回节点 id */
-  function ensureNode(referId?: string): string | undefined {
+  /** 确保实体存在对应节点，返回节点 id；parentNode 用于将节点嵌套到父节点内 */
+  function ensureNode(referId?: string, parentNode?: string): string | undefined {
     if (!referId || !entityIds.has(referId)) return undefined;
     const exist = nodeIdMap.get(referId);
     if (exist) return exist;
     const nodeId = generateId(nodeTypes.node);
     nodeIdMap.set(referId, nodeId);
-    nodes.push({ nodeId, referId });
+    nodes.push({ nodeId, referId, ...(parentNode ? { parentNode } : {}) });
     return nodeId;
   }
 
-  /** 建立两条实体之间的引用边；dataLink 表示数据模型引用边（默认不展示） */
-  function connect(fromReferId?: string, toReferId?: string, dataLink = false) {
+  /** 建立两条实体之间的引用边；dataLink 表示数据模型引用边（默认不展示），mode 记录获取方式 */
+  function connect(
+    fromReferId?: string,
+    toReferId?: string,
+    dataLink = false,
+    mode?: DataModelMode
+  ) {
     const sourceNodeId = ensureNode(fromReferId);
     const targetNodeId = ensureNode(toReferId);
     if (!sourceNodeId || !targetNodeId || sourceNodeId === targetNodeId) return;
@@ -72,7 +88,7 @@ export function buildGraphData(source: GraphSource): { nodes: GraphNode[]; edges
       id: generateId(nodeTypes.edge),
       source: sourceNodeId,
       target: targetNodeId,
-      ...(dataLink ? { dataLink: true } : {}),
+      ...(dataLink ? { dataLink: true, mode } : {}),
     });
   }
 
@@ -81,8 +97,8 @@ export function buildGraphData(source: GraphSource): { nodes: GraphNode[]; edges
     if (!dataModel) return;
     const mode =
       dataModel.mode ?? (dataModel.referenceId ? 'reference' : dataModel.sourceId ? 'source' : '');
-    if (mode === 'source') connect(originReferId, dataModel.sourceId, true);
-    else if (mode === 'reference') connect(originReferId, dataModel.referenceId, true);
+    if (mode === 'source') connect(originReferId, dataModel.sourceId, true, mode);
+    else if (mode === 'reference') connect(originReferId, dataModel.referenceId, true, mode);
   }
 
   // 页面：直连其所用布局下的面板容器 + 页面级数据模型引用
@@ -97,12 +113,19 @@ export function buildGraphData(source: GraphSource): { nodes: GraphNode[]; edges
 
   // 容器：容器级数据模型引用 + tabs 内容页引用
   for (const container of containers) {
-    ensureNode(container.id);
+    const containerNodeId = ensureNode(container.id);
     connectDataModel(container.id, container.props?.dataModel);
     const tabMaps: { referenceId?: string }[] | undefined =
       container.props?.containerModel?.tabMaps;
     if (Array.isArray(tabMaps)) {
       for (const tab of tabMaps) connect(container.id, tab.referenceId);
+    }
+
+    // 表格容器：页面按钮与操作按钮作为嵌套节点放入容器内
+    if (container.subType === containerSubTypes.table) {
+      const containerModel = container.props?.containerModel ?? {};
+      const buttons = [...(containerModel.tableBtns ?? []), ...(containerModel.actionBtns ?? [])];
+      for (const button of buttons) ensureNode(button?.id, containerNodeId);
     }
   }
 

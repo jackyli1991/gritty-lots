@@ -1,7 +1,15 @@
+import { getGraphAction, type GraphActionType } from '@neural/core/graph/actions';
 import { buildGraphData } from '@neural/core/graph/buildGraph';
-import { containerSubTypeNames, nodeTypeNames } from '@neural/data/const';
+import { generateId } from '@neural/core/utils/uuid';
+import {
+  containerSubTypeNames,
+  containerSubTypes,
+  nodeTypeNames,
+  nodeTypes,
+} from '@neural/data/const';
 import { usePageNeuralStore } from '@neural/store';
 import type { GraphEntity } from '@neural/types';
+import type { ActionButton } from '@neural/types/table';
 import { defineStore } from 'pinia';
 
 // 流程图域：流程图显隐、节点展示信息反查与图数据生成；节点 / 边仍存放于主 store
@@ -16,6 +24,20 @@ export const useGraphStore = defineStore('page-neural-graph', {
       () =>
       (referId: string): GraphEntity | undefined => {
         if (!referId) return undefined;
+
+        // 动作节点：referId 即动作类型（打开抽屉 / 打开弹窗 / 打开确认框）
+        const action = getGraphAction(referId);
+        if (action) {
+          return {
+            id: action.type,
+            name: action.label,
+            type: 'action',
+            typeLabel: '动作',
+            subTypeLabel: action.description,
+            description: '',
+          };
+        }
+
         const { pages, layouts, containers, dataSources } = usePageNeuralStore();
 
         // 页面：附带所关联布局的信息（方向 / 面板数量）
@@ -37,16 +59,54 @@ export const useGraphStore = defineStore('page-neural-graph', {
         // 容器
         const container = containers.find((item) => item.id === referId);
         if (container) {
+          // 容器类型名称展示在 typeLabel，subTypeLabel 按类型展示统计信息
+          const typeLabel =
+            containerSubTypeNames[container.subType as keyof typeof containerSubTypeNames] ??
+            container.subType;
+          let subTypeLabel = '';
+          if (container.subType === containerSubTypes.table) {
+            const containerModel = container.props?.containerModel ?? {};
+            const columnCount = Array.isArray(containerModel.columns)
+              ? containerModel.columns.length
+              : 0;
+            const tableBtnCount = Array.isArray(containerModel.tableBtns)
+              ? containerModel.tableBtns.length
+              : 0;
+            const actionBtnCount = Array.isArray(containerModel.actionBtns)
+              ? containerModel.actionBtns.length
+              : 0;
+            subTypeLabel = `${columnCount} 列 · ${tableBtnCount} 个按钮 · ${actionBtnCount} 个操作按钮`;
+          }
           return {
             id: container.id,
             name: container.name || nodeTypeNames.container,
             type: 'container',
-            typeLabel: nodeTypeNames.container,
-            subTypeLabel:
-              containerSubTypeNames[container.subType as keyof typeof containerSubTypeNames] ??
-              container.subType,
+            typeLabel,
+            subTypeLabel,
             description: container.children.length ? `${container.children.length} 个子容器` : '',
           };
+        }
+
+        // 表格容器内的页面按钮 / 操作按钮
+        for (const c of containers) {
+          if (c.subType !== containerSubTypes.table) continue;
+          const containerModel = c.props?.containerModel ?? {};
+          const buttons: ActionButton[] = [
+            ...(containerModel.tableBtns ?? []),
+            ...(containerModel.actionBtns ?? []),
+          ];
+          const button = buttons.find((item) => item?.id === referId);
+          if (button) {
+            return {
+              id: button.id,
+              name: button.content || nodeTypeNames.button,
+              type: 'button',
+              typeLabel: nodeTypeNames.button,
+              subTypeLabel: '',
+              description: c.name || nodeTypeNames.container,
+              button,
+            };
+          }
         }
 
         // 数据源
@@ -74,17 +134,106 @@ export const useGraphStore = defineStore('page-neural-graph', {
     toggleGraphVisible() {
       this.graphVisible = !this.graphVisible;
     },
-    // 生成流程图：按四类实体的引用关系重建节点与边
+    // 生成流程图：按四类实体的引用关系重建节点与边，并保留非实体推导出的节点（如动作节点）
     buildGraph() {
       const pageNeuralStore = usePageNeuralStore();
+      const previousNodes = pageNeuralStore.nodes;
       const { nodes, edges } = buildGraphData({
         pages: pageNeuralStore.pages,
         layouts: pageNeuralStore.layouts,
         containers: pageNeuralStore.containers,
         dataSources: pageNeuralStore.dataSources,
       });
-      pageNeuralStore.nodes = nodes;
-      pageNeuralStore.edges = edges;
+
+      // 实体节点由 pages / layouts / containers / dataSources 推导，referId 即实体 id；
+      // 其余节点（动作节点等）不参与重建，需原样保留
+      const builtReferIds = new Set(nodes.map((node) => node.referId));
+      const retainedNodes = previousNodes.filter((node) => !builtReferIds.has(node.referId));
+
+      // 保留节点的 parentNode 指向重建前旧的实体节点 id，需按 referId 映射到重建后的新节点
+      const newNodeIdByReferId = new Map(nodes.map((node) => [node.referId, node.nodeId]));
+      const retainedNodeIds = new Set(retainedNodes.map((node) => node.nodeId));
+      const remappedNodes = retainedNodes.map((node) => {
+        if (!node.parentNode) return node;
+
+        // 父节点可能是被保留的节点（id 不变），也可能是重建后的实体节点（按 referId 映射）
+        const oldParent = previousNodes.find((item) => item.nodeId === node.parentNode);
+        let newParentNodeId: string | undefined;
+        if (oldParent) {
+          newParentNodeId = retainedNodeIds.has(oldParent.nodeId)
+            ? oldParent.nodeId
+            : newNodeIdByReferId.get(oldParent.referId);
+        }
+
+        // 父节点已不存在时移除嵌套关系，避免悬空引用
+        return newParentNodeId
+          ? { ...node, parentNode: newParentNodeId }
+          : { ...node, parentNode: undefined };
+      });
+
+      // 只保留与保留节点相关的边（含保留节点与实体节点之间的连接）
+      // 实体节点 id 已重建，边端点需按 referId 映射到新节点 id，否则连线会悬空消失
+      const nodeIdMap = new Map<string, string>();
+      for (const node of previousNodes) {
+        const mappedId = retainedNodeIds.has(node.nodeId)
+          ? node.nodeId
+          : newNodeIdByReferId.get(node.referId);
+        if (mappedId) nodeIdMap.set(node.nodeId, mappedId);
+      }
+
+      const retainedEdges = pageNeuralStore.edges.flatMap((edge) => {
+        if (!retainedNodeIds.has(edge.source) && !retainedNodeIds.has(edge.target)) return [];
+        const source = nodeIdMap.get(edge.source);
+        const target = nodeIdMap.get(edge.target);
+        if (!source || !target || source === target) return [];
+        return [{ ...edge, source, target }];
+      });
+
+      pageNeuralStore.nodes = [...nodes, ...remappedNodes];
+      pageNeuralStore.edges = [...edges, ...retainedEdges];
+    },
+    /**
+     * 为节点连接动作：追加动作节点与连线（随节点 / 边数据一起持久化）
+     * @param sourceNodeId 动作连接的来源节点（按钮节点）
+     * @param actionType 动作类型
+     * @returns 新建动作节点的 nodeId，已存在相同动作时返回 undefined
+     */
+    addGraphAction(sourceNodeId: string, actionType: GraphActionType) {
+      const pageNeuralStore = usePageNeuralStore();
+      const sourceNode = pageNeuralStore.nodes.find((item) => item.nodeId === sourceNodeId);
+      if (!sourceNode) return undefined;
+
+      // 已连接相同动作时跳过
+      const connected = pageNeuralStore.edges.some((edge) => {
+        if (edge.source !== sourceNodeId) return false;
+        const target = pageNeuralStore.nodes.find((node) => node.nodeId === edge.target);
+        return target?.referId === actionType;
+      });
+      if (connected) return undefined;
+
+      const nodeId = generateId(nodeTypes.node);
+      pageNeuralStore.nodes.push({
+        nodeId,
+        referId: actionType,
+        ...(sourceNode.parentNode ? { parentNode: sourceNode.parentNode } : {}),
+      });
+      pageNeuralStore.edges.push({
+        id: generateId(nodeTypes.edge),
+        source: sourceNodeId,
+        target: nodeId,
+      });
+      return nodeId;
+    },
+    /**
+     * 删除画布节点及其相关连线
+     * @param nodeId 待删除节点的 id
+     */
+    removeGraphNode(nodeId: string) {
+      const pageNeuralStore = usePageNeuralStore();
+      pageNeuralStore.nodes = pageNeuralStore.nodes.filter((node) => node.nodeId !== nodeId);
+      pageNeuralStore.edges = pageNeuralStore.edges.filter(
+        (edge) => edge.source !== nodeId && edge.target !== nodeId
+      );
     },
   },
 });

@@ -249,18 +249,6 @@
       name="Plus"
       @click.stop="handleAddPage"
     />
-    <!-- 页面切换：单独图标打开页面列表 -->
-    <ListBoxPopover
-      :model-value="selectedPageId"
-      :options="options"
-      @update:model-value="handlePageChange"
-    >
-      <NeuralIcon
-        v-tooltip.top="{ value: '切换页面' }"
-        class="rounded-full text-white bg-(--p-primary-500) p-1"
-        name="ChevronsUpDown"
-      />
-    </ListBoxPopover>
     <OverlayBadge
       severity="danger"
       size="small"
@@ -283,6 +271,18 @@
         @click.stop="handleAddDataSource"
       />
     </OverlayBadge>
+    <!-- 页面切换：单独图标打开页面列表 -->
+    <ListBoxPopover
+      :model-value="selectedPageId"
+      :options="options"
+      @update:model-value="handlePageChange"
+    >
+      <NeuralIcon
+        v-tooltip.top="{ value: '切换页面' }"
+        class="rounded-full text-white bg-(--p-primary-500) p-1"
+        name="ChevronsUpDown"
+      />
+    </ListBoxPopover>
     <span class="mx-1 h-4 w-px bg-black/15" />
     <!-- 页面名称：点击查看页面信息 -->
     <span

@@ -18,5 +18,14 @@
 </script>
 
 <template>
-  <BaseNode v-if="entity" :entity="entity" :referenced="data.referenced" icon="FileText" />
+  <BaseNode
+    v-if="entity"
+    :entity="entity"
+    :referenced="data.referenced"
+    :connected="data.connected"
+    :selected="data.selected"
+    icon="FileText"
+    theme="emerald"
+    show-bg-color
+  />
 </template>

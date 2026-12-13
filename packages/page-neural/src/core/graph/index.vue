@@ -4,11 +4,24 @@
   import type { GraphEntityType, GraphNodeData } from '@neural/types';
   import { Background } from '@vue-flow/background';
   import { Controls } from '@vue-flow/controls';
-  import { MarkerType, VueFlow, type Edge, type Node, type NodeMouseEvent } from '@vue-flow/core';
+  import {
+    MarkerType,
+    VueFlow,
+    useVueFlow,
+    type Edge,
+    type Node,
+    type NodeDragEvent,
+    type NodeMouseEvent,
+  } from '@vue-flow/core';
   import { MiniMap } from '@vue-flow/minimap';
-  import { computed, ref } from 'vue';
+  import { computed, markRaw, nextTick, ref, watch } from 'vue';
 
+  import { getGraphAction, graphActionGroups, type GraphActionType } from './actions';
   // import RoutingEdge from './edges/routingEdge.vue';
+  import ActionNode from './actions/actionNode.vue';
+  import GraphActionsPanel from './actions/panel.vue';
+  import DataLinkEdge from './edges/dataLinkEdge.vue';
+  import ButtonNode from './nodes/buttonNode.vue';
   import ContainerNode from './nodes/containerNode.vue';
   import DataNode from './nodes/dataNode.vue';
   import PageNode from './nodes/pageNode.vue';
@@ -18,30 +31,55 @@
   const pageNeuralStore = usePageNeuralStore();
   const graphStore = useGraphStore();
 
-  // 分层布局：页面 / 容器按类型分列，列内纵向堆叠；数据源统一置于画布上方横向排列
-  const TYPE_ORDER: GraphEntityType[] = ['page', 'container'];
-  const COLUMN_WIDTH = 300;
-  const ROW_HEIGHT = 350;
+  // 视口控制：新增动作节点后把画布聚焦到该节点
+  const { setCenter, findNode } = useVueFlow();
+
+  // 布局：页面 / 容器按引用层级从左到右树形排列；数据源置于画布上方横排
+  const TYPE_ORDER: GraphEntityType[] = ['page', 'container', 'button'];
+  const COLUMN_WIDTH = 400;
+  const ROW_HEIGHT = 150;
   // 数据源行位于实体列上方一行
-  const DATA_ROW_Y = -ROW_HEIGHT;
+  const DATA_ROW_Y = -ROW_HEIGHT * 2;
+
+  // 嵌套按钮在父容器内的坐标：显示在父节点右侧，按顺序纵向排列（父节点宽度 224 + 间距）
+  const BUTTON_LEFT = 240;
+  const BUTTON_TOP = 8;
+  const BUTTON_GAP = 50;
+
+  // 动作节点在所属按钮节点右侧的偏移，多个动作向下错开
+  const ACTION_OFFSET_X = 170;
+  const ACTION_GAP_Y = 32;
 
   // 当前选中节点 id：数据模型引用边按选中节点的引用链路展示
   const selectedNodeId = ref('');
 
   // 节点类型 → 渲染组件（Vue Flow 的 NodeComponent 要求完整节点 props，此处只关心 data）
+  // markRaw：Vue Flow 会把 nodeTypes 存入 reactive 状态，避免组件被代理产生警告与性能开销
   const nodeTypes: Record<string, any> = {
-    page: PageNode,
-    container: ContainerNode,
-    data: DataNode,
+    page: markRaw(PageNode),
+    container: markRaw(ContainerNode),
+    data: markRaw(DataNode),
+    button: markRaw(ButtonNode),
+    action: markRaw(ActionNode),
   };
 
-  // 边类型 → 渲染组件：routing 会绕开所有节点走线
-  // const edgeTypes: Record<string, any> = {
-  //   routing: RoutingEdge,
-  // };
+  // 边类型 → 渲染组件：数据模型引用边带沿虚线运动的小球
+  const edgeTypes: Record<string, any> = {
+    dataLink: markRaw(DataLinkEdge),
+  };
 
   // 已引用节点：作为任意一条边的 target 出现
   const referencedIds = computed(() => new Set(pageNeuralStore.edges.map((edge) => edge.target)));
+
+  // 已连接节点：作为任意一条边的起点或终点出现
+  const connectedIds = computed(() => {
+    const ids = new Set<string>();
+    for (const edge of pageNeuralStore.edges) {
+      ids.add(edge.source);
+      ids.add(edge.target);
+    }
+    return ids;
+  });
 
   // 数据模型引用边（含多层引用），默认不展示
   const dataLinkEdges = computed(() => pageNeuralStore.edges.filter((edge) => edge.dataLink));
@@ -66,39 +104,310 @@
     return result;
   });
 
+  // 节点布局只在初始化时计算一次：后续连线变化、节点编辑与拖拽均沿用缓存位置，不再重新布局
+  const positionCache = new Map<string, { x: number; y: number }>();
+  // 布局游标：仅计算新节点位置时递增
+  let dataIndex = 0;
+  let containerRow = 0;
+  let buttonRow = 0;
+  let pageRow = 0;
+  let layoutReady = false;
+
+  /** 按类型生成默认位置：数据源置于顶部行，其余类型按各自列向下堆叠 */
+  function createPosition(type: GraphEntityType): { x: number; y: number } {
+    if (type === 'data') {
+      const position = { x: dataIndex * COLUMN_WIDTH, y: DATA_ROW_Y };
+      dataIndex += 1;
+      return position;
+    }
+    if (type === 'container' || type === 'button') {
+      const row = type === 'container' ? containerRow++ : buttonRow++;
+      return { x: TYPE_ORDER.indexOf(type) * COLUMN_WIDTH, y: row * ROW_HEIGHT };
+    }
+    const position = { x: 0, y: pageRow * ROW_HEIGHT };
+    pageRow += 1;
+    return position;
+  }
+
+  /** 初始化布局：数据源置顶横排；页面 / 容器从根节点向右侧逐层排布；按钮嵌套进表格容器 */
+  function prepareLayout() {
+    if (layoutReady) return;
+    layoutReady = true;
+
+    // 节点 id → 实体类型，用于识别引用目标类型
+    const typeMap = new Map<string, GraphEntityType>();
+    for (const node of pageNeuralStore.nodes) {
+      const entity = graphStore.getGraphEntity(node.referId);
+      if (entity) typeMap.set(node.nodeId, entity.type);
+    }
+
+    // 第一轮：数据源置于画布顶部横向排列
+    for (const node of pageNeuralStore.nodes) {
+      const entity = graphStore.getGraphEntity(node.referId);
+      if (!entity || entity.type !== 'data') continue;
+      positionCache.set(node.nodeId, createPosition('data'));
+    }
+
+    // 第二轮：页面 / 容器从根节点出发，每次连接都排在父节点右侧（按引用层级分列），
+    // 父节点与其子节点整体纵向居中；数据源与按钮不参与该树形布局
+    const structureNodes = pageNeuralStore.nodes.filter((node) => {
+      const type = typeMap.get(node.nodeId);
+      return type === 'page' || type === 'container';
+    });
+    const structureIds = new Set(structureNodes.map((node) => node.nodeId));
+
+    // 结构引用：父节点 → 子节点（去重，忽略数据模型引用）
+    const childrenMap = new Map<string, string[]>();
+    const hasParent = new Set<string>();
+    for (const edge of pageNeuralStore.edges) {
+      if (edge.dataLink || !structureIds.has(edge.source) || !structureIds.has(edge.target))
+        continue;
+      const children = childrenMap.get(edge.source) ?? [];
+      if (!children.includes(edge.target)) children.push(edge.target);
+      childrenMap.set(edge.source, children);
+      hasParent.add(edge.target);
+    }
+
+    // 深度优先确定层级与父子关系（同一节点只归属第一个父节点）
+    const depthMap = new Map<string, number>();
+    const parentOf = new Map<string, string>();
+    const treeChildren = new Map<string, string[]>();
+    const walk = (nodeId: string, depth: number) => {
+      if (depthMap.has(nodeId)) return;
+      depthMap.set(nodeId, depth);
+      for (const childId of childrenMap.get(nodeId) ?? []) {
+        if (depthMap.has(childId)) continue;
+        const children = treeChildren.get(nodeId) ?? [];
+        children.push(childId);
+        treeChildren.set(nodeId, children);
+        parentOf.set(childId, nodeId);
+        walk(childId, depth + 1);
+      }
+    };
+
+    const roots = structureNodes.filter((node) => !hasParent.has(node.nodeId));
+    for (const root of roots.length ? roots : structureNodes) walk(root.nodeId, 0);
+
+    // 未被根覆盖的节点（环 / 断开）挂在最右侧一列
+    const maxDepth = depthMap.size ? Math.max(...depthMap.values()) : 0;
+    for (const node of structureNodes) {
+      if (!depthMap.has(node.nodeId)) walk(node.nodeId, maxDepth);
+    }
+
+    // 叶节点依次占用行高，父节点取子节点纵坐标范围的中点
+    let leafIndex = 0;
+    const layoutNode = (nodeId: string): number => {
+      const cached = positionCache.get(nodeId);
+      if (cached) return cached.y;
+
+      const depth = depthMap.get(nodeId) ?? 0;
+      const children = treeChildren.get(nodeId) ?? [];
+      if (!children.length) {
+        const y = leafIndex * ROW_HEIGHT;
+        leafIndex += 1;
+        positionCache.set(nodeId, { x: depth * COLUMN_WIDTH, y });
+        return y;
+      }
+      const childYs = children.map(layoutNode);
+      const y = (Math.min(...childYs) + Math.max(...childYs)) / 2;
+      positionCache.set(nodeId, { x: depth * COLUMN_WIDTH, y });
+      return y;
+    };
+    for (const node of structureNodes) {
+      if (!parentOf.has(node.nodeId)) layoutNode(node.nodeId);
+    }
+    for (const node of structureNodes) layoutNode(node.nodeId);
+
+    // 第三轮：按钮嵌套在所属表格容器内，按兄弟顺序纵向排列（坐标为相对父节点）
+    const buttonIndexMap = new Map<string, number>();
+    for (const node of pageNeuralStore.nodes) {
+      const entity = graphStore.getGraphEntity(node.referId);
+      if (!entity || entity.type !== 'button') continue;
+      if (!node.parentNode) {
+        positionCache.set(node.nodeId, createPosition('button'));
+        continue;
+      }
+      const index = buttonIndexMap.get(node.parentNode) ?? 0;
+      buttonIndexMap.set(node.parentNode, index + 1);
+      positionCache.set(node.nodeId, {
+        x: BUTTON_LEFT,
+        y: BUTTON_TOP + index * BUTTON_GAP,
+      });
+    }
+
+    // 第四轮：动作节点显示在所属按钮节点右侧，多个动作按连接顺序向下错开
+    const actionIndexMap = new Map<string, number>();
+    for (const node of pageNeuralStore.nodes) {
+      const entity = graphStore.getGraphEntity(node.referId);
+      if (!entity || entity.type !== 'action') continue;
+      const sourceEdge = pageNeuralStore.edges.find((edge) => edge.target === node.nodeId);
+      const sourceId = sourceEdge?.source ?? '';
+      const sourcePosition = sourceId ? positionCache.get(sourceId) : undefined;
+      const index = actionIndexMap.get(sourceId) ?? 0;
+      actionIndexMap.set(sourceId, index + 1);
+      positionCache.set(node.nodeId, {
+        x: (sourcePosition?.x ?? BUTTON_LEFT) + ACTION_OFFSET_X,
+        y: (sourcePosition?.y ?? BUTTON_TOP) + index * ACTION_GAP_Y,
+      });
+    }
+  }
+
   const nodes = computed<Node<GraphNodeData>[]>(() => {
-    // 每种类型当前已占用的行数
-    const rowMap = new Map<GraphEntityType, number>();
-    // 数据源行的横向序号
-    let dataIndex = 0;
+    prepareLayout();
 
     return pageNeuralStore.nodes.reduce<Node<GraphNodeData>[]>((result, node) => {
       const entity = graphStore.getGraphEntity(node.referId);
       if (!entity) return result;
 
-      let position: { x: number; y: number };
-      if (entity.type === 'data') {
-        position = { x: dataIndex * COLUMN_WIDTH, y: DATA_ROW_Y };
-        dataIndex += 1;
-      } else {
-        const row = rowMap.get(entity.type) ?? 0;
-        rowMap.set(entity.type, row + 1);
-        position = { x: TYPE_ORDER.indexOf(entity.type) * COLUMN_WIDTH, y: row * ROW_HEIGHT };
+      // 位置仅在首次计算时写入缓存，后续变化直接复用
+      let position = positionCache.get(node.nodeId);
+      if (!position) {
+        position = createPosition(entity.type);
+        positionCache.set(node.nodeId, position);
       }
 
       result.push({
         id: node.nodeId,
         type: entity.type,
         position,
+        ...(node.parentNode ? { parentNode: node.parentNode } : {}),
         data: {
           nodeId: node.nodeId,
           referId: node.referId,
           referenced: referencedIds.value.has(node.nodeId),
+          connected: connectedIds.value.has(node.nodeId),
+          selected: node.nodeId === selectedNodeId.value,
         },
       });
       return result;
     }, []);
   });
+
+  // 普通连接线使用 zinc 色（PrimeVue 设计令牌），数据模型引用边使用与数据源节点一致的 rose 主题色
+  const EDGE_STROKE = 'var(--p-zinc-400)';
+  const EDGE_MARKER_COLOR = 'var(--p-zinc-500)';
+  const DATA_LINK_STROKE = 'var(--p-rose-400)';
+  const DATA_LINK_MARKER_COLOR = 'var(--p-rose-500)';
+
+  // 结构引用边走左右 side handle；数据模型引用边走节点上方 handle，终点为数据源时从下方接入
+  const STRUCTURAL_SOURCE_HANDLE = 'structural-source';
+  const STRUCTURAL_TARGET_HANDLE = 'structural-target';
+  const DATA_LINK_SOURCE_HANDLE = 'data-link-source';
+  const DATA_LINK_TARGET_HANDLE = 'data-link-target';
+  const DATA_LINK_BOTTOM_HANDLE = 'data-link-target-bottom';
+
+  // 节点 id → 实体类型：用于判断数据模型引用边的终点是否为数据源
+  const entityTypeMap = computed(() => {
+    const map = new Map<string, GraphEntityType>();
+    for (const node of pageNeuralStore.nodes) {
+      const entity = graphStore.getGraphEntity(node.referId);
+      if (entity) map.set(node.nodeId, entity.type);
+    }
+    return map;
+  });
+
+  /** 动作节点所属分类名称：用于按钮 → 动作连线上的标签 */
+  function getActionGroupLabel(nodeId: string): string | undefined {
+    const node = pageNeuralStore.nodes.find((item) => item.nodeId === nodeId);
+    const group = getGraphAction(node?.referId)?.group;
+    return graphActionGroups.find((item) => item.type === group)?.label;
+  }
+
+  // 选中按钮节点时在节点右侧弹出可选动作小窗（不再使用右侧抽屉）
+  const actionsPanelVisible = computed({
+    get: () => !!selectedNodeId.value && entityTypeMap.value.get(selectedNodeId.value) === 'button',
+    set: (visible: boolean) => {
+      if (!visible) selectedNodeId.value = '';
+    },
+  });
+
+  // 小窗在画布容器内的定位（相对坐标），由节点 DOMRect 推导，平移 / 缩放 / 拖拽时实时跟随
+  const wrapperRef = ref<HTMLElement | null>(null);
+  const panelRef = ref<InstanceType<typeof GraphActionsPanel> | null>(null);
+  const actionsPanelPos = ref({ left: 0, top: 0 });
+  const POP_GAP = 12;
+  const POP_EDGE = 8;
+  const POP_DEFAULT_SIZE = { width: 240, height: 180 };
+
+  /** 依据选中按钮节点的屏幕位置计算小窗坐标：默认在节点右侧，右侧空间不足时翻到左侧 */
+  function updateActionsPanelPosition() {
+    const id = selectedNodeId.value;
+    const wrap = wrapperRef.value;
+    if (!id || !wrap || entityTypeMap.value.get(id) !== 'button') return;
+
+    const nodeEl = wrap.querySelector<HTMLElement>(`.vue-flow__node[data-id="${id}"]`);
+    if (!nodeEl) return;
+
+    const nodeRect = nodeEl.getBoundingClientRect();
+    const wrapRect = wrap.getBoundingClientRect();
+    const size = panelRef.value?.getSize() ?? POP_DEFAULT_SIZE;
+
+    let left = nodeRect.right - wrapRect.left + POP_GAP;
+    if (left + size.width > wrapRect.width - POP_EDGE) {
+      left = nodeRect.left - wrapRect.left - size.width - POP_GAP;
+    }
+    left = Math.min(
+      Math.max(left, POP_EDGE),
+      Math.max(POP_EDGE, wrapRect.width - size.width - POP_EDGE)
+    );
+
+    let top = nodeRect.top - wrapRect.top;
+    top = Math.min(
+      Math.max(top, POP_EDGE),
+      Math.max(POP_EDGE, wrapRect.height - size.height - POP_EDGE)
+    );
+
+    actionsPanelPos.value = { left, top };
+  }
+
+  // 小窗首次渲染后用真实尺寸再校正一次（处理右侧贴边翻转）
+  watch(actionsPanelVisible, (visible) => {
+    if (visible) nextTick(updateActionsPanelPosition);
+  });
+
+  /** 点击可选动作：在选中按钮上追加动作节点与连线，关闭弹窗并聚焦选中新节点 */
+  function handleActionSelect(actionType: GraphActionType) {
+    const sourceId = selectedNodeId.value;
+    if (!sourceId) return;
+
+    const nodeId = graphStore.addGraphAction(sourceId, actionType);
+    if (!nodeId) return;
+
+    // 新动作节点紧跟在已连接动作之后，避免重叠
+    const actionCount = pageNeuralStore.edges.filter(
+      (edge) => edge.source === sourceId && entityTypeMap.value.get(edge.target) === 'action'
+    ).length;
+    const sourcePosition = positionCache.get(sourceId);
+    positionCache.set(nodeId, {
+      x: (sourcePosition?.x ?? BUTTON_LEFT) + ACTION_OFFSET_X,
+      y: (sourcePosition?.y ?? BUTTON_TOP) + Math.max(actionCount - 1, 0) * ACTION_GAP_Y,
+    });
+
+    // 选中新动作节点：弹窗可见性绑定按钮选中态，切换选中即关闭弹窗
+    selectedNodeId.value = nodeId;
+    centerOnNode(nodeId);
+  }
+
+  /** 将画布视口平移 / 缩放到指定节点中心（等待节点完成测量） */
+  function centerOnNode(nodeId: string) {
+    let tries = 0;
+    const tryCenter = () => {
+      const node = findNode(nodeId);
+      const measured = !!node && node.dimensions.width > 0 && node.dimensions.height > 0;
+      if (measured || tries > 20) {
+        const pos = node?.computedPosition;
+        if (pos) {
+          const w = node?.dimensions.width ?? 0;
+          const h = node?.dimensions.height ?? 0;
+          setCenter(pos.x + w / 2, pos.y + h / 2, { zoom: 1, duration: 400 });
+        }
+        return;
+      }
+      tries += 1;
+      requestAnimationFrame(tryCenter);
+    };
+    tryCenter();
+  }
 
   const edges = computed<Edge[]>(() =>
     pageNeuralStore.edges
@@ -108,17 +417,52 @@
         id: edge.id,
         source: edge.source,
         target: edge.target,
-        // 自定义正交走线，连接线绕开所有节点
-        type: 'routing',
-        markerEnd: MarkerType.ArrowClosed,
-        // 数据模型引用边使用虚线，并开启流动动画（虚线周期与动画位移一致）
-        ...(edge.dataLink ? { style: { strokeDasharray: '6 4' }, animated: true } : {}),
+        type: edge.dataLink ? 'dataLink' : 'default',
+        data: edge.dataLink ? { mode: edge.mode } : undefined,
+        sourceHandle: edge.dataLink ? DATA_LINK_SOURCE_HANDLE : STRUCTURAL_SOURCE_HANDLE,
+        targetHandle: edge.dataLink
+          ? entityTypeMap.value.get(edge.target) === 'data'
+            ? DATA_LINK_BOTTOM_HANDLE
+            : DATA_LINK_TARGET_HANDLE
+          : STRUCTURAL_TARGET_HANDLE,
+        markerEnd: {
+          type: MarkerType.ArrowClosed,
+          color: edge.dataLink ? DATA_LINK_MARKER_COLOR : EDGE_MARKER_COLOR,
+        },
+        style: {
+          stroke: edge.dataLink ? DATA_LINK_STROKE : EDGE_STROKE,
+          ...(edge.dataLink ? { strokeDasharray: '6 4' } : {}),
+        },
+        ...(edge.dataLink
+          ? { animated: true }
+          : {
+              // 结构引用边文字：页面 → 容器为面板关系，容器 → 页面 / 容器为引用关系，
+              // 按钮 → 动作显示动作所属分类名称
+              label:
+                entityTypeMap.value.get(edge.target) === 'action'
+                  ? getActionGroupLabel(edge.target)
+                  : entityTypeMap.value.get(edge.source) === 'page' &&
+                      entityTypeMap.value.get(edge.target) === 'container'
+                    ? '面板'
+                    : '引用',
+              labelStyle: {
+                fill: 'var(--p-text-muted-color)',
+                fontSize: '10px',
+              },
+              labelBgStyle: {
+                fill: 'var(--p-content-background)',
+                fillOpacity: 1,
+              },
+              labelBgPadding: [4, 2] as [number, number],
+              labelBgBorderRadius: 4,
+            }),
       }))
   );
 
-  /** 选中节点：展示该节点数据模型引用链路 */
+  /** 选中节点：展示该节点数据模型引用链路；按钮节点顺带在其右侧弹出可选动作小窗 */
   function handleNodeClick({ node }: NodeMouseEvent) {
     selectedNodeId.value = node.id;
+    updateActionsPanelPosition();
   }
 
   /** 点击空白处取消选中 */
@@ -126,26 +470,44 @@
     selectedNodeId.value = '';
   }
 
+  /** 拖拽结束：同步位置缓存，避免后续节点列表重算时位置回弹；并让动作小窗落到最终位置 */
+  function handleNodeDragStop({ node }: NodeDragEvent) {
+    positionCache.set(node.id, { ...node.position });
+    updateActionsPanelPosition();
+  }
+
   // 进入流程图时按当前实体引用关系重建节点与边；同步执行，保证首帧即可自适应视图
   graphStore.buildGraph();
 </script>
 
 <template>
-  <div class="absolute inset-0 z-40 h-full w-full bg-white dark:bg-gray-950">
+  <div ref="wrapperRef" class="absolute inset-0 z-40 h-full w-full bg-white dark:bg-gray-950">
     <VueFlow
       :nodes="nodes"
       :edges="edges"
       :node-types="nodeTypes"
+      :edge-types="edgeTypes"
       fit-view-on-init
       :min-zoom="0.2"
       :max-zoom="2"
       @node-click="handleNodeClick"
+      @node-drag="updateActionsPanelPosition"
+      @node-drag-stop="handleNodeDragStop"
+      @move="updateActionsPanelPosition"
       @pane-click="handlePaneClick"
     >
       <Background />
       <Controls />
       <MiniMap />
     </VueFlow>
+
+    <!-- 选中按钮节点后在其右侧弹出的可选动作小窗 -->
+    <GraphActionsPanel
+      ref="panelRef"
+      v-model:visible="actionsPanelVisible"
+      :position="actionsPanelPos"
+      @add="handleActionSelect"
+    />
   </div>
 </template>
 
