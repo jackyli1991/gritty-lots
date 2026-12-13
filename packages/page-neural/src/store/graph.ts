@@ -76,6 +76,14 @@ export const useGraphStore = defineStore('page-neural-graph', {
               ? containerModel.actionBtns.length
               : 0;
             subTypeLabel = `${columnCount} 列 · ${tableBtnCount} 个按钮 · ${actionBtnCount} 个操作按钮`;
+          } else if (container.subType === containerSubTypes.tabs) {
+            // tabs 容器：统计 tabMaps 中不同的内容引用数量（同一内容被多个 tab 引用时只计一次）
+            const tabMaps: { referenceId?: string }[] | undefined =
+              container.props?.containerModel?.tabMaps;
+            const referenceCount = Array.isArray(tabMaps)
+              ? new Set(tabMaps.map((tab) => tab?.referenceId).filter(Boolean)).size
+              : 0;
+            subTypeLabel = `${referenceCount} 个内容引用`;
           }
           return {
             id: container.id,
