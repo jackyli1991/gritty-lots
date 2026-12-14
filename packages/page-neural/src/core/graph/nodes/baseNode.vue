@@ -5,12 +5,9 @@
   import Tag from 'primevue/tag';
   import { computed } from 'vue';
 
-  defineOptions({ name: 'GraphBaseNode' });
+  import { TONE_CLASSES, type NodeTheme, type NodeTone } from '../config';
 
-  /** 节点主题色：对应 PrimeVue 调色板名称 */
-  type NodeTheme = 'emerald' | 'yellow' | 'rose';
-  /** 节点色调：主题色 + 未连接的灰色 */
-  type NodeTone = NodeTheme | 'zinc';
+  defineOptions({ name: 'GraphBaseNode' });
 
   const props = defineProps<{
     entity: GraphEntity;
@@ -29,37 +26,6 @@
     if (props.entity.type !== 'data' && !props.connected) return 'zinc';
     return props.theme;
   });
-
-  const TONE_CLASSES = {
-    emerald: {
-      border: 'border-(--p-emerald-400) dark:border-(--p-emerald-500)',
-      icon: 'text-(--p-emerald-500)',
-      glow: 'bg-(--p-emerald-400)/40',
-      ring: 'ring-(--p-emerald-400)',
-      severity: 'success',
-    },
-    yellow: {
-      border: 'border-dashed border-(--p-yellow-400) dark:border-(--p-yellow-500)',
-      icon: 'text-(--p-yellow-500)',
-      glow: 'bg-(--p-yellow-400)/40',
-      ring: 'ring-(--p-yellow-400)',
-      severity: 'warn',
-    },
-    rose: {
-      border: 'border-(--p-rose-400) dark:border-(--p-rose-500)',
-      icon: 'text-(--p-rose-500)',
-      glow: 'bg-(--p-rose-400)/40',
-      ring: 'ring-(--p-rose-400)',
-      severity: 'danger',
-    },
-    zinc: {
-      border: 'border-dashed border-(--p-zinc-300) dark:border-(--p-zinc-600)',
-      icon: 'text-(--p-zinc-400)',
-      glow: 'bg-(--p-zinc-400)/40',
-      ring: 'ring-(--p-zinc-400)',
-      severity: 'secondary',
-    },
-  } as const;
 
   const toneClass = computed(() => TONE_CLASSES[tone.value]);
 

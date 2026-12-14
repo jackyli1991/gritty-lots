@@ -58,6 +58,8 @@ export const usePageNeuralStore = defineStore('page-neural', {
     getLayout: (state) => (id: string) => state.layouts.find((item) => item.id === id),
     // 返回获取数据源的函数
     getDataSource: (state) => (id: string) => state.dataSources.find((item) => item.id === id),
+    // 返回获取节点的函数
+    getNode: (state) => (id: string) => state.nodes.find((item) => item.nodeId === id),
     // 返回选中的容器
     selectedContainer(state): Container | undefined {
       return this.getContainer(state.selectedContainerId);

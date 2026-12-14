@@ -3,6 +3,8 @@
   import type {
     Container,
     DataSource,
+    GraphEdge,
+    GraphNode,
     LayoutSplitterNode,
     Page,
     RequestConfig,
@@ -10,6 +12,8 @@
   import { storeToRefs } from 'pinia';
   import { computed, onMounted, watch } from 'vue';
 
+  import ActionConfirmDialog from './modals/confirmDialog.vue';
+  import ActionDrawer from './modals/drawer.vue';
   import PageRender from './page/index.vue';
 
   defineOptions({ name: 'NeuralRender' });
@@ -19,6 +23,10 @@
     layouts?: LayoutSplitterNode[];
     pages?: Page[];
     dataSources?: DataSource[];
+    /** 图节点：按钮点击等动作按节点 / 边关系推导 */
+    nodes?: GraphNode[];
+    /** 图边：source / target 均为 nodeId */
+    edges?: GraphEdge[];
   }
 
   const props = defineProps<{
@@ -63,5 +71,8 @@
 <template>
   <div class="p-neural-render w-full h-full relative">
     <PageRender v-if="renderPageId" :id="renderPageId" />
+    <!-- 动作确认框 / 抽屉：动作模块在组件外执行，需随渲染层常驻挂载 -->
+    <ActionConfirmDialog />
+    <ActionDrawer />
   </div>
 </template>

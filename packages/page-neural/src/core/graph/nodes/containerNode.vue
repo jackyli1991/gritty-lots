@@ -4,6 +4,7 @@
   import type { GraphEntity, GraphNodeData } from '@neural/types';
   import { computed } from 'vue';
 
+  import { BUTTON_GAP, DEFAULT_ICON, TYPE_THEME } from '../config';
   import BaseNode from './baseNode.vue';
 
   defineOptions({ name: 'GraphContainerNode' });
@@ -34,7 +35,7 @@
     if (!childButtonCount.value) return {};
     return {
       width: '300px',
-      height: `${Math.max(104, childButtonCount.value * 50)}px`,
+      height: `${Math.max(104, childButtonCount.value * BUTTON_GAP)}px`,
     };
   });
 </script>
@@ -54,8 +55,8 @@
       :referenced="data.referenced"
       :connected="data.connected"
       :selected="data.selected"
-      icon="Box"
-      theme="emerald"
+      :icon="DEFAULT_ICON.container"
+      :theme="TYPE_THEME.container"
     />
   </div>
 </template>

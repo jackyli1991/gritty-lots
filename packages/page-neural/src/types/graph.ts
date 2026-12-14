@@ -2,13 +2,23 @@ import type { DataModelMode } from './dataModel';
 import type { ActionButton } from './table';
 
 /** 图节点关联的实体类型 */
-export type GraphEntityType = 'page' | 'container' | 'data' | 'button' | 'action';
+export type GraphEntityType =
+  | 'page'
+  | 'container'
+  | 'data'
+  | 'button'
+  | 'action'
+  | 'layout'
+  | 'column'
+  | 'edge'
+  | 'node';
 
 /** 图节点：仅保存节点自身 id 与关联实体 id */
 export interface GraphNode {
   nodeId: string; // 创建节点时生成（node-xxx）
   referId: string; // 关联的 page / container / data 实体 id
   parentNode?: string; // 嵌套节点的父节点 nodeId（如表格容器内的按钮）
+  data?: Record<string, any>; // 节点数据（根据节点类型不同而不同）
 }
 
 /** 图边：由节点间引用关系生成，source / target 均为 nodeId */

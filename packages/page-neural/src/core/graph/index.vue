@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { usePageNeuralStore } from '@neural/store';
   import { useGraphStore } from '@neural/store/graph';
-  import type { GraphEntityType, GraphNodeData } from '@neural/types';
+  import type { GraphEntity, GraphEntityType, GraphNodeData } from '@neural/types';
   import { Background } from '@vue-flow/background';
   import { Controls } from '@vue-flow/controls';
   import {
@@ -20,7 +20,22 @@
   // import RoutingEdge from './edges/routingEdge.vue';
   import ActionNode from './actions/actionNode.vue';
   import GraphActionsPanel from './actions/panel.vue';
+  import {
+    ACTION_GAP_Y,
+    ACTION_OFFSET_X,
+    BUTTON_GAP,
+    BUTTON_LEFT,
+    BUTTON_TOP,
+    COLUMN_WIDTH,
+    DATA_ROW_Y,
+    ROW_HEIGHT,
+    TYPE_ORDER,
+    POP_GAP,
+    POP_EDGE,
+    POP_DEFAULT_SIZE,
+  } from './config';
   import DataLinkEdge from './edges/dataLinkEdge.vue';
+  import NodeAttrsPopup from './nodeAttrsPopup.vue';
   import ButtonNode from './nodes/buttonNode.vue';
   import ContainerNode from './nodes/containerNode.vue';
   import DataNode from './nodes/dataNode.vue';
@@ -33,22 +48,6 @@
 
   // 视口控制：新增动作节点后把画布聚焦到该节点
   const { setCenter, findNode } = useVueFlow();
-
-  // 布局：页面 / 容器按引用层级从左到右树形排列；数据源置于画布上方横排
-  const TYPE_ORDER: GraphEntityType[] = ['page', 'container', 'button'];
-  const COLUMN_WIDTH = 400;
-  const ROW_HEIGHT = 150;
-  // 数据源行位于实体列上方一行
-  const DATA_ROW_Y = -ROW_HEIGHT * 2;
-
-  // 嵌套按钮在父容器内的坐标：显示在父节点右侧，按顺序纵向排列（父节点宽度 224 + 间距）
-  const BUTTON_LEFT = 240;
-  const BUTTON_TOP = 8;
-  const BUTTON_GAP = 50;
-
-  // 动作节点在所属按钮节点右侧的偏移，多个动作向下错开
-  const ACTION_OFFSET_X = 170;
-  const ACTION_GAP_Y = 32;
 
   // 当前选中节点 id：数据模型引用边按选中节点的引用链路展示
   const selectedNodeId = ref('');
@@ -333,13 +332,24 @@
     },
   });
 
+  // 选中节点对应的实体与运行状态：供画布右侧悬浮的节点属性弹窗使用
+  const selectedEntity = computed<GraphEntity | undefined>(() => {
+    const node = pageNeuralStore.nodes.find((item) => item.nodeId === selectedNodeId.value);
+    return node ? graphStore.getGraphEntity(node.referId) : undefined;
+  });
+
+  // 节点属性编辑弹窗
+  const attrsPopupVisible = computed({
+    get: () => !!selectedNodeId.value && !!selectedEntity.value,
+    set: (visible: boolean) => {
+      if (!visible) selectedNodeId.value = '';
+    },
+  });
+
   // 小窗在画布容器内的定位（相对坐标），由节点 DOMRect 推导，平移 / 缩放 / 拖拽时实时跟随
   const wrapperRef = ref<HTMLElement | null>(null);
   const panelRef = ref<InstanceType<typeof GraphActionsPanel> | null>(null);
   const actionsPanelPos = ref({ left: 0, top: 0 });
-  const POP_GAP = 12;
-  const POP_EDGE = 8;
-  const POP_DEFAULT_SIZE = { width: 240, height: 180 };
 
   /** 依据选中按钮节点的屏幕位置计算小窗坐标：默认在节点右侧，右侧空间不足时翻到左侧 */
   function updateActionsPanelPosition() {
@@ -475,6 +485,7 @@
   function handleNodeClick({ node }: NodeMouseEvent) {
     selectedNodeId.value = node.id;
     updateActionsPanelPosition();
+    centerOnNode(node.id);
   }
 
   /** 点击空白处取消选中 */
@@ -519,6 +530,13 @@
       v-model:visible="actionsPanelVisible"
       :position="actionsPanelPos"
       @add="handleActionSelect"
+    />
+
+    <!-- 点击任意节点后，在画布右侧悬浮展示该节点的属性 -->
+    <NodeAttrsPopup
+      v-model:visible="attrsPopupVisible"
+      :entity="selectedEntity"
+      :node-id="selectedNodeId"
     />
   </div>
 </template>

@@ -6,10 +6,10 @@ Tabs 容器（渲染层）
   import NeuralIcon from '@neural/components/icon';
   import { useData } from '@neural/composables/useData';
   import { nodeTypes } from '@neural/data/const';
-  import StatusPlaceholder from '@neural/render/components/statusPlaceholder/index.vue';
   import ContainerRender from '@neural/render/container/index.vue';
   import PageRender from '@neural/render/page/index.vue';
   import { getNodeTypeById } from '@neural/render/utils/common';
+  import StatusPlaceholder from '@neural/shared/components/statusPlaceholder/index.vue';
   import { resolveField, getObjectValueByPath } from '@neural/shared/utils';
   import type { Container } from '@neural/types';
   import type { TabMap, TabsModelValue } from '@neural/types/tabs';

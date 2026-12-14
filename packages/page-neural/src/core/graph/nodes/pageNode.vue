@@ -3,6 +3,7 @@
   import type { GraphEntity, GraphNodeData } from '@neural/types';
   import { computed } from 'vue';
 
+  import { DEFAULT_ICON, TYPE_THEME } from '../config';
   import BaseNode from './baseNode.vue';
 
   defineOptions({ name: 'GraphPageNode' });
@@ -24,8 +25,8 @@
     :referenced="data.referenced"
     :connected="data.connected"
     :selected="data.selected"
-    icon="FileText"
-    theme="emerald"
+    :icon="DEFAULT_ICON.page"
+    :theme="TYPE_THEME.page"
     show-bg-color
   />
 </template>

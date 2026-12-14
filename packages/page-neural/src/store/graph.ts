@@ -1,5 +1,6 @@
 import { getGraphAction, type GraphActionType } from '@neural/core/graph/actions';
 import { buildGraphData } from '@neural/core/graph/buildGraph';
+import { createActionModelFunc } from '@neural/core/graph/forms';
 import { generateId } from '@neural/core/utils/uuid';
 import {
   containerSubTypeNames,
@@ -31,8 +32,8 @@ export const useGraphStore = defineStore('page-neural-graph', {
           return {
             id: action.type,
             name: action.label,
-            type: 'action',
-            typeLabel: '动作',
+            type: nodeTypes.action,
+            typeLabel: nodeTypeNames.action,
             subTypeLabel: action.description,
             description: '',
           };
@@ -47,7 +48,7 @@ export const useGraphStore = defineStore('page-neural-graph', {
           return {
             id: page.id,
             name: page.name || nodeTypeNames.page,
-            type: 'page',
+            type: nodeTypes.page,
             typeLabel: nodeTypeNames.page,
             subTypeLabel: layout ? (layout.layout === 'horizontal' ? '水平布局' : '垂直布局') : '',
             description: [layout ? `${layout.children.length} 个面板` : '', page.description]
@@ -88,7 +89,7 @@ export const useGraphStore = defineStore('page-neural-graph', {
           return {
             id: container.id,
             name: container.name || nodeTypeNames.container,
-            type: 'container',
+            type: nodeTypes.container,
             typeLabel,
             subTypeLabel,
             description: container.children.length ? `${container.children.length} 个子容器` : '',
@@ -108,7 +109,7 @@ export const useGraphStore = defineStore('page-neural-graph', {
             return {
               id: button.id,
               name: button.content || nodeTypeNames.button,
-              type: 'button',
+              type: nodeTypes.button,
               typeLabel: nodeTypeNames.button,
               subTypeLabel: '',
               description: c.name || nodeTypeNames.container,
@@ -123,7 +124,7 @@ export const useGraphStore = defineStore('page-neural-graph', {
           return {
             id: dataSource.id,
             name: dataSource.name || nodeTypeNames.data,
-            type: 'data',
+            type: nodeTypes.data,
             typeLabel: nodeTypeNames.data,
             subTypeLabel: dataSource.type.toUpperCase(),
             description: dataSource.url || dataSource.json || '',
@@ -224,6 +225,9 @@ export const useGraphStore = defineStore('page-neural-graph', {
         nodeId,
         referId: actionType,
         ...(sourceNode.parentNode ? { parentNode: sourceNode.parentNode } : {}),
+        data: {
+          ...createActionModelFunc[actionType]?.(),
+        },
       });
       pageNeuralStore.edges.push({
         id: generateId(nodeTypes.edge),

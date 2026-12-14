@@ -3,6 +3,7 @@
   import type { GraphEntity, GraphNodeData } from '@neural/types';
   import { computed } from 'vue';
 
+  import { DEFAULT_ICON, TYPE_THEME } from '../config';
   import BaseNode from './baseNode.vue';
 
   defineOptions({ name: 'GraphDataNode' });
@@ -24,7 +25,7 @@
     :referenced="data.referenced"
     :connected="data.connected"
     :selected="data.selected"
-    icon="Database"
-    theme="rose"
+    :icon="DEFAULT_ICON.data"
+    :theme="TYPE_THEME.data"
   />
 </template>

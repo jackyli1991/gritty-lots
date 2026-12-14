@@ -1,3 +1,5 @@
+import type { GraphEntityType } from '@neural/types/graph';
+
 // 容器子类型
 export const containerSubTypes = {
   table: 'table', // 表格容器
@@ -17,7 +19,7 @@ export const containerSubTypeNames = {
 };
 
 // 节点类型
-export const nodeTypes = {
+export const nodeTypes: Record<string, GraphEntityType> = {
   page: 'page', // 页面
   layout: 'layout', // 布局
   container: 'container', // 容器
@@ -26,6 +28,7 @@ export const nodeTypes = {
   column: 'column', // 表格列
   button: 'button', // 按钮
   data: 'data', // 数据
+  action: 'action', // 动作
 };
 
 // 节点类型名称
@@ -38,4 +41,5 @@ export const nodeTypeNames = {
   column: '表格列',
   button: '按钮',
   data: '数据',
+  action: '动作',
 };

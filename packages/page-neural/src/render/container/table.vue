@@ -6,7 +6,6 @@
   import NeuralIcon from '@neural/components/icon';
   import { useData } from '@neural/composables/useData';
   import { getColumnMeta, isDataColumn } from '@neural/data/table';
-  import StatusPlaceholder from '@neural/render/components/statusPlaceholder/index.vue';
   import RenderButton from '@neural/render/materials/button.vue';
   import ActionColumn from '@neural/render/table/cells/action/index.vue';
   import {
@@ -16,6 +15,7 @@
     resolveFieldPrefix,
     resolveFieldSuffix,
   } from '@neural/render/utils/table';
+  import StatusPlaceholder from '@neural/shared/components/statusPlaceholder/index.vue';
   import { resolveColumnProps } from '@neural/shared/table';
   import { useDataSourceStore } from '@neural/store/dataSource';
   import type { Container } from '@neural/types';

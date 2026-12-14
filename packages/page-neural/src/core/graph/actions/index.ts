@@ -1,3 +1,7 @@
+import { type GraphActionType } from '@neural/types/actions';
+
+export { type GraphActionType };
+
 /** 动作分类 */
 export type GraphActionGroupType = 'window' | 'http' | 'table';
 
@@ -6,15 +10,6 @@ export interface GraphActionGroup {
   type: GraphActionGroupType;
   label: string;
 }
-
-/** 按钮节点可连接的动作类型 */
-export type GraphActionType =
-  | 'openDrawer'
-  | 'openDialog'
-  | 'openConfirm'
-  | 'sendRequest'
-  | 'refreshTable'
-  | 'exportTable';
 
 export interface GraphAction {
   type: GraphActionType;

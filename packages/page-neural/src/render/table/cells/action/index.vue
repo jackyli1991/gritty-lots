@@ -78,7 +78,7 @@
 <template>
   <span class="inline-block">
     <div class="flex flex-nowrap items-center gap-1">
-      <RenderButton v-for="btn in visibleButtons" :key="btn.id" :button="btn" />
+      <RenderButton v-for="btn in visibleButtons" :key="btn.id" :button="btn" :data="row" />
       <!-- 超出展示数量的按钮收进「更多」下拉 -->
       <template v-if="overflowButtons.length > 0">
         <RenderButton :button="displayMoreButton" @click="toggleMoreMenu">
@@ -86,7 +86,11 @@
         </RenderButton>
         <Menu ref="moreMenu" :model="moreItems" :pt="{ root: { class: 'min-w-auto!' } }" popup>
           <template #item="{ item, props: itemProps }">
-            <RenderButton v-bind="itemProps.action" :button="item._btn as ActionButton" />
+            <RenderButton
+              v-bind="itemProps.action"
+              :button="item._btn as ActionButton"
+              :data="row"
+            />
           </template>
         </Menu>
       </template>
