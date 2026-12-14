@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { nodeTypes as graphNodeTypes } from '@neural/data/const';
   import { usePageNeuralStore } from '@neural/store';
   import { useGraphStore } from '@neural/store/graph';
   import type { GraphEntity, GraphEntityType, GraphNodeData } from '@neural/types';
@@ -8,6 +9,7 @@
     MarkerType,
     VueFlow,
     useVueFlow,
+    type Connection,
     type Edge,
     type Node,
     type NodeDragEvent,
@@ -16,11 +18,22 @@
   import { MiniMap } from '@vue-flow/minimap';
   import { computed, markRaw, nextTick, ref, watch } from 'vue';
 
-  import { getGraphAction, graphActionGroups, type GraphActionType } from './actions';
-  // import RoutingEdge from './edges/routingEdge.vue';
-  import ActionNode from './actions/actionNode.vue';
+  import {
+    getChildNodeType,
+    getGraphAction,
+    graphActionGroups,
+    graphActions,
+    graphPageNodes,
+    isActionAvailableFrom,
+    isHandleTypeAllowed,
+    type GraphActionType,
+    type GraphHandles,
+    type GraphNodeKind,
+  } from './actions';
   import GraphActionsPanel from './actions/panel.vue';
   import {
+    ACTION_CONFIRM_OFFSET_X,
+    ACTION_CONFIRM_OFFSET_Y,
     ACTION_GAP_Y,
     ACTION_OFFSET_X,
     BUTTON_GAP,
@@ -36,6 +49,8 @@
   } from './config';
   import DataLinkEdge from './edges/dataLinkEdge.vue';
   import NodeAttrsPopup from './nodeAttrsPopup.vue';
+  // import RoutingEdge from './edges/routingEdge.vue';
+  import ActionNode from './nodes/actionNode.vue';
   import ButtonNode from './nodes/buttonNode.vue';
   import ContainerNode from './nodes/containerNode.vue';
   import DataNode from './nodes/dataNode.vue';
@@ -227,13 +242,21 @@
     }
     for (const node of structureNodes) layoutNode(node.nodeId);
 
-    // 第三轮：按钮嵌套在所属表格容器内，按兄弟顺序纵向排列（坐标为相对父节点）
+    // 第三轮：按钮嵌套在所属表格容器内，按兄弟顺序纵向排列（坐标为相对父节点）；
+    // 动作节点内的确认按钮固定在动作节点右侧
     const buttonIndexMap = new Map<string, number>();
     for (const node of pageNeuralStore.nodes) {
       const entity = graphStore.getGraphEntity(node.referId);
       if (!entity || entity.type !== 'button') continue;
       if (!node.parentNode) {
         positionCache.set(node.nodeId, createPosition('button'));
+        continue;
+      }
+      if (typeMap.get(node.parentNode) === 'action') {
+        positionCache.set(node.nodeId, {
+          x: ACTION_CONFIRM_OFFSET_X,
+          y: ACTION_CONFIRM_OFFSET_Y,
+        });
         continue;
       }
       const index = buttonIndexMap.get(node.parentNode) ?? 0;
@@ -280,8 +303,12 @@
         type: entity.type,
         position,
         ...(node.parentNode ? { parentNode: node.parentNode } : {}),
-        // 按钮节点嵌套在表格容器内：限制拖拽范围，不能拖出容器的分组框
-        ...(entity.type === 'button' && node.parentNode ? { extent: 'parent' as const } : {}),
+        // 按钮节点嵌套在容器 / 动作节点内：限制拖拽范围，不能拖出分组框
+        ...(entity.type === 'button' &&
+        node.parentNode &&
+        ['container', 'action'].includes(entityTypeMap.value.get(node.parentNode) ?? '')
+          ? { extent: 'parent' as const }
+          : {}),
         data: {
           nodeId: node.nodeId,
           referId: node.referId,
@@ -307,6 +334,40 @@
   const DATA_LINK_TARGET_HANDLE = 'data-link-target';
   const DATA_LINK_BOTTOM_HANDLE = 'data-link-target-bottom';
 
+  /** 句柄 id → 句柄方向，用于按方向读取配置 */
+  function getHandleSide(handleId?: string | null): keyof GraphHandles | undefined {
+    if (!handleId) return undefined;
+    if (handleId === STRUCTURAL_SOURCE_HANDLE) return 'right';
+    if (handleId === STRUCTURAL_TARGET_HANDLE) return 'left';
+    if (handleId === DATA_LINK_SOURCE_HANDLE || handleId === DATA_LINK_TARGET_HANDLE) return 'top';
+    if (handleId === DATA_LINK_BOTTOM_HANDLE) return 'bottom';
+    return undefined;
+  }
+
+  /** 依据节点 id 读取句柄配置：动作 / 页面 / 容器取自节点配置，其余节点不限制 */
+  function getNodeHandles(nodeId?: string | null): GraphHandles | undefined {
+    const node = pageNeuralStore.nodes.find((item) => item.nodeId === nodeId);
+    if (!node) return undefined;
+    const action = getGraphAction(node.referId);
+    if (action) return action.handles;
+    const entity = graphStore.getGraphEntity(node.referId);
+    if (entity?.type === 'page') return graphPageNodes[graphNodeTypes.page]?.handles;
+    if (entity?.type === 'container') return graphPageNodes[entity.subType ?? '']?.handles;
+    return undefined;
+  }
+
+  /** 连接校验：源句柄允许目标类型、目标句柄允许源类型时才允许建立连接 */
+  function isValidConnection(connection: Connection): boolean {
+    const sourceKind = connection.source ? nodeKindMap.value.get(connection.source) : undefined;
+    const targetKind = connection.target ? nodeKindMap.value.get(connection.target) : undefined;
+    const sourceSide = getHandleSide(connection.sourceHandle) ?? 'right';
+    const targetSide = getHandleSide(connection.targetHandle) ?? 'left';
+    return (
+      isHandleTypeAllowed(getNodeHandles(connection.source)?.[sourceSide], targetKind) &&
+      isHandleTypeAllowed(getNodeHandles(connection.target)?.[targetSide], sourceKind)
+    );
+  }
+
   // 节点 id → 实体类型：用于判断数据模型引用边的终点是否为数据源
   const entityTypeMap = computed(() => {
     const map = new Map<string, GraphEntityType>();
@@ -317,6 +378,42 @@
     return map;
   });
 
+  /** 解析节点种类：子节点取 referId 类型前缀，动作节点取动作类型，容器取子类型，其余取实体类型 */
+  function resolveNodeKind(entity: GraphEntity, referId: string): GraphNodeKind {
+    const childType = getChildNodeType(referId);
+    if (childType) return childType as GraphNodeKind;
+    if (entity.type === 'action') return entity.id as GraphActionType;
+    if (entity.type === 'container') return (entity.subType ?? 'container') as GraphNodeKind;
+    return entity.type as GraphNodeKind;
+  }
+
+  // 节点 id → 节点种类：用于句柄配置的类型匹配
+  const nodeKindMap = computed(() => {
+    const map = new Map<string, GraphNodeKind>();
+    for (const node of pageNeuralStore.nodes) {
+      const entity = graphStore.getGraphEntity(node.referId);
+      if (entity) map.set(node.nodeId, resolveNodeKind(entity, node.referId));
+    }
+    return map;
+  });
+
+  // 当前选中节点的种类
+  const selectedNodeKind = computed(() =>
+    selectedNodeId.value ? nodeKindMap.value.get(selectedNodeId.value) : undefined
+  );
+
+  // 当前选中节点可追加的动作：按动作左句柄配置过滤
+  const availableActions = computed(() =>
+    selectedNodeKind.value
+      ? graphActions.filter((action) => isActionAvailableFrom(action, selectedNodeKind.value))
+      : []
+  );
+
+  // 仅按钮 / 确认按钮节点可追加动作
+  const canAddAction = computed(
+    () => selectedNodeKind.value === 'button' || selectedNodeKind.value === 'confirmButton'
+  );
+
   /** 动作节点所属分类名称：用于按钮 → 动作连线上的标签 */
   function getActionGroupLabel(nodeId: string): string | undefined {
     const node = pageNeuralStore.nodes.find((item) => item.nodeId === nodeId);
@@ -324,9 +421,9 @@
     return graphActionGroups.find((item) => item.type === group)?.label;
   }
 
-  // 选中按钮节点时在节点右侧弹出可选动作小窗（不再使用右侧抽屉）
+  // 选中可追加动作的节点时在节点右侧弹出可选动作小窗
   const actionsPanelVisible = computed({
-    get: () => !!selectedNodeId.value && entityTypeMap.value.get(selectedNodeId.value) === 'button',
+    get: () => canAddAction.value && availableActions.value.length > 0,
     set: (visible: boolean) => {
       if (!visible) selectedNodeId.value = '';
     },
@@ -355,7 +452,7 @@
   function updateActionsPanelPosition() {
     const id = selectedNodeId.value;
     const wrap = wrapperRef.value;
-    if (!id || !wrap || entityTypeMap.value.get(id) !== 'button') return;
+    if (!id || !wrap || !canAddAction.value) return;
 
     const nodeEl = wrap.querySelector<HTMLElement>(`.vue-flow__node[data-id="${id}"]`);
     if (!nodeEl) return;
@@ -392,6 +489,9 @@
     const sourceId = selectedNodeId.value;
     if (!sourceId) return;
 
+    // 动作左句柄不允许当前节点类型时不建立连接
+    if (!isActionAvailableFrom(getGraphAction(actionType), selectedNodeKind.value)) return;
+
     const nodeId = graphStore.addGraphAction(sourceId, actionType);
     if (!nodeId) return;
 
@@ -404,6 +504,15 @@
       x: (sourcePosition?.x ?? BUTTON_LEFT) + ACTION_OFFSET_X,
       y: (sourcePosition?.y ?? BUTTON_TOP) + Math.max(actionCount - 1, 0) * ACTION_GAP_Y,
     });
+
+    // 动作节点内自动生成的确认按钮子节点：位置相对父节点，固定在动作节点右侧
+    for (const child of pageNeuralStore.nodes) {
+      if (child.parentNode !== nodeId) continue;
+      positionCache.set(child.nodeId, {
+        x: ACTION_CONFIRM_OFFSET_X,
+        y: ACTION_CONFIRM_OFFSET_Y,
+      });
+    }
 
     // 选中新动作节点：弹窗可见性绑定按钮选中态，切换选中即关闭弹窗
     selectedNodeId.value = nodeId;
@@ -510,6 +619,7 @@
       :edges="edges"
       :node-types="nodeTypes"
       :edge-types="edgeTypes"
+      :is-valid-connection="isValidConnection"
       fit-view-on-init
       :min-zoom="0.2"
       :max-zoom="2"
@@ -529,6 +639,7 @@
       ref="panelRef"
       v-model:visible="actionsPanelVisible"
       :position="actionsPanelPos"
+      :source-kind="selectedNodeKind"
       @add="handleActionSelect"
     />
 

@@ -1,9 +1,10 @@
 <script setup lang="ts">
+  import { nodeTypes } from '@neural/data/const';
   import { useGraphStore } from '@neural/store/graph';
   import type { GraphEntity, GraphNodeData } from '@neural/types';
   import { computed } from 'vue';
 
-  import { DEFAULT_ICON, TYPE_THEME } from '../config';
+  import { graphPageNodes } from '../actions';
   import BaseNode from './baseNode.vue';
 
   defineOptions({ name: 'GraphPageNode' });
@@ -16,6 +17,9 @@
   const entity = computed<GraphEntity | undefined>(() =>
     graphStore.getGraphEntity(props.data.referId)
   );
+
+  // 页面节点句柄配置
+  const handles = computed(() => graphPageNodes[nodeTypes.page]?.handles);
 </script>
 
 <template>
@@ -25,8 +29,9 @@
     :referenced="data.referenced"
     :connected="data.connected"
     :selected="data.selected"
-    :icon="DEFAULT_ICON.page"
-    :theme="TYPE_THEME.page"
+    :icon="entity.icon"
+    :theme="entity.theme"
+    :handles="handles"
     show-bg-color
   />
 </template>

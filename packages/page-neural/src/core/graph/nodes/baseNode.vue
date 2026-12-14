@@ -5,6 +5,7 @@
   import Tag from 'primevue/tag';
   import { computed } from 'vue';
 
+  import { isHandleVisible, type GraphHandles } from '../actions';
   import { TONE_CLASSES, type NodeTheme, type NodeTone } from '../config';
 
   defineOptions({ name: 'GraphBaseNode' });
@@ -19,7 +20,25 @@
     theme: NodeTheme;
     /** 是否显示主题色背景 */
     showBgColor?: boolean;
+    /** 四向句柄配置：未提供时沿用原有静态句柄 */
+    handles?: GraphHandles;
   }>();
+
+  /** 未提供句柄配置时的默认规则：上下方向按节点类型区分数据模型引用边 */
+  const defaultHandles = computed<GraphHandles>(() => ({
+    left: true,
+    right: true,
+    top: props.entity.type !== 'data',
+    bottom: props.entity.type === 'data',
+  }));
+
+  /** 当前生效的句柄配置 */
+  const resolvedHandles = computed<GraphHandles>(() => props.handles ?? defaultHandles.value);
+
+  /** 指定方向的句柄是否显示：有值或为 true 时显示，否则隐藏 */
+  function showHandle(side: keyof GraphHandles): boolean {
+    return isHandleVisible(resolvedHandles.value[side]);
+  }
 
   /** 节点强调色：未连接的非数据源节点统一灰色，其余使用传入的主题色 */
   const tone = computed<NodeTone>(() => {
@@ -68,26 +87,41 @@
         selected ? ['ring-2', toneClass.ring] : '',
       ]"
     >
-      <!-- 结构引用边：左右出入 -->
-      <Handle id="structural-target" type="target" :position="Position.Left" />
-      <Handle id="structural-source" type="source" :position="Position.Right" />
+      <!-- 结构引用边：左右出入（按句柄配置显示） -->
+      <Handle
+        v-if="showHandle('left')"
+        id="structural-target"
+        type="target"
+        :position="Position.Left"
+      />
+      <Handle
+        v-if="showHandle('right')"
+        id="structural-source"
+        type="source"
+        :position="Position.Right"
+      />
 
-      <!-- 数据模型引用边：上方仅保留一个连接点，出入共用（数据源节点改为下方接入） -->
-      <template v-if="entity.type !== 'data'">
-        <Handle
-          id="data-link-source"
-          type="source"
-          :position="Position.Top"
-          class="page-data-link-handle"
-        />
-        <Handle
-          id="data-link-target"
-          type="target"
-          :position="Position.Top"
-          class="page-data-link-handle"
-        />
-      </template>
-      <Handle v-else id="data-link-target-bottom" type="target" :position="Position.Bottom" />
+      <!-- 数据模型引用边：上下出入（按句柄配置显示） -->
+      <Handle
+        v-if="showHandle('top')"
+        id="data-link-source"
+        type="source"
+        :position="Position.Top"
+        class="page-data-link-handle"
+      />
+      <Handle
+        v-if="showHandle('top')"
+        id="data-link-target"
+        type="target"
+        :position="Position.Top"
+        class="page-data-link-handle"
+      />
+      <Handle
+        v-if="showHandle('bottom')"
+        id="data-link-target-bottom"
+        type="target"
+        :position="Position.Bottom"
+      />
 
       <div class="flex items-center gap-2 border-b border-gray-100 px-2 py-2 dark:border-gray-800">
         <NeuralIcon :name="icon" :size="14" class="shrink-0" :class="toneClass.icon" @click.stop />

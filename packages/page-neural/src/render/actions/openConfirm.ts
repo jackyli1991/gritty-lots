@@ -73,7 +73,7 @@ export function invokeOpenConfirmAction(action: NextAction, data?: Record<string
     },
     accept: () => {
       resetConfirmState();
-      runAction(getNextAction(action.nodeId), data);
+      runAction(getNextAction(`confirmButton:${action.nodeId}`), data);
     },
     reject: resetConfirmState,
   });

@@ -1,3 +1,9 @@
+import {
+  createChildReferId,
+  graphPageNodes,
+  isHandleTypeAllowed,
+  type GraphHandles,
+} from '@neural/core/graph/actions';
 import { generateId } from '@neural/core/utils/uuid';
 import { containerSubTypes, nodeTypes } from '@neural/data/const';
 import type {
@@ -42,6 +48,29 @@ export function buildGraphData(source: GraphSource): { nodes: GraphNode[]; edges
   // 已有边的 source => target 组合，避免同一关系重复绘线
   const edgeKeySet = new Set<string>();
 
+  // 页面节点的句柄配置：页面 → 容器的结构引用按其右句柄限制
+  const pageHandles = graphPageNodes[nodeTypes.page]?.handles;
+
+  /** 依据容器子类型读取节点配置（句柄 / 子节点） */
+  function getContainerDefinition(subType: string) {
+    return graphPageNodes[subType];
+  }
+
+  /** 依据实体 id 判断节点种类：数据源为 data，页面为 page，容器取子类型（table / form / tabs ...） */
+  function getReferIdKind(referId: string): string {
+    if (dataSources.some((item) => item.id === referId)) return 'data';
+    if (pages.some((item) => item.id === referId)) return 'page';
+    const container = containers.find((item) => item.id === referId);
+    return container?.subType ?? 'container';
+  }
+
+  /** 依据实体 id 读取句柄配置：页面 / 容器取 graphPageNodes，数据源无配置（不限制） */
+  function getReferIdHandles(referId: string): GraphHandles | undefined {
+    if (pages.some((item) => item.id === referId)) return pageHandles;
+    const container = containers.find((item) => item.id === referId);
+    return container ? getContainerDefinition(container.subType)?.handles : undefined;
+  }
+
   // 表格容器的页面按钮 / 操作按钮 id（按钮也作为节点参与绘图）
   const containerButtonIds = containers
     .filter((container) => container.subType === containerSubTypes.table)
@@ -70,6 +99,17 @@ export function buildGraphData(source: GraphSource): { nodes: GraphNode[]; edges
     return nodeId;
   }
 
+  /** 确保子节点存在（如确认按钮）：referId 由子节点类型与父实体 id 组成，同一父节点下唯一 */
+  function ensureChildNode(ownerReferId: string, childType: string, parentNode: string): string {
+    const referId = createChildReferId(childType, ownerReferId);
+    const exist = nodeIdMap.get(referId);
+    if (exist) return exist;
+    const nodeId = generateId(nodeTypes.node);
+    nodeIdMap.set(referId, nodeId);
+    nodes.push({ nodeId, referId, parentNode });
+    return nodeId;
+  }
+
   /** 建立两条实体之间的引用边；dataLink 表示数据模型引用边（默认不展示），mode 记录获取方式 */
   function connect(
     fromReferId?: string,
@@ -92,13 +132,23 @@ export function buildGraphData(source: GraphSource): { nodes: GraphNode[]; edges
     });
   }
 
-  /** 数据模型引用：source 模式连数据源，reference 模式连被引用实体 */
-  function connectDataModel(originReferId: string, dataModel?: DataModelOptions | null) {
+  /** 数据模型引用：source 模式连数据源，reference 模式连被引用实体；按上下句柄配置校验 */
+  function connectDataModel(
+    originReferId: string,
+    originKind: string,
+    dataModel?: DataModelOptions | null
+  ) {
     if (!dataModel) return;
     const mode =
       dataModel.mode ?? (dataModel.referenceId ? 'reference' : dataModel.sourceId ? 'source' : '');
-    if (mode === 'source') connect(originReferId, dataModel.sourceId, true, mode);
-    else if (mode === 'reference') connect(originReferId, dataModel.referenceId, true, mode);
+    if (mode !== 'source' && mode !== 'reference') return;
+    const targetReferId = mode === 'source' ? dataModel.sourceId : dataModel.referenceId;
+    if (!targetReferId) return;
+
+    const targetKind = getReferIdKind(targetReferId);
+    if (!isHandleTypeAllowed(getReferIdHandles(originReferId)?.top, targetKind)) return;
+    if (!isHandleTypeAllowed(getReferIdHandles(targetReferId)?.top, originKind)) return;
+    connect(originReferId, targetReferId, true, mode);
   }
 
   // 页面：直连其所用布局下的面板容器 + 页面级数据模型引用
@@ -106,26 +156,55 @@ export function buildGraphData(source: GraphSource): { nodes: GraphNode[]; edges
     ensureNode(page.id);
     const layout = layouts.find((item) => item.id === page.layoutId);
     if (layout) {
-      for (const containerId of collectContainerIds(layout)) connect(page.id, containerId);
+      for (const containerId of collectContainerIds(layout)) {
+        const container = containers.find((item) => item.id === containerId);
+        const containerHandles = container
+          ? getContainerDefinition(container.subType)?.handles
+          : undefined;
+        // 页面右句柄允许容器、且容器左句柄允许页面时才建立结构引用
+        const targetKind = getReferIdKind(containerId);
+        if (!isHandleTypeAllowed(pageHandles?.right, targetKind)) continue;
+        if (!isHandleTypeAllowed(containerHandles?.left, 'page')) continue;
+        connect(page.id, containerId);
+      }
     }
-    connectDataModel(page.id, page.props?.dataModel);
+    connectDataModel(page.id, 'page', page.props?.dataModel);
   }
 
-  // 容器：容器级数据模型引用 + tabs 内容页引用
+  // 容器：容器级数据模型引用 + 按句柄配置的结构引用 + 子节点
   for (const container of containers) {
     const containerNodeId = ensureNode(container.id);
-    connectDataModel(container.id, container.props?.dataModel);
+    if (!containerNodeId) continue;
+    const definition = getContainerDefinition(container.subType);
+    const handles = definition?.handles;
+    connectDataModel(container.id, container.subType, container.props?.dataModel);
+
+    // tabs 内容页引用：容器右句柄允许目标类型、且目标左句柄允许 tabs 节点时才建立
     const tabMaps: { referenceId?: string }[] | undefined =
       container.props?.containerModel?.tabMaps;
     if (Array.isArray(tabMaps)) {
-      for (const tab of tabMaps) connect(container.id, tab.referenceId);
+      for (const tab of tabMaps) {
+        if (!tab.referenceId) continue;
+        const targetKind = getReferIdKind(tab.referenceId);
+        if (!isHandleTypeAllowed(handles?.right, targetKind)) continue;
+        if (!isHandleTypeAllowed(getReferIdHandles(tab.referenceId)?.left, container.subType)) {
+          continue;
+        }
+        connect(container.id, tab.referenceId);
+      }
     }
 
-    // 表格容器：页面按钮与操作按钮作为嵌套节点放入容器内
+    // 表格容器：页面按钮与操作按钮作为嵌套节点放入容器内（保持现有逻辑）
     if (container.subType === containerSubTypes.table) {
       const containerModel = container.props?.containerModel ?? {};
       const buttons = [...(containerModel.tableBtns ?? []), ...(containerModel.actionBtns ?? [])];
       for (const button of buttons) ensureNode(button?.id, containerNodeId);
+      continue;
+    }
+
+    // 其他容器：按 childrenNode 配置生成子节点（如表单容器的确认按钮）
+    for (const child of definition?.childrenNode ?? []) {
+      ensureChildNode(container.id, child.type, containerNodeId);
     }
   }
 

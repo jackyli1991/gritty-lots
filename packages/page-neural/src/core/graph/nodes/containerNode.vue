@@ -4,7 +4,8 @@
   import type { GraphEntity, GraphNodeData } from '@neural/types';
   import { computed } from 'vue';
 
-  import { BUTTON_GAP, DEFAULT_ICON, TYPE_THEME } from '../config';
+  import { graphPageNodes } from '../actions';
+  import { BUTTON_GAP } from '../config';
   import BaseNode from './baseNode.vue';
 
   defineOptions({ name: 'GraphContainerNode' });
@@ -18,6 +19,9 @@
   const entity = computed<GraphEntity | undefined>(() =>
     graphStore.getGraphEntity(props.data.referId)
   );
+
+  // 容器子类型对应的句柄配置
+  const handles = computed(() => graphPageNodes[entity.value?.subType ?? '']?.handles);
 
   // 嵌套的按钮子节点数量：表格容器的按钮排列在容器卡片右侧
   const childButtonCount = computed(
@@ -35,7 +39,7 @@
     if (!childButtonCount.value) return {};
     return {
       width: '300px',
-      height: `${Math.max(104, childButtonCount.value * BUTTON_GAP)}px`,
+      height: `${Math.max(60, childButtonCount.value * BUTTON_GAP)}px`,
     };
   });
 </script>
@@ -55,8 +59,9 @@
       :referenced="data.referenced"
       :connected="data.connected"
       :selected="data.selected"
-      :icon="DEFAULT_ICON.container"
-      :theme="TYPE_THEME.container"
+      :icon="entity.icon"
+      :theme="entity.theme"
+      :handles="handles"
     />
   </div>
 </template>

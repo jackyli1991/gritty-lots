@@ -1,5 +1,12 @@
-import { getGraphAction, type GraphActionType } from '@neural/core/graph/actions';
+import {
+  createChildReferId,
+  getGraphAction,
+  graphPageNodes,
+  isConfirmButtonReferId,
+  type GraphActionType,
+} from '@neural/core/graph/actions';
 import { buildGraphData } from '@neural/core/graph/buildGraph';
+import { getNodeIcon, getNodeTheme } from '@neural/core/graph/config';
 import { createActionModelFunc } from '@neural/core/graph/forms';
 import { generateId } from '@neural/core/utils/uuid';
 import {
@@ -34,6 +41,8 @@ export const useGraphStore = defineStore('page-neural-graph', {
             name: action.label,
             type: nodeTypes.action,
             typeLabel: nodeTypeNames.action,
+            icon: action.icon,
+            theme: getNodeTheme(nodeTypes.action),
             subTypeLabel: action.description,
             description: '',
           };
@@ -41,15 +50,33 @@ export const useGraphStore = defineStore('page-neural-graph', {
 
         const { pages, layouts, containers, dataSources } = usePageNeuralStore();
 
+        // 动作节点内的确认按钮：由动作节点 / 容器按 childrenNode 配置生成的子节点
+        if (isConfirmButtonReferId(referId)) {
+          return {
+            id: referId,
+            name: '确认',
+            type: nodeTypes.button,
+            typeLabel: nodeTypeNames.button,
+            icon: getNodeIcon(nodeTypes.button),
+            theme: getNodeTheme(nodeTypes.button),
+            subType: 'confirmButton',
+            subTypeLabel: '',
+            description: '',
+          };
+        }
+
         // 页面：附带所关联布局的信息（方向 / 面板数量）
         const page = pages.find((item) => item.id === referId);
         if (page) {
           const layout = layouts.find((item) => item.id === page.layoutId);
+          const pageDefinition = graphPageNodes[nodeTypes.page];
           return {
             id: page.id,
             name: page.name || nodeTypeNames.page,
             type: nodeTypes.page,
             typeLabel: nodeTypeNames.page,
+            icon: pageDefinition?.icon ?? getNodeIcon(nodeTypes.page),
+            theme: pageDefinition?.theme ?? getNodeTheme(nodeTypes.page),
             subTypeLabel: layout ? (layout.layout === 'horizontal' ? '水平布局' : '垂直布局') : '',
             description: [layout ? `${layout.children.length} 个面板` : '', page.description]
               .filter(Boolean)
@@ -61,6 +88,7 @@ export const useGraphStore = defineStore('page-neural-graph', {
         const container = containers.find((item) => item.id === referId);
         if (container) {
           // 容器类型名称展示在 typeLabel，subTypeLabel 按类型展示统计信息
+          const containerDefinition = graphPageNodes[container.subType];
           const typeLabel =
             containerSubTypeNames[container.subType as keyof typeof containerSubTypeNames] ??
             container.subType;
@@ -91,6 +119,9 @@ export const useGraphStore = defineStore('page-neural-graph', {
             name: container.name || nodeTypeNames.container,
             type: nodeTypes.container,
             typeLabel,
+            icon: containerDefinition?.icon ?? getNodeIcon(nodeTypes.container),
+            theme: containerDefinition?.theme ?? getNodeTheme(nodeTypes.container),
+            subType: container.subType,
             subTypeLabel,
             description: container.children.length ? `${container.children.length} 个子容器` : '',
           };
@@ -111,6 +142,8 @@ export const useGraphStore = defineStore('page-neural-graph', {
               name: button.content || nodeTypeNames.button,
               type: nodeTypes.button,
               typeLabel: nodeTypeNames.button,
+              icon: button.icon ?? getNodeIcon(nodeTypes.button),
+              theme: getNodeTheme(nodeTypes.button),
               subTypeLabel: '',
               description: c.name || nodeTypeNames.container,
               button,
@@ -126,6 +159,8 @@ export const useGraphStore = defineStore('page-neural-graph', {
             name: dataSource.name || nodeTypeNames.data,
             type: nodeTypes.data,
             typeLabel: nodeTypeNames.data,
+            icon: getNodeIcon(nodeTypes.data),
+            theme: getNodeTheme(nodeTypes.data),
             subTypeLabel: dataSource.type.toUpperCase(),
             description: dataSource.url || dataSource.json || '',
           };
@@ -202,7 +237,7 @@ export const useGraphStore = defineStore('page-neural-graph', {
       pageNeuralStore.edges = [...edges, ...retainedEdges];
     },
     /**
-     * 为节点连接动作：追加动作节点与连线（随节点 / 边数据一起持久化）
+     * 为节点连接动作：追加动作节点（按 childrenNode 配置附带子节点）与连线（随节点 / 边数据一起持久化）
      * @param sourceNodeId 动作连接的来源节点（按钮节点）
      * @param actionType 动作类型
      * @returns 新建动作节点的 nodeId，已存在相同动作时返回 undefined
@@ -234,6 +269,16 @@ export const useGraphStore = defineStore('page-neural-graph', {
         source: sourceNodeId,
         target: nodeId,
       });
+
+      // 按动作配置的 childrenNode 生成子节点（如窗口类动作的确认按钮），与动作节点呈父子绑定
+      for (const child of getGraphAction(actionType)?.childrenNode ?? []) {
+        pageNeuralStore.nodes.push({
+          nodeId: generateId(nodeTypes.node),
+          referId: createChildReferId(child.type, nodeId),
+          parentNode: nodeId,
+        });
+      }
+
       return nodeId;
     },
     /**
@@ -242,9 +287,23 @@ export const useGraphStore = defineStore('page-neural-graph', {
      */
     removeGraphNode(nodeId: string) {
       const pageNeuralStore = usePageNeuralStore();
-      pageNeuralStore.nodes = pageNeuralStore.nodes.filter((node) => node.nodeId !== nodeId);
+
+      // 收集待删除节点：目标节点及其全部子节点（多层嵌套）
+      const removedIds = new Set<string>([nodeId]);
+      let hasNewChild = true;
+      while (hasNewChild) {
+        hasNewChild = false;
+        for (const node of pageNeuralStore.nodes) {
+          if (!node.parentNode || !removedIds.has(node.parentNode)) continue;
+          if (removedIds.has(node.nodeId)) continue;
+          removedIds.add(node.nodeId);
+          hasNewChild = true;
+        }
+      }
+
+      pageNeuralStore.nodes = pageNeuralStore.nodes.filter((node) => !removedIds.has(node.nodeId));
       pageNeuralStore.edges = pageNeuralStore.edges.filter(
-        (edge) => edge.source !== nodeId && edge.target !== nodeId
+        (edge) => !removedIds.has(edge.source) && !removedIds.has(edge.target)
       );
     },
   },

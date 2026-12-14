@@ -1,7 +1,7 @@
-import type { GraphEntityType } from '@neural/types';
+import type { GraphEntityType, GraphNodeTheme } from '@neural/types';
 
 /** 节点主题色：对应 PrimeVue 调色板名称 */
-export type NodeTheme = 'emerald' | 'yellow' | 'rose';
+export type NodeTheme = GraphNodeTheme;
 /** 节点色调：主题色 + 未连接的灰色 */
 export type NodeTone = NodeTheme | 'zinc';
 
@@ -20,6 +20,10 @@ export const BUTTON_GAP = 50;
 /** 动作节点在所属按钮节点右侧的偏移，多个动作向下错开 */
 export const ACTION_OFFSET_X = 170;
 export const ACTION_GAP_Y = 32;
+
+/** 动作节点内的确认按钮子节点在父节点内的坐标：显示在动作节点卡片右侧 */
+export const ACTION_CONFIRM_OFFSET_X = 240;
+export const ACTION_CONFIRM_OFFSET_Y = 8;
 
 // 可选动作小窗口
 export const POP_GAP = 12;
@@ -43,6 +47,16 @@ export const DEFAULT_ICON: Partial<Record<GraphEntityType, string>> = {
   data: 'Database',
   action: 'Zap',
 };
+
+/** 节点类型默认图标：节点配置缺省时使用 */
+export function getNodeIcon(type: GraphEntityType): string {
+  return DEFAULT_ICON[type] ?? 'Box';
+}
+
+/** 节点类型默认主题色：节点配置缺省时使用 */
+export function getNodeTheme(type: GraphEntityType): NodeTheme {
+  return TYPE_THEME[type] ?? 'emerald';
+}
 
 /** 节点主题样式：边框 / 图标 / 光晕 / 选中环 / Tag severity，供节点与属性弹窗共用 */
 export const TONE_CLASSES = {

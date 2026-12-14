@@ -1,6 +1,9 @@
 import type { DataModelMode } from './dataModel';
 import type { ActionButton } from './table';
 
+/** 节点主题色：对应 PrimeVue 调色板名称 */
+export type GraphNodeTheme = 'emerald' | 'yellow' | 'rose';
+
 /** 图节点关联的实体类型 */
 export type GraphEntityType =
   | 'page'
@@ -45,6 +48,9 @@ export interface GraphEntity {
   name: string;
   type: GraphEntityType;
   typeLabel: string; // 类型名称（页面 / 布局 / 容器 / 数据源）
+  icon: string; // 节点图标（来自 graphPageNodes 配置，缺省取节点类型默认图标）
+  theme: GraphNodeTheme; // 节点主题色（来自 graphPageNodes 配置，缺省取节点类型默认主题）
+  subType?: string; // 原始子类型（容器 subType / 数据源 type 等），用于读取节点配置
   subTypeLabel: string; // 子类型名称（容器类型 / 布局方向 / 数据源类型），无则为空串
   description: string; // 补充说明（页面描述 / 面板数量 / url | json）
   button?: ActionButton; // 按钮节点的原始配置（仅 button 类型使用）

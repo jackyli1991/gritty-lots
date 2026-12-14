@@ -2,13 +2,20 @@
   import { NeuralIcon } from '@neural/components';
   import { computed, ref } from 'vue';
 
-  import { graphActionGroups, graphActions, type GraphActionType } from './index';
+  import {
+    graphActionGroups,
+    graphActions,
+    isActionAvailableFrom,
+    type GraphActionType,
+  } from './index';
 
   defineOptions({ name: 'GraphActionsPanel' });
 
-  defineProps<{
+  const props = defineProps<{
     visible: boolean;
     position: { left: number; top: number };
+    /** 发起动作的节点种类：仅展示左句柄允许该类型的动作 */
+    sourceKind?: string;
   }>();
   const emit = defineEmits<{
     'update:visible': [value: boolean];
@@ -18,12 +25,16 @@
   // 根节点：供父组件读取实际尺寸以修正贴边 / 翻转定位
   const rootEl = ref<HTMLElement | null>(null);
 
-  // 按分类分组展示可选动作
+  // 按分类分组展示可选动作：左句柄不匹配当前节点类型的动作不展示，空分组隐藏
   const groupedActions = computed(() =>
-    graphActionGroups.map((group) => ({
-      ...group,
-      actions: graphActions.filter((action) => action.group === group.type),
-    }))
+    graphActionGroups
+      .map((group) => ({
+        ...group,
+        actions: graphActions.filter(
+          (action) => action.group === group.type && isActionAvailableFrom(action, props.sourceKind)
+        ),
+      }))
+      .filter((group) => group.actions.length)
   );
 
   defineExpose({
