@@ -6,6 +6,7 @@
   import { computed } from 'vue';
 
   import { getGraphAction } from '../actions';
+  import { BUTTON_GAP, BUTTON_TOP } from '../config';
   import BaseNode from './baseNode.vue';
 
   defineOptions({ name: 'GraphActionNode' });
@@ -25,13 +26,20 @@
 
   const icon = computed(() => action.value?.icon ?? 'Zap');
 
-  // 嵌套的子节点数量：窗口类动作带确认按钮子节点，需要分组框包住两者
+  // 嵌套的子节点数量：窗口类动作带确认 / 取消按钮子节点，需要分组框包住
   const childCount = computed(
     () => pageNeuralStore.nodes.filter((node) => node.parentNode === props.data.nodeId).length
   );
 
-  // 分组框宽度：覆盖动作节点卡片与右侧的确认按钮
-  const shellStyle = computed(() => (childCount.value ? { width: '300px' } : {}));
+  // 分组框尺寸：宽度覆盖动作节点卡片与右侧子按钮，多个子按钮时高度需容纳纵向排列
+  const shellStyle = computed(() => {
+    if (!childCount.value) return {};
+    const height = BUTTON_TOP + childCount.value * BUTTON_GAP;
+    return {
+      width: '300px',
+      ...(childCount.value > 1 ? { height: `${height}px` } : {}),
+    };
+  });
 
   /** 删除动作节点及其连线 */
   function handleRemove() {
@@ -63,7 +71,7 @@
       <!-- 删除按钮：右上角，鼠标移入节点时显示 -->
       <button
         type="button"
-        class="absolute -top-2 -right-2 flex h-4 w-4 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white text-gray-400 opacity-0 shadow-sm transition-opacity hover:border-(--p-rose-300) hover:text-(--p-rose-500) group-hover:opacity-100 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400"
+        class="absolute -top-2 -right-2 flex h-4 w-4 cursor-pointer items-center justify-center rounded-full border bg-white shadow-sm border-(--p-rose-400) text-(--p-rose-500)"
         aria-label="删除动作"
         @pointerdown.stop
         @click.stop="handleRemove"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import {
+    cancelDrawer,
     closeDrawer,
     confirmDrawer,
     drawerModel,
@@ -66,7 +67,7 @@
           severity="secondary"
           outlined
           size="small"
-          @click="closeDrawer"
+          @click="cancelDrawer"
         />
         <Button
           v-if="showConfirmBtn"

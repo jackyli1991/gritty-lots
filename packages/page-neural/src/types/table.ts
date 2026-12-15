@@ -78,7 +78,7 @@ export interface ActionButton {
   /** 按钮文本 */
   content: string;
   /** 按钮类型 */
-  severity?: 'secondary' | 'success' | 'info' | 'warn' | 'danger' | 'contrast';
+  severity?: 'secondary' | 'success' | 'info' | 'warn' | 'danger' | 'contrast' | 'primary';
   /** 按钮样式 */
   variant?: 'outlined' | 'text' | 'link';
   /** 是否为圆形按钮 */

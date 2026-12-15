@@ -1,6 +1,7 @@
 import type { GraphActionType } from '@neural/types/actions';
 
 import { invokeOpenConfirmAction } from './openConfirm';
+import { invokeOpenDialogAction } from './openDialog';
 import { invokeOpenDrawerAction } from './openDrawer';
 import type { NextAction } from './utils';
 
@@ -10,6 +11,7 @@ export type ActionHandler = (action: NextAction, data?: Record<string, any>) => 
 /** 动作类型 → 执行函数：新增动作在此登记，由 runAction 统一分发 */
 const actionHandlers: Partial<Record<GraphActionType, ActionHandler>> = {
   openDrawer: invokeOpenDrawerAction,
+  openDialog: invokeOpenDialogAction,
   openConfirm: invokeOpenConfirmAction,
 };
 

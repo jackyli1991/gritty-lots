@@ -8,8 +8,7 @@
   import Tag from 'primevue/tag';
   import { computed } from 'vue';
 
-  import { getGraphAction } from './actions';
-  import { DEFAULT_ICON, TONE_CLASSES, TYPE_THEME, type NodeTheme } from './config';
+  import { TONE_CLASSES, type NodeTheme } from './config';
 
   defineOptions({ name: 'NodeAttrsPopup' });
 
@@ -26,16 +25,11 @@
 
   const pageNeuralStore = usePageNeuralStore();
 
-  const theme = computed<NodeTheme>(() => TYPE_THEME[props.entity?.type ?? 'page'] ?? 'emerald');
+  // 主题色与图标：实体展示信息已按 graphPageNodes / graphActions 配置解析
+  const theme = computed<NodeTheme>(() => props.entity?.theme ?? 'emerald');
   const tone = computed(() => TONE_CLASSES[theme.value]);
 
-  const icon = computed(() => {
-    const entity = props.entity;
-    if (!entity) return DEFAULT_ICON.page;
-    if (entity.type === 'button') return entity.button?.icon || DEFAULT_ICON.button;
-    if (entity.type === 'action') return getGraphAction(entity.id)?.icon || DEFAULT_ICON.action;
-    return DEFAULT_ICON[entity.type];
-  });
+  const icon = computed(() => props.entity?.icon ?? 'Box');
 
   // 节点表单配置, 仅展示动作节点的属性
   const nodeFormConfig = computed<FormOptions | null>(() => {

@@ -1,3 +1,4 @@
+import { nodeTypes } from '@neural/data/const';
 import { ref } from 'vue';
 
 import { runAction } from './run';
@@ -55,7 +56,15 @@ export function resetDrawer() {
 export function confirmDrawer() {
   const action = currentAction;
   const data = currentData;
-  if (action) runAction(getNextAction(action.nodeId), data);
+  if (action) runAction(getNextAction(`${nodeTypes.confirmButton}:${action.targetId}`), data);
+}
+
+/** 取消抽屉：关闭抽屉后继续执行取消按钮连接的下一步动作 */
+export function cancelDrawer() {
+  const action = currentAction;
+  const data = currentData;
+  closeDrawer();
+  if (action) runAction(getNextAction(`${nodeTypes.cancelButton}:${action.targetId}`), data);
 }
 
 /**

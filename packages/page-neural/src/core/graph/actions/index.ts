@@ -1,8 +1,8 @@
 import { containerSubTypes, nodeTypes } from '@neural/data/const';
 import type { GraphNodeTheme } from '@neural/types';
 import { type GraphActionType } from '@neural/types/actions';
-
-export { type GraphActionType };
+import type { GraphEntityType } from '@neural/types/graph';
+import type { ActionButton } from '@neural/types/table';
 
 /** 动作分类 */
 export type GraphActionGroupType = 'window' | 'http' | 'table';
@@ -13,25 +13,8 @@ export interface GraphActionGroup {
   label: string;
 }
 
-/** 确认按钮子节点类型：由 childrenNode 配置生成 */
-export const confirmButtonType = 'confirmButton';
-
-/** 节点种类：用于句柄连接类型匹配（容器使用子类型，句柄配置中的 container 可匹配任意容器子类型，动作节点使用动作类型） */
-export type GraphNodeKind =
-  | 'page'
-  | 'container'
-  | 'table'
-  | 'form'
-  | 'tabs'
-  | 'normal'
-  | 'drawer'
-  | 'button'
-  | 'data'
-  | 'confirmButton'
-  | GraphActionType;
-
 /** 句柄配置：true 显示且不限类型；数组仅允许连接数组内的节点类型；false / 缺省隐藏 */
-export type GraphHandle = boolean | GraphNodeKind[];
+export type GraphHandle = boolean | GraphEntityType[];
 
 /** 节点四向句柄配置：left / right 为结构引用，top / bottom 为数据模型引用 */
 export interface GraphHandles {
@@ -45,6 +28,8 @@ export interface GraphHandles {
 export interface GraphChildNode {
   label: string;
   type: string;
+  /** 按钮属性：仅按钮类子节点使用，透传给 PrimeVue Button */
+  button?: Partial<ActionButton>;
 }
 
 /** 节点通用配置：页面 / 容器 / 动作共用 */
@@ -56,6 +41,14 @@ export interface GraphNodeDefinition {
   childrenNode?: GraphChildNode[];
 }
 
+/** 动作定义：节点展示信息 + 句柄配置 + 子节点配置 */
+export interface GraphAction extends GraphNodeDefinition {
+  type: GraphActionType;
+  group: GraphActionGroupType;
+  severity: 'secondary' | 'success' | 'info' | 'warn' | 'danger' | 'contrast';
+  description: string;
+}
+
 /** 可选动作分类列表 */
 export const graphActionGroups: GraphActionGroup[] = [
   { type: 'window', label: '开启窗口' },
@@ -63,16 +56,16 @@ export const graphActionGroups: GraphActionGroup[] = [
   { type: 'table', label: '表格操作' },
 ];
 
-/** 页面 / 容器节点配置：键为页面类型或容器子类型 */
+/** 节点配置：键为页面类型、容器子类型、按钮 / 数据源节点类型 */
 export const graphPageNodes: Record<string, GraphNodeDefinition> = {
   [nodeTypes.page]: {
     label: '页面',
     icon: 'FileText',
     theme: 'emerald',
     handles: {
-      left: ['container', 'tabs'],
+      left: [nodeTypes.container, nodeTypes.tabs],
       top: true,
-      right: ['container'], // 右句柄，页面连接容器
+      right: [nodeTypes.container], // 右句柄，页面连接容器
       bottom: false,
     },
   },
@@ -81,7 +74,7 @@ export const graphPageNodes: Record<string, GraphNodeDefinition> = {
     icon: 'Box',
     theme: 'emerald',
     handles: {
-      left: ['page'],
+      left: [nodeTypes.page],
       top: true,
       right: false,
       bottom: false,
@@ -93,7 +86,7 @@ export const graphPageNodes: Record<string, GraphNodeDefinition> = {
     icon: 'Box',
     theme: 'emerald',
     handles: {
-      left: ['page'],
+      left: [nodeTypes.page],
       top: true,
       right: false,
       bottom: false,
@@ -101,7 +94,10 @@ export const graphPageNodes: Record<string, GraphNodeDefinition> = {
     childrenNode: [
       {
         label: '确认',
-        type: confirmButtonType,
+        type: nodeTypes.confirmButton,
+        button: {
+          severity: 'primary',
+        },
       },
     ], // 子节点类型
   },
@@ -110,22 +106,24 @@ export const graphPageNodes: Record<string, GraphNodeDefinition> = {
     icon: 'Tabs',
     theme: 'emerald',
     handles: {
-      left: ['page'],
+      left: [nodeTypes.page],
       top: true,
-      right: ['page', 'container'], // 右句柄，tabs 内容引用的页面 / 容器
+      right: [nodeTypes.page, nodeTypes.container], // 右句柄，tabs 内容引用的页面 / 容器
       bottom: false,
     },
     childrenNode: [], // 取实际配置的tab项
   },
+  [nodeTypes.button]: {
+    label: '按钮',
+    icon: 'MousePointerClick',
+    theme: 'emerald',
+  },
+  [nodeTypes.data]: {
+    label: '数据源',
+    icon: 'Database',
+    theme: 'rose',
+  },
 };
-
-/** 动作定义：节点展示信息 + 句柄配置 + 子节点配置 */
-export interface GraphAction extends GraphNodeDefinition {
-  type: GraphActionType;
-  group: GraphActionGroupType;
-  severity: 'secondary' | 'success' | 'info' | 'warn' | 'danger' | 'contrast';
-  description: string;
-}
 
 /** 可选动作列表：点击即可为选中按钮节点建立连接 */
 export const graphActions: GraphAction[] = [
@@ -134,18 +132,30 @@ export const graphActions: GraphAction[] = [
     group: 'window',
     label: '抽屉',
     icon: 'PanelRight',
+    theme: 'yellow',
     severity: 'success',
     description: '执行时从侧边滑出抽屉',
     handles: {
-      left: ['button', 'confirmButton'], // 左句柄，上一个连接点的类型
-      right: ['page'], // 右句柄，下一个连接点的类型
+      left: [nodeTypes.button, nodeTypes.confirmButton, nodeTypes.cancelButton], // 左句柄，上一个连接点的类型
+      right: [nodeTypes.page], // 右句柄，下一个连接点的类型
       top: true,
       bottom: false,
     },
     childrenNode: [
       {
         label: '确认',
-        type: confirmButtonType,
+        type: nodeTypes.confirmButton,
+        button: {
+          severity: 'primary',
+        },
+      },
+      {
+        label: '取消',
+        type: nodeTypes.cancelButton,
+        button: {
+          severity: 'secondary',
+          variant: 'outlined',
+        },
       },
     ], // 子节点类型
   },
@@ -154,18 +164,30 @@ export const graphActions: GraphAction[] = [
     group: 'window',
     label: '弹窗',
     icon: 'AppWindow',
+    theme: 'yellow',
     severity: 'info',
     description: '执行时弹出对话框',
     handles: {
-      left: ['button', 'confirmButton'],
-      right: ['page'],
+      left: [nodeTypes.button, nodeTypes.confirmButton, nodeTypes.cancelButton],
+      right: [nodeTypes.page],
       top: true,
       bottom: false,
     },
     childrenNode: [
       {
         label: '确认',
-        type: confirmButtonType,
+        type: nodeTypes.confirmButton,
+        button: {
+          severity: 'primary',
+        },
+      },
+      {
+        label: '取消',
+        type: nodeTypes.cancelButton,
+        button: {
+          severity: 'secondary',
+          variant: 'outlined',
+        },
       },
     ],
   },
@@ -174,18 +196,30 @@ export const graphActions: GraphAction[] = [
     group: 'window',
     label: '确认框',
     icon: 'CircleHelp',
+    theme: 'yellow',
     severity: 'warn',
     description: '执行前弹出二次确认',
     handles: {
-      left: ['button', 'confirmButton'],
-      right: ['page'],
+      left: [nodeTypes.button, nodeTypes.confirmButton, nodeTypes.cancelButton],
+      right: [nodeTypes.page],
       top: true,
       bottom: false,
     },
     childrenNode: [
       {
         label: '确认',
-        type: confirmButtonType,
+        type: nodeTypes.confirmButton,
+        button: {
+          severity: 'primary',
+        },
+      },
+      {
+        label: '取消',
+        type: nodeTypes.cancelButton,
+        button: {
+          severity: 'secondary',
+          variant: 'outlined',
+        },
       },
     ], // 子节点类型
   },
@@ -194,18 +228,29 @@ export const graphActions: GraphAction[] = [
     group: 'http',
     label: '发送请求',
     icon: 'Send',
+    theme: 'yellow',
     severity: 'info',
     description: '按配置发起 HTTP 请求',
     handles: {
-      left: ['button', 'confirmButton'],
-      right: ['page'],
+      left: [nodeTypes.button, nodeTypes.confirmButton, nodeTypes.cancelButton],
+      right: [nodeTypes.page],
       top: true,
       bottom: false,
     },
     childrenNode: [
       {
-        label: '确认',
-        type: confirmButtonType,
+        label: '请求成功',
+        type: nodeTypes.confirmButton,
+        button: {
+          severity: 'primary',
+        },
+      },
+      {
+        label: '请求失败',
+        type: nodeTypes.cancelButton,
+        button: {
+          severity: 'danger',
+        },
       },
     ], // 子节点类型
   },
@@ -214,6 +259,7 @@ export const graphActions: GraphAction[] = [
     group: 'table',
     label: '刷新表格',
     icon: 'RefreshCw',
+    theme: 'yellow',
     severity: 'secondary',
     description: '重新加载表格数据',
   },
@@ -222,6 +268,7 @@ export const graphActions: GraphAction[] = [
     group: 'table',
     label: '导出数据',
     icon: 'Download',
+    theme: 'yellow',
     severity: 'secondary',
     description: '导出当前表格数据',
   },
@@ -230,6 +277,12 @@ export const graphActions: GraphAction[] = [
 /** 按类型获取动作定义 */
 export function getGraphAction(type?: string): GraphAction | undefined {
   return graphActions.find((item) => item.type === type);
+}
+
+/** 节点配置：动作节点按动作类型取 graphActions，其余节点按页面类型 / 容器子类型 / 节点类型取 graphPageNodes */
+export function getNodeDefinition(kind?: string): GraphNodeDefinition | undefined {
+  if (!kind) return undefined;
+  return getGraphAction(kind) ?? graphPageNodes[kind];
 }
 
 /** 句柄是否显示：true 或非空数组时显示 */
@@ -268,7 +321,11 @@ export function getChildNodeType(referId: string): string | undefined {
   return index > 0 ? referId.slice(0, index) : undefined;
 }
 
-/** 是否为确认按钮子节点 */
-export function isConfirmButtonReferId(referId: string): boolean {
-  return getChildNodeType(referId) === confirmButtonType;
+/** 动作子按钮类型：确认 / 取消，均可继续追加后续动作 */
+const actionChildButtonTypes: string[] = [nodeTypes.confirmButton, nodeTypes.cancelButton];
+
+/** 是否为动作子按钮节点（确认 / 取消） */
+export function isActionChildButtonReferId(referId: string): boolean {
+  const childType = getChildNodeType(referId);
+  return !!childType && actionChildButtonTypes.includes(childType);
 }

@@ -1,13 +1,9 @@
 <script setup lang="ts">
   import { NeuralIcon } from '@neural/components';
+  import type { GraphActionType } from '@neural/types/actions';
   import { computed, ref } from 'vue';
 
-  import {
-    graphActionGroups,
-    graphActions,
-    isActionAvailableFrom,
-    type GraphActionType,
-  } from './index';
+  import { graphActionGroups, graphActions, isActionAvailableFrom } from './index';
 
   defineOptions({ name: 'GraphActionsPanel' });
 

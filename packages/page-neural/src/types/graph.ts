@@ -14,7 +14,9 @@ export type GraphEntityType =
   | 'layout'
   | 'column'
   | 'edge'
-  | 'node';
+  | 'node'
+  | 'confirmButton'
+  | 'cancelButton';
 
 /** 图节点：仅保存节点自身 id 与关联实体 id */
 export interface GraphNode {
@@ -53,5 +55,5 @@ export interface GraphEntity {
   subType?: string; // 原始子类型（容器 subType / 数据源 type 等），用于读取节点配置
   subTypeLabel: string; // 子类型名称（容器类型 / 布局方向 / 数据源类型），无则为空串
   description: string; // 补充说明（页面描述 / 面板数量 / url | json）
-  button?: ActionButton; // 按钮节点的原始配置（仅 button 类型使用）
+  button?: Partial<ActionButton>; // 按钮节点的配置（仅 button 类型使用）
 }

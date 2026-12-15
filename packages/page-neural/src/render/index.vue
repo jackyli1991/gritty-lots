@@ -13,6 +13,7 @@
   import { computed, onMounted, watch } from 'vue';
 
   import ActionConfirmDialog from './modals/confirmDialog.vue';
+  import ActionDialog from './modals/dialog.vue';
   import ActionDrawer from './modals/drawer.vue';
   import PageRender from './page/index.vue';
 
@@ -71,8 +72,9 @@
 <template>
   <div class="p-neural-render w-full h-full relative">
     <PageRender v-if="renderPageId" :id="renderPageId" />
-    <!-- 动作确认框 / 抽屉：动作模块在组件外执行，需随渲染层常驻挂载 -->
+    <!-- 动作确认框 / 抽屉 / 弹窗：动作模块在组件外执行，需随渲染层常驻挂载 -->
     <ActionConfirmDialog />
     <ActionDrawer />
+    <ActionDialog />
   </div>
 </template>

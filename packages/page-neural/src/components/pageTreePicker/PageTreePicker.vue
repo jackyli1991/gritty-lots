@@ -298,7 +298,9 @@
         <span :class="node.selectable === false ? 'text-gray-400 dark:text-gray-500' : ''">
           {{ node.label }}
         </span>
-        <Tag severity="secondary">{{ nodeTypeNames[node.type as NodeType] ?? node.type }}</Tag>
+        <Tag severity="secondary">{{
+          nodeTypeNames[node.type as keyof typeof nodeTypeNames] ?? node.type
+        }}</Tag>
         <Tag v-if="selectedPageId === node.id" severity="warn">当前页</Tag>
         <Tag v-if="selectedContainerId === node.id" severity="info">当前容器</Tag>
       </div>

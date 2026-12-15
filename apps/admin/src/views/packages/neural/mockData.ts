@@ -195,12 +195,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -233,12 +251,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -288,9 +324,24 @@ export const initialContainers: Container[] = [
         currentPageReportTemplate: [],
         tabMaps: [
           { tabKey: 3, referenceId: '', badgeType: 'danger', icon: 'Wrench' },
-          { tabKey: 2, referenceId: 'page-6MK8CDNpxb3x', badgeType: 'warn', icon: 'HeartMinus' },
-          { tabKey: 1, referenceId: 'page-Y2AjZARtu6uX', badgeType: 'success', icon: 'Activity' },
-          { tabKey: 0, referenceId: 'page-Y2AjZARtu6uX', badgeType: 'info', icon: 'ListTree' },
+          {
+            tabKey: 2,
+            referenceId: 'page-6MK8CDNpxb3x',
+            badgeType: 'warn',
+            icon: 'HeartMinus',
+          },
+          {
+            tabKey: 1,
+            referenceId: 'page-Y2AjZARtu6uX',
+            badgeType: 'success',
+            icon: 'Activity',
+          },
+          {
+            tabKey: 0,
+            referenceId: 'page-Y2AjZARtu6uX',
+            badgeType: 'info',
+            icon: 'ListTree',
+          },
         ],
         nameField: ['name'],
         numField: ['num'],
@@ -307,12 +358,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -345,12 +414,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -552,12 +639,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -590,12 +695,30 @@ export const initialContainers: Container[] = [
     props: {
       boxModel: {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
-        border: { top: 0, right: 0, bottom: 0, left: 0, style: 'solid', color: '' },
+        border: {
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          style: 'solid',
+          color: '',
+        },
         padding: { top: 0, right: 0, bottom: 0, left: 0 },
         width: 100,
         height: 100,
-        borderRadius: { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 },
-        units: { margin: 'px', border: 'px', padding: 'px', width: '%', height: '%' },
+        borderRadius: {
+          topLeft: 0,
+          topRight: 0,
+          bottomRight: 0,
+          bottomLeft: 0,
+        },
+        units: {
+          margin: 'px',
+          border: 'px',
+          padding: 'px',
+          width: '%',
+          height: '%',
+        },
       },
       backgroundModel: {
         backgroundColor: '#fff',
@@ -762,124 +885,7 @@ export const initialDataSources: DataSource[] = [
 ];
 
 // 节点
-export const initialNodes: GraphNode[] = [
-  { nodeId: 'node-yb-QeS4kylvn', referId: 'page-3POxwuiQjnZr' },
-  { nodeId: 'node-ppzNc5cBe0GM', referId: 'container-Nv5tFasd7Q67' },
-  { nodeId: 'node--r95EbPcGWCt', referId: 'data-zfrtJ-HHelzL' },
-  { nodeId: 'node-JeraZrdICscY', referId: 'page-Y2AjZARtu6uX' },
-  { nodeId: 'node-qlpfIBA3JG1l', referId: 'container-7q3cGbPIIEaV' },
-  { nodeId: 'node-T0XF9BwaYCyJ', referId: 'container-WOaSHlKwmkL-' },
-  { nodeId: 'node-gNbvYeqc_kJv', referId: 'page-6MK8CDNpxb3x' },
-  { nodeId: 'node-ztqdMsCJxAFa', referId: 'container-l50lG6YIPAAY' },
-  { nodeId: 'node-xjiuunuk48la', referId: 'container-o9TFXqQVqcVV' },
-  { nodeId: 'node-Ft9eAY_UrFAR', referId: 'container-EBZO4Iqf3pqj' },
-  {
-    nodeId: 'node-ZFM7_klhqsvb',
-    referId: 'confirmButton:container-7q3cGbPIIEaV',
-    parentNode: 'node-qlpfIBA3JG1l',
-  },
-  { nodeId: 'node-v9WRDUNzOFxS', referId: 'button-HGyuwXj2u__e', parentNode: 'node-T0XF9BwaYCyJ' },
-  { nodeId: 'node-xwN9ImkD-vur', referId: 'button-aBDNVsB-Zbpq', parentNode: 'node-T0XF9BwaYCyJ' },
-  { nodeId: 'node-StCiQZ-Mi24Y', referId: 'button-TrIpKmsO8b2u', parentNode: 'node-T0XF9BwaYCyJ' },
-  { nodeId: 'node-VYRcRUlzLWSC', referId: 'button-V9SlkwaUqWKt', parentNode: 'node-T0XF9BwaYCyJ' },
-  { nodeId: 'node-fusThrmTkeO4', referId: 'button-KxjhjMd1lBUp', parentNode: 'node-T0XF9BwaYCyJ' },
-  { nodeId: 'node-IqFhazsgUBm4', referId: 'button-rKEwjQeNSR8e', parentNode: 'node-T0XF9BwaYCyJ' },
-  {
-    nodeId: 'node-I54CB7Xu3Pbw',
-    referId: 'confirmButton:container-l50lG6YIPAAY',
-    parentNode: 'node-ztqdMsCJxAFa',
-  },
-  { nodeId: 'node-veD0iu_ietvC', referId: 'data-cJp9kmq7MIU2' },
-  { nodeId: 'node-jwbRmRMWWXyu', referId: 'button-Y4LxYmhsPCPC', parentNode: 'node-xjiuunuk48la' },
-  { nodeId: 'node-TwDkkgpcp_7A', referId: 'button-P5pLd_5FPitf', parentNode: 'node-xjiuunuk48la' },
-  { nodeId: 'node-4scVCvJGmvB_', referId: 'data-793ee1e54167' },
-  { nodeId: 'node-dcdmMhCd-PDA', referId: 'data-dd9b41dc5d98' },
-  { nodeId: 'node-iOjHJZ5A4_JB', referId: 'data-dcd6e8d210244' },
-  { nodeId: 'node-3Yq_K2cOYyIK', referId: 'data-9jPzYAaACSMx' },
-  {
-    nodeId: 'node-wafOJyT-5ZtU',
-    referId: 'refreshTable',
-    parentNode: 'node-ztqdMsCJxAFa',
-    data: {},
-  },
-  {
-    nodeId: 'node-NsbxSgIUeZE4',
-    referId: 'openDrawer',
-    parentNode: 'node-T0XF9BwaYCyJ',
-    data: {
-      header: '',
-      subHeader: '',
-      position: 'right',
-      showCloseIcon: true,
-      closeBtnText: '关闭',
-      showConfirmBtn: true,
-      confirmBtnText: '确认',
-      class: '',
-    },
-  },
-  {
-    nodeId: 'node-myWNnrHf0nZw',
-    referId: 'confirmButton:node-NsbxSgIUeZE4',
-    parentNode: 'node-NsbxSgIUeZE4',
-  },
-  {
-    nodeId: 'node-XXvfPyTW4wC9',
-    referId: 'openConfirm',
-    parentNode: 'node-NsbxSgIUeZE4',
-    data: {
-      header: '',
-      message: '123',
-      position: 'center',
-      rejectLabel: '关闭',
-      acceptLabel: '确认',
-      class: '',
-    },
-  },
-  {
-    nodeId: 'node-nQ10uUteq5Kk',
-    referId: 'confirmButton:node-XXvfPyTW4wC9',
-    parentNode: 'node-XXvfPyTW4wC9',
-  },
-];
+export const initialNodes: GraphNode[] = [];
 
 // 边
-export const initialEdges: GraphEdge[] = [
-  { id: 'edge-gX2AJZUFVlWu', source: 'node-yb-QeS4kylvn', target: 'node-ppzNc5cBe0GM' },
-  {
-    id: 'edge-yzjp7V4tXTFL',
-    source: 'node-yb-QeS4kylvn',
-    target: 'node--r95EbPcGWCt',
-    dataLink: true,
-    mode: 'source',
-  },
-  { id: 'edge-5OGiJmS6oOiQ', source: 'node-JeraZrdICscY', target: 'node-qlpfIBA3JG1l' },
-  { id: 'edge-wvWzk70O3lVg', source: 'node-JeraZrdICscY', target: 'node-T0XF9BwaYCyJ' },
-  { id: 'edge-dnuiE1VkXLih', source: 'node-gNbvYeqc_kJv', target: 'node-ztqdMsCJxAFa' },
-  { id: 'edge-GgeA84FtPVP5', source: 'node-gNbvYeqc_kJv', target: 'node-xjiuunuk48la' },
-  {
-    id: 'edge-ojQ_Yrj_Lyjf',
-    source: 'node-ppzNc5cBe0GM',
-    target: 'node-yb-QeS4kylvn',
-    dataLink: true,
-    mode: 'reference',
-  },
-  { id: 'edge-gosU_JBii0hL', source: 'node-ppzNc5cBe0GM', target: 'node-gNbvYeqc_kJv' },
-  { id: 'edge-p6GKcLqjU-fO', source: 'node-ppzNc5cBe0GM', target: 'node-JeraZrdICscY' },
-  {
-    id: 'edge-hl831faFSkTR',
-    source: 'node-T0XF9BwaYCyJ',
-    target: 'node--r95EbPcGWCt',
-    dataLink: true,
-    mode: 'source',
-  },
-  {
-    id: 'edge-vpSuGIxYU1uz',
-    source: 'node-xjiuunuk48la',
-    target: 'node-veD0iu_ietvC',
-    dataLink: true,
-    mode: 'source',
-  },
-  { id: 'edge-D-FcDheiGhXG', source: 'node-I54CB7Xu3Pbw', target: 'node-wafOJyT-5ZtU' },
-  { id: 'edge-7VmEODainy4F', source: 'node-v9WRDUNzOFxS', target: 'node-NsbxSgIUeZE4' },
-  { id: 'edge-kGwzVtPBVI8d', source: 'node-myWNnrHf0nZw', target: 'node-XXvfPyTW4wC9' },
-];
+export const initialEdges: GraphEdge[] = [];

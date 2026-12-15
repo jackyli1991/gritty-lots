@@ -1,12 +1,13 @@
 import {
   createChildReferId,
+  getChildNodeType,
   getGraphAction,
+  getNodeDefinition,
   graphPageNodes,
-  isConfirmButtonReferId,
-  type GraphActionType,
+  isActionChildButtonReferId,
+  type GraphChildNode,
 } from '@neural/core/graph/actions';
 import { buildGraphData } from '@neural/core/graph/buildGraph';
-import { getNodeIcon, getNodeTheme } from '@neural/core/graph/config';
 import { createActionModelFunc } from '@neural/core/graph/forms';
 import { generateId } from '@neural/core/utils/uuid';
 import {
@@ -17,8 +18,23 @@ import {
 } from '@neural/data/const';
 import { usePageNeuralStore } from '@neural/store';
 import type { GraphEntity } from '@neural/types';
+import type { GraphActionType } from '@neural/types/actions';
 import type { ActionButton } from '@neural/types/table';
 import { defineStore } from 'pinia';
+
+/**
+ * 子节点配置：referId 形如 {子节点类型}:{owner}，owner 为动作节点 nodeId 或容器 id
+ * 按 owner 找到动作 / 容器（页面节点）定义，再取 childrenNode 配置中同类子节点
+ */
+function getChildNodeConfig(referId: string, childType: string): GraphChildNode | undefined {
+  const ownerReferId = referId.slice(referId.indexOf(':') + 1);
+  const { nodes, containers } = usePageNeuralStore();
+  // 动作节点的 owner 是其 nodeId，需换算成动作类型；容器的 owner 即容器 id
+  const actionType = nodes.find((item) => item.nodeId === ownerReferId)?.referId ?? ownerReferId;
+  const subType = containers.find((item) => item.id === actionType)?.subType;
+  const definition = getGraphAction(actionType) ?? (subType ? graphPageNodes[subType] : undefined);
+  return definition?.childrenNode?.find((child) => child.type === childType);
+}
 
 // 流程图域：流程图显隐、节点展示信息反查与图数据生成；节点 / 边仍存放于主 store
 export const useGraphStore = defineStore('page-neural-graph', {
@@ -42,7 +58,7 @@ export const useGraphStore = defineStore('page-neural-graph', {
             type: nodeTypes.action,
             typeLabel: nodeTypeNames.action,
             icon: action.icon,
-            theme: getNodeTheme(nodeTypes.action),
+            theme: action.theme ?? 'emerald',
             subTypeLabel: action.description,
             description: '',
           };
@@ -50,18 +66,22 @@ export const useGraphStore = defineStore('page-neural-graph', {
 
         const { pages, layouts, containers, dataSources } = usePageNeuralStore();
 
-        // 动作节点内的确认按钮：由动作节点 / 容器按 childrenNode 配置生成的子节点
-        if (isConfirmButtonReferId(referId)) {
+        // 动作节点内的确认 / 取消按钮：由动作节点 / 容器按 childrenNode 配置生成的子节点
+        const childType = getChildNodeType(referId);
+        if (childType && isActionChildButtonReferId(referId)) {
+          const buttonDefinition = getNodeDefinition(nodeTypes.button);
+          const childNode = getChildNodeConfig(referId, childType);
           return {
             id: referId,
-            name: '确认',
+            name: childNode?.label ?? nodeTypeNames.button,
             type: nodeTypes.button,
             typeLabel: nodeTypeNames.button,
-            icon: getNodeIcon(nodeTypes.button),
-            theme: getNodeTheme(nodeTypes.button),
-            subType: 'confirmButton',
+            icon: buttonDefinition?.icon ?? 'Box',
+            theme: buttonDefinition?.theme ?? 'emerald',
+            subType: childType,
             subTypeLabel: '',
             description: '',
+            button: childNode?.button ?? {},
           };
         }
 
@@ -75,8 +95,8 @@ export const useGraphStore = defineStore('page-neural-graph', {
             name: page.name || nodeTypeNames.page,
             type: nodeTypes.page,
             typeLabel: nodeTypeNames.page,
-            icon: pageDefinition?.icon ?? getNodeIcon(nodeTypes.page),
-            theme: pageDefinition?.theme ?? getNodeTheme(nodeTypes.page),
+            icon: pageDefinition?.icon ?? 'Box',
+            theme: pageDefinition?.theme ?? 'emerald',
             subTypeLabel: layout ? (layout.layout === 'horizontal' ? '水平布局' : '垂直布局') : '',
             description: [layout ? `${layout.children.length} 个面板` : '', page.description]
               .filter(Boolean)
@@ -119,8 +139,8 @@ export const useGraphStore = defineStore('page-neural-graph', {
             name: container.name || nodeTypeNames.container,
             type: nodeTypes.container,
             typeLabel,
-            icon: containerDefinition?.icon ?? getNodeIcon(nodeTypes.container),
-            theme: containerDefinition?.theme ?? getNodeTheme(nodeTypes.container),
+            icon: containerDefinition?.icon ?? 'Box',
+            theme: containerDefinition?.theme ?? 'emerald',
             subType: container.subType,
             subTypeLabel,
             description: container.children.length ? `${container.children.length} 个子容器` : '',
@@ -137,13 +157,14 @@ export const useGraphStore = defineStore('page-neural-graph', {
           ];
           const button = buttons.find((item) => item?.id === referId);
           if (button) {
+            const buttonDefinition = getNodeDefinition(nodeTypes.button);
             return {
               id: button.id,
               name: button.content || nodeTypeNames.button,
               type: nodeTypes.button,
               typeLabel: nodeTypeNames.button,
-              icon: button.icon ?? getNodeIcon(nodeTypes.button),
-              theme: getNodeTheme(nodeTypes.button),
+              icon: button.icon ?? buttonDefinition?.icon ?? 'Box',
+              theme: buttonDefinition?.theme ?? 'emerald',
               subTypeLabel: '',
               description: c.name || nodeTypeNames.container,
               button,
@@ -154,13 +175,14 @@ export const useGraphStore = defineStore('page-neural-graph', {
         // 数据源
         const dataSource = dataSources.find((item) => item.id === referId);
         if (dataSource?.id) {
+          const dataDefinition = getNodeDefinition(nodeTypes.data);
           return {
             id: dataSource.id,
             name: dataSource.name || nodeTypeNames.data,
             type: nodeTypes.data,
             typeLabel: nodeTypeNames.data,
-            icon: getNodeIcon(nodeTypes.data),
-            theme: getNodeTheme(nodeTypes.data),
+            icon: dataDefinition?.icon ?? 'Box',
+            theme: dataDefinition?.theme ?? 'emerald',
             subTypeLabel: dataSource.type.toUpperCase(),
             description: dataSource.url || dataSource.json || '',
           };

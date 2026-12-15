@@ -32,6 +32,11 @@ function collectContainerIds(splitter: LayoutSplitterNode): string[] {
   ]);
 }
 
+/** 依据容器子类型读取节点配置（句柄 / 子节点） */
+function getContainerDefinition(subType: string) {
+  return graphPageNodes[subType];
+}
+
 /**
  * 依据页面 / 布局 / 容器 / 数据源之间的引用关系生成流程图数据
  * 节点只保存 nodeId 与 referId；边由引用关系推导，source / target 均为 nodeId
@@ -51,17 +56,12 @@ export function buildGraphData(source: GraphSource): { nodes: GraphNode[]; edges
   // 页面节点的句柄配置：页面 → 容器的结构引用按其右句柄限制
   const pageHandles = graphPageNodes[nodeTypes.page]?.handles;
 
-  /** 依据容器子类型读取节点配置（句柄 / 子节点） */
-  function getContainerDefinition(subType: string) {
-    return graphPageNodes[subType];
-  }
-
   /** 依据实体 id 判断节点种类：数据源为 data，页面为 page，容器取子类型（table / form / tabs ...） */
   function getReferIdKind(referId: string): string {
-    if (dataSources.some((item) => item.id === referId)) return 'data';
-    if (pages.some((item) => item.id === referId)) return 'page';
+    if (dataSources.some((item) => item.id === referId)) return nodeTypes.data;
+    if (pages.some((item) => item.id === referId)) return nodeTypes.page;
     const container = containers.find((item) => item.id === referId);
-    return container?.subType ?? 'container';
+    return container?.subType ?? nodeTypes.container;
   }
 
   /** 依据实体 id 读取句柄配置：页面 / 容器取 graphPageNodes，数据源无配置（不限制） */
@@ -164,11 +164,11 @@ export function buildGraphData(source: GraphSource): { nodes: GraphNode[]; edges
         // 页面右句柄允许容器、且容器左句柄允许页面时才建立结构引用
         const targetKind = getReferIdKind(containerId);
         if (!isHandleTypeAllowed(pageHandles?.right, targetKind)) continue;
-        if (!isHandleTypeAllowed(containerHandles?.left, 'page')) continue;
+        if (!isHandleTypeAllowed(containerHandles?.left, nodeTypes.page)) continue;
         connect(page.id, containerId);
       }
     }
-    connectDataModel(page.id, 'page', page.props?.dataModel);
+    connectDataModel(page.id, nodeTypes.page, page.props?.dataModel);
   }
 
   // 容器：容器级数据模型引用 + 按句柄配置的结构引用 + 子节点
@@ -180,9 +180,10 @@ export function buildGraphData(source: GraphSource): { nodes: GraphNode[]; edges
     connectDataModel(container.id, container.subType, container.props?.dataModel);
 
     // tabs 内容页引用：容器右句柄允许目标类型、且目标左句柄允许 tabs 节点时才建立
-    const tabMaps: { referenceId?: string }[] | undefined =
-      container.props?.containerModel?.tabMaps;
-    if (Array.isArray(tabMaps)) {
+    if (container.subType === containerSubTypes.tabs) {
+      const tabMaps: { referenceId?: string }[] | undefined =
+        container.props?.containerModel?.tabMaps;
+      if (!Array.isArray(tabMaps)) continue;
       for (const tab of tabMaps) {
         if (!tab.referenceId) continue;
         const targetKind = getReferIdKind(tab.referenceId);

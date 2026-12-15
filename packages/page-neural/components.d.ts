@@ -27,10 +27,11 @@ declare module 'vue' {
     Input: typeof import('./src/components/input/Input.vue')['default']
     InputNumberSelectGroup: typeof import('./src/components/InputNumberSelectGroup/InputNumberSelectGroup.vue')['default']
     LayoutModel: typeof import('./src/components/layoutModel/layoutModel.vue')['default']
+    ListBoxPopover: typeof import('./src/components/listBoxPopover/listBoxPopover.vue')['default']
     ObjectEditor: typeof import('./src/components/objectEditor/ObjectEditor.vue')['default']
+    PageTreePicker: typeof import('./src/components/pageTreePicker/PageTreePicker.vue')['default']
     SelectButton: typeof import('./src/components/selectButton/selectButton.vue')['default']
     TagTypes: typeof import('./src/components/tagTypes/tagTypes.vue')['default']
     Toolbar: typeof import('./src/components/toolbar/Toolbar.vue')['default']
-    PageTreePicker: typeof import('./src/components/pageTreePicker/PageTreePicker.vue')['default']
   }
 }

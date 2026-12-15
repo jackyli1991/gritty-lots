@@ -1,3 +1,4 @@
+import { nodeTypes } from '@neural/data/const';
 import type { ConfirmationOptions } from 'primevue/confirmationoptions';
 import type { ConfirmationServiceMethods } from 'primevue/confirmationservice';
 import { ref } from 'vue';
@@ -73,7 +74,7 @@ export function invokeOpenConfirmAction(action: NextAction, data?: Record<string
     },
     accept: () => {
       resetConfirmState();
-      runAction(getNextAction(`confirmButton:${action.nodeId}`), data);
+      runAction(getNextAction(`${nodeTypes.confirmButton}:${action.targetId}`), data);
     },
     reject: resetConfirmState,
   });

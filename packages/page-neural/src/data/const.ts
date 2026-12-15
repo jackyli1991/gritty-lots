@@ -1,4 +1,4 @@
-import type { GraphEntityType } from '@neural/types/graph';
+import type { GraphEntityType } from '@neural/types';
 
 // 容器子类型
 export const containerSubTypes = {
@@ -29,6 +29,8 @@ export const nodeTypes: Record<string, GraphEntityType> = {
   button: 'button', // 按钮
   data: 'data', // 数据
   action: 'action', // 动作
+  confirmButton: 'confirmButton', // 确认按钮
+  cancelButton: 'cancelButton', // 取消按钮
 };
 
 // 节点类型名称
