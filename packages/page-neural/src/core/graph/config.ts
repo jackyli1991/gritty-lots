@@ -1,25 +1,29 @@
-import type { GraphEntityType, GraphNodeTheme } from '@neural/types';
+import type { GraphNodeTheme } from '@neural/types';
 
 /** 节点主题色：对应 PrimeVue 调色板名称 */
 export type NodeTheme = GraphNodeTheme;
 /** 节点色调：主题色 + 未连接的灰色 */
 export type NodeTone = NodeTheme | 'zinc';
 
-/** 布局：页面 / 容器按引用层级从左到右树形排列；数据源置于画布上方横排 */
-export const TYPE_ORDER: GraphEntityType[] = ['page', 'container', 'button'];
+/** 布局：页面 / 容器按引用层级从左到右分层排列；数据源置于画布上方横排 */
 export const COLUMN_WIDTH = 400;
 export const ROW_HEIGHT = 150;
 /** 数据源行位于实体列上方一行 */
 export const DATA_ROW_Y = -ROW_HEIGHT * 2;
 
+/** 节点尺寸估算：dagre 按该尺寸排布，与实际渲染尺寸保持一致才能保证节点不重叠 */
+export const CARD_WIDTH = 224;
+export const CARD_HEIGHT = 120;
+/** 含嵌套子按钮时的分组框宽度（与容器 / 动作节点的分组框一致） */
+export const SHELL_WIDTH = 300;
+/** dagre 同类节点间距与层级间距 */
+export const NODE_SEP = 60;
+export const RANK_SEP = 120;
+
 /** 嵌套按钮在父节点内的坐标：显示在父节点右侧，按顺序纵向排列（父节点宽度 224 + 间距）；容器按钮与动作子按钮共用 */
 export const BUTTON_LEFT = 240;
 export const BUTTON_TOP = 8;
 export const BUTTON_GAP = 50;
-
-/** 动作节点在所属按钮节点右侧的偏移，多个动作向下错开 */
-export const ACTION_OFFSET_X = 170;
-export const ACTION_GAP_Y = 65;
 
 // 可选动作小窗口
 export const POP_GAP = 12;

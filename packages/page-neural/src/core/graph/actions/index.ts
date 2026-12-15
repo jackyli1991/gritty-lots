@@ -138,7 +138,7 @@ export const graphActions: GraphAction[] = [
     handles: {
       left: [nodeTypes.button, nodeTypes.confirmButton, nodeTypes.cancelButton], // 左句柄，上一个连接点的类型
       right: [nodeTypes.page], // 右句柄，下一个连接点的类型
-      top: true,
+      top: false,
       bottom: false,
     },
     childrenNode: [
@@ -170,7 +170,7 @@ export const graphActions: GraphAction[] = [
     handles: {
       left: [nodeTypes.button, nodeTypes.confirmButton, nodeTypes.cancelButton],
       right: [nodeTypes.page],
-      top: true,
+      top: false,
       bottom: false,
     },
     childrenNode: [
@@ -201,8 +201,8 @@ export const graphActions: GraphAction[] = [
     description: '执行前弹出二次确认',
     handles: {
       left: [nodeTypes.button, nodeTypes.confirmButton, nodeTypes.cancelButton],
-      right: [nodeTypes.page],
-      top: true,
+      right: false,
+      top: false,
       bottom: false,
     },
     childrenNode: [
@@ -234,7 +234,7 @@ export const graphActions: GraphAction[] = [
     handles: {
       left: [nodeTypes.button, nodeTypes.confirmButton, nodeTypes.cancelButton],
       right: [nodeTypes.page],
-      top: true,
+      top: false,
       bottom: false,
     },
     childrenNode: [

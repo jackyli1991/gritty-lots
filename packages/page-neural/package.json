@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.5",
+    "@dagrejs/dagre": "^3.1.5",
     "@lucide/vue": "^1.55.0",
     "@primeuix/themes": "^3.0.1",
     "@primevue/forms": "^5.0.1",

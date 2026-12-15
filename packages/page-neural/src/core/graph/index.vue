@@ -1,4 +1,11 @@
 <script setup lang="ts">
+  import {
+    graphlib,
+    layout as dagreLayout,
+    type EdgeLabel,
+    type GraphLabel,
+    type NodeLabel,
+  } from '@dagrejs/dagre';
   import { nodeTypes } from '@neural/data/const';
   import { usePageNeuralStore } from '@neural/store';
   import { useGraphStore } from '@neural/store/graph';
@@ -31,15 +38,16 @@
   } from './actions';
   import GraphActionsPanel from './actions/panel.vue';
   import {
-    ACTION_GAP_Y,
-    ACTION_OFFSET_X,
     BUTTON_GAP,
     BUTTON_LEFT,
     BUTTON_TOP,
+    CARD_HEIGHT,
+    CARD_WIDTH,
     COLUMN_WIDTH,
     DATA_ROW_Y,
-    ROW_HEIGHT,
-    TYPE_ORDER,
+    NODE_SEP,
+    RANK_SEP,
+    SHELL_WIDTH,
     POP_GAP,
     POP_EDGE,
     POP_DEFAULT_SIZE,
@@ -115,43 +123,325 @@
     return result;
   });
 
-  // 节点布局只在初始化时计算一次：后续连线变化、节点编辑与拖拽均沿用缓存位置，不再重新布局
+  // 节点位置缓存：初始化时按布局写入；新增 / 删除节点后重新排布，手动拖拽过的节点保留位置
   const positionCache = new Map<string, { x: number; y: number }>();
-  // 布局游标：仅计算新节点位置时递增
-  let dataIndex = 0;
-  let containerRow = 0;
-  let buttonRow = 0;
-  let pageRow = 0;
+  // 用户手动拖拽过的节点：重新排布时保留其位置
+  const draggedNodeIds = new Set<string>();
   let layoutReady = false;
 
-  /** 按类型生成默认位置：数据源置于顶部行，其余类型按各自列向下堆叠 */
-  function createPosition(type: GraphEntityType): { x: number; y: number } {
-    if (type === nodeTypes.data) {
-      const position = { x: dataIndex * COLUMN_WIDTH, y: DATA_ROW_Y };
-      dataIndex += 1;
-      return position;
-    }
-    if (type === nodeTypes.container || type === nodeTypes.button) {
-      const row = type === nodeTypes.container ? containerRow++ : buttonRow++;
-      return { x: TYPE_ORDER.indexOf(type) * COLUMN_WIDTH, y: row * ROW_HEIGHT };
-    }
-    const position = { x: 0, y: pageRow * ROW_HEIGHT };
-    pageRow += 1;
-    return position;
+  /** 是否参与 dagre 布局：数据源单独置顶，按钮嵌套在父节点内 */
+  function isLayoutNode(node: GraphNode): boolean {
+    const type = graphStore.getGraphEntity(node.referId)?.type;
+    return !!type && type !== nodeTypes.data && type !== nodeTypes.button;
   }
 
-  /**
-   * 新增节点的兜底位置：布局只在初始化时执行一次，
-   * 之后由动作面板新增的动作节点与子按钮按父节点关系补位，避免重叠
-   */
-  function createPendingPosition(entity: GraphEntity, node: GraphNode): { x: number; y: number } {
+  /** 嵌套子节点数量：决定分组框尺寸（容器按钮 / 动作子按钮） */
+  function countChildren(nodeId: string): number {
+    return pageNeuralStore.nodes.filter((node) => node.parentNode === nodeId).length;
+  }
+
+  /** 节点尺寸估算：与节点组件渲染尺寸保持一致，dagre 据此保证节点之间不重叠 */
+  function measureNode(node: GraphNode): { width: number; height: number } {
+    if (graphStore.getGraphEntity(node.referId)?.type === nodeTypes.button) {
+      return { width: 96, height: 32 };
+    }
+    const childCount = countChildren(node.nodeId);
+    if (!childCount) return { width: CARD_WIDTH, height: CARD_HEIGHT };
+    return {
+      width: SHELL_WIDTH,
+      height: Math.max(CARD_HEIGHT, BUTTON_TOP + childCount * BUTTON_GAP),
+    };
+  }
+
+  /** 布局归属节点：按钮映射到所属父节点，数据源与未知节点不参与布局 */
+  function getLayoutOwner(nodeId: string): string | undefined {
+    const node = pageNeuralStore.nodes.find((item) => item.nodeId === nodeId);
+    if (!node) return undefined;
+    if (isLayoutNode(node)) return node.nodeId;
+    if (graphStore.getGraphEntity(node.referId)?.type !== nodeTypes.button) return undefined;
     const parent = node.parentNode
       ? pageNeuralStore.nodes.find((item) => item.nodeId === node.parentNode)
       : undefined;
-    const parentType = parent ? graphStore.getGraphEntity(parent.referId)?.type : undefined;
+    return parent && isLayoutNode(parent) ? parent.nodeId : undefined;
+  }
 
-    // 动作子按钮（确认 / 取消）：在动作卡片右侧按已定位兄弟顺序纵向排列
-    if (parentType === nodeTypes.action) {
+  /** 节点的布局父节点：取入边来源的归属节点，新增节点据此找到同一父节点下的兄弟 */
+  function getLayoutParentId(nodeId: string): string | undefined {
+    const edge = pageNeuralStore.edges.find((item) => !item.dataLink && item.target === nodeId);
+    return edge ? getLayoutOwner(edge.source) : undefined;
+  }
+
+  /**
+   * 计算全部节点的绝对坐标：
+   * 数据源置于画布顶部横排；页面 / 容器 / 动作交由 dagre 分层排布（同层同列）；
+   * 同层内的纵向顺序按父节点分组，保证同一父节点的子节点相邻、不被其他父节点的子节点隔开；
+   * 按钮节点嵌套在父节点内，按兄弟顺序纵向排列
+   */
+  function computeLayout(): Map<string, { x: number; y: number }> {
+    const positions = new Map<string, { x: number; y: number }>();
+    const nodeById = new Map(pageNeuralStore.nodes.map((node) => [node.nodeId, node]));
+    const layoutNodes = pageNeuralStore.nodes.filter(isLayoutNode);
+
+    // 数据源：顶部横排，不参与 dagre 布局
+    let dataIndex = 0;
+    for (const node of pageNeuralStore.nodes) {
+      if (graphStore.getGraphEntity(node.referId)?.type !== nodeTypes.data) continue;
+      positions.set(node.nodeId, { x: dataIndex * COLUMN_WIDTH, y: DATA_ROW_Y });
+      dataIndex += 1;
+    }
+
+    // dagre 图：连线决定层级，按钮归入所属父节点（容器 / 动作），数据源不参与
+    const graph = new graphlib.Graph<GraphLabel, NodeLabel, EdgeLabel>();
+    graph.setGraph({ rankdir: 'LR', nodesep: NODE_SEP, ranksep: RANK_SEP });
+    graph.setDefaultEdgeLabel(() => ({}));
+
+    for (const node of layoutNodes) graph.setNode(node.nodeId, measureNode(node));
+
+    // 结构引用边决定 dagre 的层级：按钮 → 动作的连线在分组框层级生效
+    const layoutEdges: [string, string][] = [];
+    const edgeKeys = new Set<string>();
+    for (const edge of pageNeuralStore.edges) {
+      if (edge.dataLink) continue;
+      const source = getLayoutOwner(edge.source);
+      const target = getLayoutOwner(edge.target);
+      if (!source || !target || source === target) continue;
+      const key = `${source}=>${target}`;
+      if (edgeKeys.has(key)) continue;
+      edgeKeys.add(key);
+      layoutEdges.push([source, target]);
+      graph.setEdge(source, target);
+    }
+
+    dagreLayout(graph);
+
+    // dagre 只取层级与列坐标：纵向顺序改由父节点 / 按钮分组决定，避免同一父节点的子节点被拆散
+    const rankMap = new Map<string, number>();
+    const columnXMap = new Map<string, number>();
+    for (const node of layoutNodes) {
+      const label = graph.node(node.nodeId);
+      if (!label) continue;
+      rankMap.set(node.nodeId, label.rank ?? 0);
+      columnXMap.set(node.nodeId, (label.x ?? 0) - label.width / 2);
+    }
+
+    /** 节点自身高度：父节点区块至少容纳自身 */
+    const getOwnHeight = (nodeId: string): number => {
+      const node = nodeById.get(nodeId);
+      return node ? measureNode(node).height : CARD_HEIGHT;
+    };
+
+    // 主父节点：取层级最靠后（最接近子节点）的来源节点，作为同组排列的依据
+    const parentOf = new Map<string, string>();
+    for (const [source, target] of layoutEdges) {
+      const sourceRank = rankMap.get(source) ?? 0;
+      if (sourceRank >= (rankMap.get(target) ?? 0)) continue;
+      const current = parentOf.get(target);
+      if (!current || (rankMap.get(current) ?? 0) < sourceRank) parentOf.set(target, source);
+    }
+
+    // 直接来源：动作节点的来源是其按钮，同一按钮下的动作归为同一组，排列时相邻
+    const anchorOf = new Map<string, string>();
+    for (const edge of pageNeuralStore.edges) {
+      if (edge.dataLink) continue;
+      const target = getLayoutOwner(edge.target);
+      if (!target || anchorOf.has(target)) continue;
+      anchorOf.set(target, edge.source);
+    }
+
+    // 组次序：按钮按其在父节点内的先后登记，结构子节点按父节点自身登记
+    const anchorOrder = new Map<string, number>();
+    const storeOrder = new Map(pageNeuralStore.nodes.map((node, index) => [node.nodeId, index]));
+    let anchorCursor = 0;
+    for (const node of pageNeuralStore.nodes) {
+      const owner = getLayoutOwner(node.nodeId);
+      if (!owner) continue;
+      const key = `${owner}=>${node.nodeId}`;
+      if (anchorOrder.has(key)) continue;
+      anchorOrder.set(key, anchorCursor++);
+    }
+
+    // 逐列确定顺序：父节点 → 直接来源（同一按钮）→ 添加顺序，保证同组子节点连续排列
+    const rankNodes = new Map<number, string[]>();
+    for (const node of layoutNodes) {
+      const rank = rankMap.get(node.nodeId) ?? 0;
+      const nodes = rankNodes.get(rank) ?? [];
+      nodes.push(node.nodeId);
+      rankNodes.set(rank, nodes);
+    }
+
+    /** 列内排序键：所属父节点的次序 → 直接来源分组次序 → 节点添加次序 */
+    const getOrderKey = (nodeId: string): [number, number, number] => {
+      const parent = parentOf.get(nodeId) ?? '';
+      const anchor = anchorOf.get(nodeId) ?? nodeId;
+      return [
+        orderIndex.get(parent) ?? Number.MAX_SAFE_INTEGER,
+        anchorOrder.get(`${parent}=>${anchor}`) ?? Number.MAX_SAFE_INTEGER,
+        storeOrder.get(nodeId) ?? Number.MAX_SAFE_INTEGER,
+      ];
+    };
+
+    const orderIndex = new Map<string, number>();
+    // 按列递增的节点顺序：同一父节点、同一按钮下的子节点连续排列
+    const orderedIds: string[] = [];
+    let orderCursor = 0;
+    const maxRank = Math.max(0, ...rankNodes.keys());
+    for (let rank = 0; rank <= maxRank; rank += 1) {
+      const nodes = rankNodes.get(rank) ?? [];
+      nodes.sort((a, b) => {
+        const keyA = getOrderKey(a);
+        const keyB = getOrderKey(b);
+        return keyA[0] - keyB[0] || keyA[1] - keyB[1] || keyA[2] - keyB[2];
+      });
+      for (const nodeId of nodes) {
+        orderIndex.set(nodeId, orderCursor++);
+        orderedIds.push(nodeId);
+      }
+    }
+
+    // 父节点 → 子节点：按上面的顺序串联，子节点在父节点区块内依次向下堆叠
+    const childrenMap = new Map<string, string[]>();
+    for (const nodeId of orderIndex.keys()) {
+      const parent = parentOf.get(nodeId);
+      if (!parent) continue;
+      const children = childrenMap.get(parent) ?? [];
+      children.push(nodeId);
+      childrenMap.set(parent, children);
+    }
+    for (const children of childrenMap.values()) {
+      children.sort((a, b) => (orderIndex.get(a) ?? 0) - (orderIndex.get(b) ?? 0));
+    }
+
+    // 自底向上计算子树占用的高度：父节点区块需容纳全部子节点
+    const blockHeight = new Map<string, number>();
+    const getBlockHeight = (nodeId: string): number => {
+      const cached = blockHeight.get(nodeId);
+      if (cached !== undefined) return cached;
+
+      const ownHeight = getOwnHeight(nodeId);
+      const children = childrenMap.get(nodeId) ?? [];
+      let total = ownHeight;
+      if (children.length) {
+        const childrenHeight =
+          children.reduce((sum, childId) => sum + getBlockHeight(childId), 0) +
+          NODE_SEP * (children.length - 1);
+        total = Math.max(ownHeight, childrenHeight);
+      }
+      blockHeight.set(nodeId, total);
+      return total;
+    };
+
+    // 自顶向下写入纵向坐标：子节点区块依次向下堆叠，父节点中心对齐全部子节点的整体中心
+    const placeBlock = (nodeId: string, top: number) => {
+      const ownHeight = getOwnHeight(nodeId);
+      const block = getBlockHeight(nodeId);
+      const x = columnXMap.get(nodeId) ?? 0;
+      positions.set(nodeId, { x, y: top + (block - ownHeight) / 2 });
+
+      const children = childrenMap.get(nodeId) ?? [];
+      if (!children.length) return;
+      const childrenHeight =
+        children.reduce((sum, childId) => sum + getBlockHeight(childId), 0) +
+        NODE_SEP * (children.length - 1);
+      let cursor = top + (block - childrenHeight) / 2;
+      for (const childId of children) {
+        placeBlock(childId, cursor);
+        cursor += getBlockHeight(childId) + NODE_SEP;
+      }
+
+      // 父节点中心点与所有子节点（卡片）整体的中心点对齐
+      const childTops = children.map((childId) => positions.get(childId)?.y ?? 0);
+      const childBottoms = children.map(
+        (childId) => (positions.get(childId)?.y ?? 0) + getOwnHeight(childId)
+      );
+      const centerY = (Math.min(...childTops) + Math.max(...childBottoms)) / 2;
+      positions.set(nodeId, { x, y: centerY - ownHeight / 2 });
+    };
+
+    // 根节点依次向下排布：已挂到父节点下的节点不再单独占位
+    let rootCursor = 0;
+    for (const nodeId of orderedIds) {
+      if (parentOf.has(nodeId)) continue;
+      placeBlock(nodeId, rootCursor);
+      rootCursor += getBlockHeight(nodeId) + NODE_SEP;
+    }
+
+    // 按钮：按兄弟顺序嵌套在父节点内（相对父节点的偏移）
+    const buttonIndexMap = new Map<string, number>();
+    for (const node of pageNeuralStore.nodes) {
+      if (graphStore.getGraphEntity(node.referId)?.type !== nodeTypes.button) continue;
+      if (!node.parentNode) continue;
+      const parentPosition = positions.get(node.parentNode);
+      if (!parentPosition) continue;
+      const index = buttonIndexMap.get(node.parentNode) ?? 0;
+      buttonIndexMap.set(node.parentNode, index + 1);
+      positions.set(node.nodeId, {
+        x: parentPosition.x + BUTTON_LEFT,
+        y: parentPosition.y + BUTTON_TOP + index * BUTTON_GAP,
+      });
+    }
+
+    return positions;
+  }
+
+  /** 已缓存节点的绝对坐标：嵌套节点的相对坐标逐级叠加父节点 */
+  function getAbsolutePosition(nodeId: string): { x: number; y: number } | undefined {
+    const cached = positionCache.get(nodeId);
+    if (!cached) return undefined;
+    const parentNodeId = pageNeuralStore.nodes.find((node) => node.nodeId === nodeId)?.parentNode;
+    if (!parentNodeId) return cached;
+    const parentPosition = getAbsolutePosition(parentNodeId);
+    return parentPosition
+      ? { x: parentPosition.x + cached.x, y: parentPosition.y + cached.y }
+      : cached;
+  }
+
+  /** 节点矩形：绝对坐标 + 估算尺寸 */
+  interface NodeBox {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  }
+
+  /** 节点的绝对矩形：未定位的节点返回 undefined */
+  function getAbsoluteBox(nodeId: string): NodeBox | undefined {
+    const node = pageNeuralStore.nodes.find((item) => item.nodeId === nodeId);
+    const position = getAbsolutePosition(nodeId);
+    if (!node || !position) return undefined;
+    return { ...position, ...measureNode(node) };
+  }
+
+  /** 矩形是否相交：布局间距已包含留白，重合即视为冲突 */
+  function isOverlapping(a: NodeBox, b: NodeBox): boolean {
+    return (
+      a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+    );
+  }
+
+  /** 冲突避让：与已定位节点重合时整体下移到最下方相交节点的下方 */
+  function resolveOverlap(node: GraphNode, absolute: { x: number; y: number }) {
+    const boxes = pageNeuralStore.nodes
+      .filter((item) => item.nodeId !== node.nodeId)
+      .map((item) => getAbsoluteBox(item.nodeId))
+      .filter((box): box is NodeBox => !!box);
+
+    let box: NodeBox = { ...absolute, ...measureNode(node) };
+    for (let guard = 0; guard < 100; guard += 1) {
+      const conflicts = boxes.filter((item) => isOverlapping(item, box));
+      if (!conflicts.length) break;
+      const bottom = Math.max(...conflicts.map((item) => item.y + item.height));
+      box = { ...box, y: bottom + NODE_SEP };
+    }
+    return { x: box.x, y: box.y };
+  }
+
+  /**
+   * 新增节点的位置：优先紧贴同一父节点下已定位的兄弟节点，
+   * 没有兄弟时按 dagre 重新布局取相对父节点的偏移，最后统一做冲突避让
+   */
+  function createPendingPosition(entity: GraphEntity, node: GraphNode): { x: number; y: number } {
+    // 子按钮（容器按钮 / 动作的确认取消按钮）：嵌套在父节点内，按已定位兄弟顺序纵向排列
+    if (entity.type === nodeTypes.button) {
       const index = pageNeuralStore.nodes.filter(
         (item) =>
           item.parentNode === node.parentNode &&
@@ -161,166 +451,112 @@
       return { x: BUTTON_LEFT, y: BUTTON_TOP + index * BUTTON_GAP };
     }
 
-    // 动作节点：在发起动作的按钮右侧按已定位兄弟动作顺序纵向排列
-    if (entity.type === nodeTypes.action) {
-      const sourceId =
-        pageNeuralStore.edges.find((edge) => edge.target === node.nodeId)?.source ?? '';
-      const sourcePosition = sourceId ? positionCache.get(sourceId) : undefined;
-      const index = pageNeuralStore.edges.filter(
-        (edge) =>
-          edge.source === sourceId && edge.target !== node.nodeId && positionCache.has(edge.target)
-      ).length;
-      return {
-        x: (sourcePosition?.x ?? BUTTON_LEFT) + ACTION_OFFSET_X,
-        y: (sourcePosition?.y ?? BUTTON_TOP) + index * ACTION_GAP_Y,
+    // 已定位兄弟节点：与新增节点同属一个父节点，用于保证同一父节点的子节点相邻
+    const parentId = getLayoutParentId(node.nodeId);
+    const siblingBoxes = parentId
+      ? pageNeuralStore.nodes
+          .filter(
+            (item) =>
+              item.nodeId !== node.nodeId &&
+              positionCache.has(item.nodeId) &&
+              isLayoutNode(item) &&
+              getLayoutParentId(item.nodeId) === parentId
+          )
+          .map((item) => getAbsoluteBox(item.nodeId))
+          .filter((box): box is NodeBox => !!box)
+      : [];
+
+    let absolute: { x: number; y: number };
+    if (siblingBoxes.length) {
+      // 排列在最后一个兄弟下方，并与兄弟左对齐（同层同列）
+      absolute = {
+        x: Math.min(...siblingBoxes.map((box) => box.x)),
+        y: Math.max(...siblingBoxes.map((box) => box.y + box.height)) + NODE_SEP,
       };
+    } else {
+      // 首个子节点：沿用布局结果相对父节点的偏移，父节点被拖拽后新节点仍紧随其后
+      const positions = computeLayout();
+      const layoutPosition = positions.get(node.nodeId);
+      const parentLayout = node.parentNode ? positions.get(node.parentNode) : undefined;
+      const parentPosition = node.parentNode ? getAbsolutePosition(node.parentNode) : undefined;
+      const offset =
+        layoutPosition && parentLayout
+          ? { x: layoutPosition.x - parentLayout.x, y: layoutPosition.y - parentLayout.y }
+          : (layoutPosition ?? { x: 0, y: 0 });
+      absolute = parentPosition
+        ? { x: parentPosition.x + offset.x, y: parentPosition.y + offset.y }
+        : offset;
     }
 
-    return createPosition(entity.type);
+    const parentPosition = node.parentNode ? getAbsolutePosition(node.parentNode) : undefined;
+    const resolved = resolveOverlap(node, absolute);
+    return parentPosition
+      ? { x: resolved.x - parentPosition.x, y: resolved.y - parentPosition.y }
+      : resolved;
   }
 
-  /** 初始化布局：数据源置顶横排；页面 / 容器从根节点向右侧逐层排布；按钮嵌套进表格容器 */
+  /**
+   * 写入布局结果：父节点先写、子节点按父节点的布局位置换算相对坐标，
+   * 手动拖拽过的节点保持原位，其余节点回到布局位置
+   */
+  function applyLayout(positions: Map<string, { x: number; y: number }>) {
+    // 先写父节点坐标，再换算子节点的相对坐标
+    const parentMap = new Map(pageNeuralStore.nodes.map((node) => [node.nodeId, node.parentNode]));
+    const depthCache = new Map<string, number>();
+    const getDepth = (nodeId: string): number => {
+      const cached = depthCache.get(nodeId);
+      if (cached !== undefined) return cached;
+      const parentNodeId = parentMap.get(nodeId);
+      const depth = parentNodeId ? getDepth(parentNodeId) + 1 : 0;
+      depthCache.set(nodeId, depth);
+      return depth;
+    };
+
+    // 按嵌套深度分桶：父节点先于子节点写入，子节点才能按父节点的实际位置换算相对坐标
+    const buckets: GraphNode[][] = [];
+    for (const node of pageNeuralStore.nodes) {
+      const depth = getDepth(node.nodeId);
+      buckets[depth] = [...(buckets[depth] ?? []), node];
+    }
+
+    for (const bucket of buckets) {
+      for (const node of bucket) {
+        if (draggedNodeIds.has(node.nodeId)) continue;
+        const absolute = positions.get(node.nodeId);
+        if (!absolute) continue;
+
+        // 嵌套节点保存相对父节点的偏移：父节点被拖拽时子节点随之移动
+        if (node.parentNode) {
+          const parentLayout = positions.get(node.parentNode);
+          if (!parentLayout) continue;
+          positionCache.set(node.nodeId, {
+            x: absolute.x - parentLayout.x,
+            y: absolute.y - parentLayout.y,
+          });
+          continue;
+        }
+        positionCache.set(node.nodeId, absolute);
+      }
+    }
+  }
+
+  /** 依据当前节点与连线重新排布：新增 / 删除节点后保持父节点与子节点整体居中 */
+  function relayout() {
+    if (!layoutReady) return;
+    applyLayout(computeLayout());
+  }
+
+  // 节点增减（新增动作、删除动作）后重新排布，手动拖拽过的节点除外
+  watch(
+    () => pageNeuralStore.nodes.length,
+    () => relayout()
+  );
+
+  /** 初始化布局：dagre 分层排布页面 / 容器 / 动作，按钮嵌套在父节点内 */
   function prepareLayout() {
     if (layoutReady) return;
     layoutReady = true;
-
-    // 节点 id → 实体类型，用于识别引用目标类型
-    const typeMap = new Map<string, GraphEntityType>();
-    for (const node of pageNeuralStore.nodes) {
-      const entity = graphStore.getGraphEntity(node.referId);
-      if (entity) typeMap.set(node.nodeId, entity.type);
-    }
-
-    // 第一轮：数据源置于画布顶部横向排列
-    for (const node of pageNeuralStore.nodes) {
-      const entity = graphStore.getGraphEntity(node.referId);
-      if (!entity || entity.type !== nodeTypes.data) continue;
-      positionCache.set(node.nodeId, createPosition(entity.type));
-    }
-
-    // 第二轮：页面 / 容器从根节点出发，每次连接都排在父节点右侧（按引用层级分列），
-    // 父节点与其子节点整体纵向居中；数据源与按钮不参与该树形布局
-    const structureNodes = pageNeuralStore.nodes.filter((node) => {
-      const type = typeMap.get(node.nodeId);
-      return type === nodeTypes.page || type === nodeTypes.container;
-    });
-    const structureIds = new Set(structureNodes.map((node) => node.nodeId));
-
-    // 结构引用：父节点 → 子节点（去重，忽略数据模型引用）
-    const childrenMap = new Map<string, string[]>();
-    const hasParent = new Set<string>();
-    for (const edge of pageNeuralStore.edges) {
-      if (edge.dataLink || !structureIds.has(edge.source) || !structureIds.has(edge.target))
-        continue;
-      const children = childrenMap.get(edge.source) ?? [];
-      if (!children.includes(edge.target)) children.push(edge.target);
-      childrenMap.set(edge.source, children);
-      hasParent.add(edge.target);
-    }
-
-    // 深度优先确定层级与父子关系（同一节点只归属第一个父节点）
-    const depthMap = new Map<string, number>();
-    const parentOf = new Map<string, string>();
-    const treeChildren = new Map<string, string[]>();
-    const walk = (nodeId: string, depth: number) => {
-      if (depthMap.has(nodeId)) return;
-      depthMap.set(nodeId, depth);
-      for (const childId of childrenMap.get(nodeId) ?? []) {
-        if (depthMap.has(childId)) continue;
-        const children = treeChildren.get(nodeId) ?? [];
-        children.push(childId);
-        treeChildren.set(nodeId, children);
-        parentOf.set(childId, nodeId);
-        walk(childId, depth + 1);
-      }
-    };
-
-    const roots = structureNodes.filter((node) => !hasParent.has(node.nodeId));
-    for (const root of roots.length ? roots : structureNodes) walk(root.nodeId, 0);
-
-    // 未被根覆盖的节点（环 / 断开）挂在最右侧一列
-    const maxDepth = depthMap.size ? Math.max(...depthMap.values()) : 0;
-    for (const node of structureNodes) {
-      if (!depthMap.has(node.nodeId)) walk(node.nodeId, maxDepth);
-    }
-
-    // 容器内嵌套的按钮数量：叶节点行距需容纳分组框高度，避免相邻容器重叠
-    const buttonCountMap = new Map<string, number>();
-    for (const node of pageNeuralStore.nodes) {
-      if (!node.parentNode) continue;
-      if (graphStore.getGraphEntity(node.referId)?.type !== nodeTypes.button) continue;
-      buttonCountMap.set(node.parentNode, (buttonCountMap.get(node.parentNode) ?? 0) + 1);
-    }
-
-    // 叶节点依次占用行高，父节点取子节点纵坐标范围的中点
-    let leafCursorY = 0;
-    const layoutNode = (nodeId: string): number => {
-      const cached = positionCache.get(nodeId);
-      if (cached) return cached.y;
-
-      const depth = depthMap.get(nodeId) ?? 0;
-      const children = treeChildren.get(nodeId) ?? [];
-      if (!children.length) {
-        const y = leafCursorY;
-        // 分组框高度：按钮按 36px 行距排列，另加边框留白；普通节点沿用默认行高
-        const buttonCount = buttonCountMap.get(nodeId) ?? 0;
-        leafCursorY += Math.max(ROW_HEIGHT, buttonCount * 36 + 24);
-        positionCache.set(nodeId, { x: depth * COLUMN_WIDTH, y });
-        return y;
-      }
-      const childYs = children.map(layoutNode);
-      const y = (Math.min(...childYs) + Math.max(...childYs)) / 2;
-      positionCache.set(nodeId, { x: depth * COLUMN_WIDTH, y });
-      return y;
-    };
-    for (const node of structureNodes) {
-      if (!parentOf.has(node.nodeId)) layoutNode(node.nodeId);
-    }
-    for (const node of structureNodes) layoutNode(node.nodeId);
-
-    // 第三轮：按钮嵌套在所属表格容器内，按兄弟顺序纵向排列（坐标为相对父节点）；
-    // 动作节点内的确认按钮固定在动作节点右侧
-    const buttonIndexMap = new Map<string, number>();
-    for (const node of pageNeuralStore.nodes) {
-      const entity = graphStore.getGraphEntity(node.referId);
-      if (!entity || entity.type !== nodeTypes.button) continue;
-      if (!node.parentNode) {
-        positionCache.set(node.nodeId, createPosition(entity.type));
-        continue;
-      }
-      if (typeMap.get(node.parentNode) === nodeTypes.action) {
-        // 动作节点的确认 / 取消子按钮在卡片右侧纵向排列
-        const index = buttonIndexMap.get(node.parentNode) ?? 0;
-        buttonIndexMap.set(node.parentNode, index + 1);
-        positionCache.set(node.nodeId, {
-          x: BUTTON_LEFT,
-          y: BUTTON_TOP + index * BUTTON_GAP,
-        });
-        continue;
-      }
-      const index = buttonIndexMap.get(node.parentNode) ?? 0;
-      buttonIndexMap.set(node.parentNode, index + 1);
-      positionCache.set(node.nodeId, {
-        x: BUTTON_LEFT,
-        y: BUTTON_TOP + index * BUTTON_GAP,
-      });
-    }
-
-    // 第四轮：动作节点显示在所属按钮节点右侧，多个动作按连接顺序向下错开
-    const actionIndexMap = new Map<string, number>();
-    for (const node of pageNeuralStore.nodes) {
-      const entity = graphStore.getGraphEntity(node.referId);
-      if (!entity || entity.type !== nodeTypes.action) continue;
-      const sourceEdge = pageNeuralStore.edges.find((edge) => edge.target === node.nodeId);
-      const sourceId = sourceEdge?.source ?? '';
-      const sourcePosition = sourceId ? positionCache.get(sourceId) : undefined;
-      const index = actionIndexMap.get(sourceId) ?? 0;
-      actionIndexMap.set(sourceId, index + 1);
-      positionCache.set(node.nodeId, {
-        x: (sourcePosition?.x ?? BUTTON_LEFT) + ACTION_OFFSET_X,
-        y: (sourcePosition?.y ?? BUTTON_TOP) + index * ACTION_GAP_Y,
-      });
-    }
+    applyLayout(computeLayout());
   }
 
   const nodes = computed<Node<GraphNodeData>[]>(() => {
@@ -330,7 +566,7 @@
       const entity = graphStore.getGraphEntity(node.referId);
       if (!entity) return result;
 
-      // 位置仅在首次计算时写入缓存，后续变化直接复用
+      // 位置由布局写入缓存；缺失时（如新增节点尚未重排）临时补位
       let position = positionCache.get(node.nodeId);
       if (!position) {
         position = createPendingPosition(entity, node);
@@ -543,27 +779,7 @@
     const nodeId = graphStore.addGraphAction(sourceId, actionType);
     if (!nodeId) return;
 
-    // 新动作节点紧跟在已连接动作之后，避免重叠
-    const actionCount = pageNeuralStore.edges.filter(
-      (edge) => edge.source === sourceId && entityTypeMap.value.get(edge.target) === 'action'
-    ).length;
-    const sourcePosition = positionCache.get(sourceId);
-    positionCache.set(nodeId, {
-      x: (sourcePosition?.x ?? BUTTON_LEFT) + ACTION_OFFSET_X,
-      y: (sourcePosition?.y ?? BUTTON_TOP) + Math.max(actionCount - 1, 0) * ACTION_GAP_Y,
-    });
-
-    // 动作节点内自动生成的确认 / 取消子按钮：位置相对父节点，在动作节点右侧按顺序纵向排列
-    let childIndex = 0;
-    for (const child of pageNeuralStore.nodes) {
-      if (child.parentNode !== nodeId) continue;
-      positionCache.set(child.nodeId, {
-        x: BUTTON_LEFT,
-        y: BUTTON_TOP + childIndex * BUTTON_GAP,
-      });
-      childIndex += 1;
-    }
-
+    // 新动作节点与其子按钮的坐标由 createPendingPosition 在节点列表重算时补位
     // 选中新动作节点：弹窗可见性绑定按钮选中态，切换选中即关闭弹窗
     selectedNodeId.value = nodeId;
     centerOnNode(nodeId);
@@ -653,9 +869,10 @@
     selectedNodeId.value = '';
   }
 
-  /** 拖拽结束：同步位置缓存，避免后续节点列表重算时位置回弹；并让动作小窗落到最终位置 */
+  /** 拖拽结束：同步位置缓存并记录手动位置，避免后续重排把节点挪回布局位置 */
   function handleNodeDragStop({ node }: NodeDragEvent) {
     positionCache.set(node.id, { ...node.position });
+    draggedNodeIds.add(node.id);
     updateActionsPanelPosition();
   }
 

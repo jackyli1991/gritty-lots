@@ -75,7 +75,14 @@
     "uniqid",
     "overlaybadge",
     "maxlength",
-    "confirmationoptions"
+    "confirmationoptions",
+    "dagre",
+    "dagrejs",
+    "graphlib",
+    "rankdir",
+    "nodesep",
+    "ranksep",
+    "relayout"
   ],
   "ignoreWords": [],
   "dictionaries": ["vue", "typescript"],
