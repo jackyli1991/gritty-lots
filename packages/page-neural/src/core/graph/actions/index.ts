@@ -5,7 +5,7 @@ import type { GraphEntityType } from '@neural/types/graph';
 import type { ActionButton } from '@neural/types/table';
 
 /** 动作分类 */
-export type GraphActionGroupType = 'window' | 'http' | 'table';
+export type GraphActionGroupType = 'action:window' | 'action:http' | 'action:table';
 
 /** 动作分类定义：面板按分类分组展示 */
 export interface GraphActionGroup {
@@ -51,12 +51,12 @@ export interface GraphAction extends GraphNodeDefinition {
 
 /** 可选动作分类列表 */
 export const graphActionGroups: GraphActionGroup[] = [
-  { type: 'window', label: '开启窗口' },
-  { type: 'http', label: 'HTTP 请求' },
-  { type: 'table', label: '表格操作' },
+  { type: 'action:window', label: '开启窗口' },
+  { type: 'action:http', label: 'HTTP 请求' },
+  { type: 'action:table', label: '表格操作' },
 ];
 
-/** 节点配置：键为页面类型、容器子类型、按钮 / 数据源节点类型 */
+/** 节点配置：键为页面类型、容器子类型、按钮、数据源节点类型 */
 export const graphPageNodes: Record<string, GraphNodeDefinition> = {
   [nodeTypes.page]: {
     label: '页面',
@@ -103,7 +103,7 @@ export const graphPageNodes: Record<string, GraphNodeDefinition> = {
   },
   [containerSubTypes.tabs]: {
     label: '选项卡容器',
-    icon: 'Tabs',
+    icon: 'LayoutList',
     theme: 'emerald',
     handles: {
       left: [nodeTypes.page],
@@ -129,7 +129,7 @@ export const graphPageNodes: Record<string, GraphNodeDefinition> = {
 export const graphActions: GraphAction[] = [
   {
     type: 'openDrawer',
-    group: 'window',
+    group: 'action:window',
     label: '抽屉',
     icon: 'PanelRight',
     theme: 'yellow',
@@ -161,7 +161,7 @@ export const graphActions: GraphAction[] = [
   },
   {
     type: 'openDialog',
-    group: 'window',
+    group: 'action:window',
     label: '弹窗',
     icon: 'AppWindow',
     theme: 'yellow',
@@ -193,7 +193,7 @@ export const graphActions: GraphAction[] = [
   },
   {
     type: 'openConfirm',
-    group: 'window',
+    group: 'action:window',
     label: '确认框',
     icon: 'CircleHelp',
     theme: 'yellow',
@@ -225,7 +225,7 @@ export const graphActions: GraphAction[] = [
   },
   {
     type: 'sendRequest',
-    group: 'http',
+    group: 'action:http',
     label: '发送请求',
     icon: 'Send',
     theme: 'yellow',
@@ -256,7 +256,7 @@ export const graphActions: GraphAction[] = [
   },
   {
     type: 'refreshTable',
-    group: 'table',
+    group: 'action:table',
     label: '刷新表格',
     icon: 'RefreshCw',
     theme: 'yellow',
@@ -265,7 +265,7 @@ export const graphActions: GraphAction[] = [
   },
   {
     type: 'exportTable',
-    group: 'table',
+    group: 'action:table',
     label: '导出数据',
     icon: 'Download',
     theme: 'yellow',

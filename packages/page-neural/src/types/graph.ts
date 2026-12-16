@@ -52,8 +52,7 @@ export interface GraphEntity {
   typeLabel: string; // 类型名称（页面 / 布局 / 容器 / 数据源）
   icon: string; // 节点图标（来自 graphPageNodes 配置，缺省取节点类型默认图标）
   theme: GraphNodeTheme; // 节点主题色（来自 graphPageNodes 配置，缺省取节点类型默认主题）
-  subType?: string; // 原始子类型（容器 subType / 数据源 type 等），用于读取节点配置
-  subTypeLabel: string; // 子类型名称（容器类型 / 布局方向 / 数据源类型），无则为空串
+  subType: string; // 原始子类型（容器 subType / 动作类型 / 数据源 type 等），无子类型时为空串，用于读取节点配置
   description: string; // 补充说明（页面描述 / 面板数量 / url | json）
   button?: Partial<ActionButton>; // 按钮节点的配置（仅 button 类型使用）
 }

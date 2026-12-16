@@ -10,19 +10,26 @@
 
   defineOptions({ name: 'GraphBaseNode' });
 
-  const props = defineProps<{
-    entity: GraphEntity;
-    referenced: boolean;
-    connected: boolean;
-    selected: boolean;
-    icon: string;
-    /** 使用的主题色 */
-    theme: NodeTheme;
-    /** 是否显示主题色背景 */
-    showBgColor?: boolean;
-    /** 四向句柄配置：未提供时沿用原有静态句柄 */
-    handles?: GraphHandles;
-  }>();
+  const props = withDefaults(
+    defineProps<{
+      entity: GraphEntity;
+      referenced: boolean;
+      connected: boolean;
+      selected: boolean;
+      icon: string;
+      /** 使用的主题色 */
+      theme: NodeTheme;
+      /** 是否显示主题色背景 */
+      showBgColor?: boolean;
+      /** 是否显示节点类型标签 */
+      showTypeLabel?: boolean;
+      /** 四向句柄配置：未提供时沿用原有静态句柄 */
+      handles?: GraphHandles;
+    }>(),
+    {
+      showTypeLabel: true,
+    }
+  );
 
   /** 未提供句柄配置时的默认规则：上下方向按节点类型区分数据模型引用边 */
   const defaultHandles = computed<GraphHandles>(() => ({
@@ -48,14 +55,6 @@
 
   const toneClass = computed(() => TONE_CLASSES[tone.value]);
 
-  /** 主题色浅色背景：仅在开启 showBgColor 时使用 */
-  const TONE_BG_CLASSES: Record<NodeTone, string> = {
-    emerald: 'bg-(--p-emerald-50) dark:bg-(--p-emerald-950)',
-    yellow: 'bg-(--p-yellow-50) dark:bg-(--p-yellow-950)',
-    rose: 'bg-(--p-rose-50) dark:bg-(--p-rose-950)',
-    zinc: 'bg-(--p-zinc-50) dark:bg-(--p-zinc-950)',
-  };
-
   /** 数据源节点未引用时保持虚线边框 */
   const borderStyleClass = computed(() =>
     tone.value === 'rose' && !props.referenced ? 'border-dashed' : ''
@@ -63,7 +62,7 @@
 
   /** 节点背景：开启 showBgColor 时使用主题色浅色背景，否则使用默认卡片背景 */
   const surfaceClass = computed(() =>
-    props.showBgColor ? TONE_BG_CLASSES[tone.value] : 'bg-white dark:bg-gray-900'
+    props.showBgColor ? toneClass.value.bg : 'bg-white dark:bg-gray-900'
   );
 </script>
 
@@ -123,9 +122,17 @@
         :position="Position.Bottom"
       />
 
-      <div class="flex items-center gap-2 border-b border-gray-100 px-2 py-2 dark:border-gray-800">
-        <NeuralIcon :name="icon" :size="14" class="shrink-0" :class="toneClass.icon" @click.stop />
+      <div class="flex items-center gap-2 px-2 py-2 dark:border-gray-800">
+        <NeuralIcon
+          v-if="icon"
+          :name="icon"
+          :size="14"
+          class="shrink-0"
+          :class="toneClass.icon"
+          @click.stop
+        />
         <Tag
+          v-if="showTypeLabel"
           :value="entity.typeLabel"
           :severity="toneClass.severity"
           class="shrink-0 px-1 py-0 text-[10px]"
@@ -140,21 +147,16 @@
         </div>
       </div>
 
-      <div class="flex flex-col gap-1 px-3 py-2">
-        <span
-          v-if="entity.subTypeLabel"
-          class="truncate text-[10px] text-gray-500 dark:text-gray-400"
-        >
-          {{ entity.subTypeLabel }}
-        </span>
-        <span
-          v-if="entity.description"
-          class="truncate text-[10px] text-gray-500 dark:text-gray-400"
-        >
+      <div v-if="entity.description" class="flex flex-col border-t border-gray-100 gap-1 px-3 py-2">
+        <span class="truncate text-[10px] text-gray-500 dark:text-gray-400">
           {{ entity.description }}
         </span>
-        <span v-if="!referenced" class="truncate text-[10px] text-yellow-500">未被引用</span>
       </div>
+      <span
+        v-if="!referenced"
+        class="absolute -bottom-6 left-0 truncate text-[10px] text-yellow-500"
+        >未被引用</span
+      >
     </div>
   </div>
 </template>

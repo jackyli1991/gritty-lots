@@ -1,5 +1,12 @@
 import { nodeTypes } from '@neural/data/const';
+import {
+  resolveFieldOriginData,
+  resolveFieldPrefix,
+  resolveFieldSuffix,
+} from '@neural/render/utils/table';
+import { resolveField } from '@neural/shared/utils';
 import type { EnumOption } from '@neural/types';
+import type { Field } from '@neural/types/table';
 
 /**
  * 查找匹配的枚举项
@@ -73,4 +80,48 @@ export function getNodeTypeById(id: string): keyof typeof nodeTypes | undefined 
     return undefined;
   }
   return nodeType;
+}
+
+/**
+ * 解析数据对象按绑定字段展示所需的信息（直接返回普通值，在回调中取数用）
+ * @param data 数据对象
+ * @param fieldArr 绑定字段（字符串或字段数组）
+ * @returns
+ *  field: 绑定字段
+ *  fieldData: 绑定字段的原始值
+ *  prefix: 字段前缀
+ *  suffix: 字段后缀
+ *  fullData: 绑定字段的原始值，包含前缀和后缀
+ */
+export function getFieldData(
+  data?: Record<string, any> | undefined,
+  fieldArr?: Field[]
+): {
+  field: string | undefined;
+  fieldData: any;
+  prefix: string;
+  suffix: string;
+  fullData: string;
+} {
+  console.log('getFieldData', data, fieldArr);
+  if (data == null || fieldArr == null)
+    return {
+      field: undefined,
+      fieldData: undefined,
+      prefix: '',
+      suffix: '',
+      fullData: '',
+    };
+  const field = resolveField(fieldArr);
+  const fieldData = resolveFieldOriginData(data, fieldArr);
+  const prefix = resolveFieldPrefix(fieldArr);
+  const suffix = resolveFieldSuffix(fieldArr);
+  const fullData = `${prefix}${fieldData}${suffix}`;
+  return {
+    field,
+    fieldData,
+    prefix,
+    suffix,
+    fullData,
+  };
 }

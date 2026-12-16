@@ -8,6 +8,7 @@
     currentData,
     resetDrawer,
   } from '@neural/render/actions/openDrawer';
+  import { getFieldData } from '@neural/render/utils/common';
   import Button from 'primevue/button';
   import Drawer from 'primevue/drawer';
   import type { DrawerPassThroughOptions } from 'primevue/drawer';
@@ -22,6 +23,9 @@
       if (!value) closeDrawer();
     },
   });
+
+  const header = computed(() => getFieldData(currentData, drawerModel.value.header).fullData);
+  const subHeader = computed(() => getFieldData(currentData, drawerModel.value.subHeader).fullData);
 
   /** 根节点样式：动作配置的 Tailwind 类名叠加到抽屉上 */
   const pt = computed<DrawerPassThroughOptions>(() => ({
@@ -46,9 +50,9 @@
   >
     <template #header>
       <div class="flex flex-col gap-0.5">
-        <span class="text-base font-medium">{{ drawerModel.header || '抽屉' }}</span>
-        <span v-if="drawerModel.subHeader" class="text-xs text-gray-400 dark:text-gray-500">
-          {{ drawerModel.subHeader }}
+        <span v-if="header" class="text-base font-medium">{{ header }}</span>
+        <span v-if="subHeader" class="text-xs text-gray-400 dark:text-gray-500">
+          {{ subHeader }}
         </span>
       </div>
     </template>
@@ -56,7 +60,7 @@
     <div
       class="p-neural-action-drawer flex h-full items-center justify-center text-xs text-gray-400 dark:text-gray-500"
     >
-      {{ currentData }}
+      <!-- {{ currentData }} -->
     </div>
 
     <template v-if="hasFooter" #footer>

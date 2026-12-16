@@ -1,4 +1,5 @@
 import { nodeTypes } from '@neural/data/const';
+import type { Field } from '@neural/types/table';
 import { ref } from 'vue';
 
 import { runAction } from './run';
@@ -10,9 +11,9 @@ export type DrawerPosition = 'left' | 'right' | 'top' | 'bottom' | 'full';
 /** 抽屉配置：字段与 core/graph/forms/openDrawer.ts 的表单一致 */
 export interface OpenDrawerModel {
   /** 标题 */
-  header?: string;
+  header?: Field[];
   /** 副标题 */
-  subHeader?: string;
+  subHeader?: Field[];
   /** 弹出位置 */
   position?: DrawerPosition;
   /** 关闭按钮 */

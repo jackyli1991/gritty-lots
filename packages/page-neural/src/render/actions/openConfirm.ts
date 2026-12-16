@@ -1,4 +1,6 @@
 import { nodeTypes } from '@neural/data/const';
+import { getFieldData } from '@neural/render/utils/common';
+import type { Field } from '@neural/types/table';
 import type { ConfirmationOptions } from 'primevue/confirmationoptions';
 import type { ConfirmationServiceMethods } from 'primevue/confirmationservice';
 import { ref } from 'vue';
@@ -23,9 +25,9 @@ export function setConfirmService(service: ConfirmationServiceMethods) {
 /** 确认框配置：字段与 core/graph/forms/openConfirm.ts 的表单一致 */
 export interface OpenConfirmModel {
   /** 标题 */
-  header?: string;
+  header?: Field[];
   /** 内容 */
-  message?: string;
+  message?: Field[];
   /** 弹出位置 */
   position?: ConfirmationOptions['position'];
   /** 关闭按钮文本 */
@@ -59,8 +61,8 @@ export function invokeOpenConfirmAction(action: NextAction, data?: Record<string
 
   confirmService.require({
     group: CONFIRM_DIALOG_GROUP,
-    header: model.header || '确认',
-    message: model.message,
+    header: getFieldData(data, model.header).fullData || '确认',
+    message: getFieldData(data, model.message).fullData || '',
     position: model.position || 'center',
     rejectLabel: model.rejectLabel || '关闭',
     acceptLabel: model.acceptLabel || '确认',

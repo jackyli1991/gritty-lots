@@ -4,6 +4,7 @@
   import { nodeTypes } from '@neural/data/const';
   import StatusPlaceholder from '@neural/shared/components/statusPlaceholder/index.vue';
   import { usePageNeuralStore } from '@neural/store';
+  import { useGraphStore } from '@neural/store/graph';
   import type { GraphEntity, FormOptions } from '@neural/types';
   import Tag from 'primevue/tag';
   import { computed } from 'vue';
@@ -14,8 +15,6 @@
 
   const props = defineProps<{
     visible: boolean;
-    /** 当前选中节点的实体展示信息 */
-    entity?: GraphEntity;
     /** 当前选中节点的画布 id */
     nodeId?: string;
   }>();
@@ -24,16 +23,23 @@
   }>();
 
   const pageNeuralStore = usePageNeuralStore();
+  const graphStore = useGraphStore();
+
+  /** 当前选中节点的实体展示信息 */
+  const entity = computed<GraphEntity | undefined>(() => {
+    const node = pageNeuralStore.nodes.find((item) => item.nodeId === props.nodeId);
+    return node ? graphStore.getGraphEntity(node.referId) : undefined;
+  });
 
   // 主题色与图标：实体展示信息已按 graphPageNodes / graphActions 配置解析
-  const theme = computed<NodeTheme>(() => props.entity?.theme ?? 'emerald');
+  const theme = computed<NodeTheme>(() => entity.value?.theme ?? 'emerald');
   const tone = computed(() => TONE_CLASSES[theme.value]);
 
-  const icon = computed(() => props.entity?.icon ?? 'Box');
+  const icon = computed(() => entity.value?.icon ?? 'Box');
 
   // 节点表单配置, 仅展示动作节点的属性
   const nodeFormConfig = computed<FormOptions | null>(() => {
-    const { type, id } = props.entity || {};
+    const { type, id } = entity.value || {};
     if (type !== nodeTypes.action || !id) return null;
     return formMaps[id]?.formConfig || null;
   });
@@ -73,7 +79,7 @@
               <span class="truncate font-mono text-[12px] text-gray-400">{{ entity.id }}</span>
             </div>
             <span class="truncate font-mono text-[11px] text-gray-400">{{
-              entity.subTypeLabel
+              entity.description
             }}</span>
           </div>
         </div>

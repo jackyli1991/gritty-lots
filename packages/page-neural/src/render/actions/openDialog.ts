@@ -1,4 +1,5 @@
 import { nodeTypes } from '@neural/data/const';
+import type { Field } from '@neural/types/table';
 import { ref } from 'vue';
 
 import { runAction } from './run';
@@ -19,9 +20,9 @@ export type DialogPosition =
 /** 弹窗配置：由图形编辑器写入动作节点 data */
 export interface OpenDialogModel {
   /** 标题 */
-  header?: string;
+  header?: Field[];
   /** 副标题 */
-  subHeader?: string;
+  subHeader?: Field[];
   /** 弹出位置 */
   position?: DialogPosition;
   /** 关闭按钮 */

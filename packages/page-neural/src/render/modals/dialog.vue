@@ -8,6 +8,7 @@
     dialogVisible,
     resetDialog,
   } from '@neural/render/actions/openDialog';
+  import { getFieldData } from '@neural/render/utils/common';
   import Button from 'primevue/button';
   import Dialog from 'primevue/dialog';
   import type { DialogPassThroughOptions } from 'primevue/dialog';
@@ -22,6 +23,9 @@
       if (!value) closeDialog();
     },
   });
+
+  const header = computed(() => getFieldData(currentData, dialogModel.value.header).fullData);
+  const subHeader = computed(() => getFieldData(currentData, dialogModel.value.subHeader).fullData);
 
   /** 根节点样式：默认宽度 + 动作配置的 Tailwind 类名叠加到弹窗上 */
   const pt = computed<DialogPassThroughOptions>(() => ({
@@ -47,9 +51,9 @@
   >
     <template #header>
       <div class="flex flex-col gap-0.5">
-        <span class="text-base font-medium">{{ dialogModel.header || '弹窗' }}</span>
-        <span v-if="dialogModel.subHeader" class="text-xs text-gray-400 dark:text-gray-500">
-          {{ dialogModel.subHeader }}
+        <span v-if="header" class="text-base font-medium">{{ header }}</span>
+        <span v-if="subHeader" class="text-xs text-gray-400 dark:text-gray-500">
+          {{ subHeader }}
         </span>
       </div>
     </template>
@@ -57,7 +61,7 @@
     <div
       class="p-neural-action-dialog flex min-h-30 items-center justify-center text-xs text-gray-400 dark:text-gray-500"
     >
-      {{ currentData }}
+      <!-- {{ currentData }} -->
     </div>
 
     <template v-if="hasFooter" #footer>

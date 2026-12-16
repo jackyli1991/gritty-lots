@@ -54,8 +54,11 @@
   /** 切换编辑模式 */
   function toggleExpanded() {
     setEditable(!neuralGraphEditable.value);
-    // 切换编辑模式时，清空选中的容器 id
-    if (!neuralGraphEditable.value) pageNeuralStore.setSelectedContainerId('');
+    // 关闭编辑模式时，清空选中的容器 id
+    if (!neuralGraphEditable.value) {
+      pageNeuralStore.setSelectedContainerId('');
+      graphStore.setGraphVisible(false);
+    }
   }
 
   /** 保存当前布局 */

@@ -153,31 +153,92 @@
     modelValue.value = [...selectedValues.value.filter(isCustomValue), ...treeValues];
   }
 
-  /** 是否展示自定义输入框 */
-  const adding = ref(false);
+  /** value 区域是否展示「新增自定义项」输入框 */
+  const addingInValue = ref(false);
 
-  /** 自定义输入内容 */
-  const customInput = ref('');
+  /** value 区域新增输入内容 */
+  const valueCustomInput = ref('');
 
-  const inputRef = ref<{ $el?: HTMLInputElement } | null>(null);
+  /** 新增输入框引用 */
+  const valueInputRef = ref<{ $el?: HTMLInputElement } | null>(null);
 
-  /** 点击「添加」：展示输入框并自动聚焦 */
-  async function startAdd() {
-    adding.value = true;
-    await nextTick();
-    inputRef.value?.$el?.focus();
+  /** 正在编辑的自定义项 key（null 表示当前无编辑态） */
+  const editingKey = ref<string | null>(null);
+
+  /** 编辑中的临时文本 */
+  const editingText = ref('');
+
+  /** 编辑输入框 DOM 引用：以自定义项 key 为索引，配合函数 ref 精确定位当前编辑项 */
+  const editInputEls = new Map<string, HTMLInputElement>();
+
+  function setEditInputRef(key: string, el: unknown) {
+    if (el && typeof el === 'object' && '$el' in el) {
+      editInputEls.set(key, (el as { $el: HTMLInputElement }).$el);
+    } else {
+      editInputEls.delete(key);
+    }
   }
 
-  /** 回车确认：自定义值以 { type: 'custom', value } 追加，自动去重去空白 */
-  function confirmCustom() {
-    const value = customInput.value.trim();
+  /** 点击 value 区域「添加」：展示输入框并自动聚焦 */
+  async function startValueAdd() {
+    cancelEdit();
+    addingInValue.value = true;
+    await nextTick();
+    valueInputRef.value?.$el?.focus();
+  }
+
+  /** 回车/失焦确认新增：以 { type: 'custom', value } 追加，自动去空白、去重 */
+  function confirmValueAdd() {
+    const value = valueCustomInput.value.trim();
+    addingInValue.value = false;
+    valueCustomInput.value = '';
+
     if (!value) return;
+    if (selectedValues.value.some((item) => getItemText(item) === value)) return;
 
-    if (!selectedValues.value.some((item) => getItemText(item) === value)) {
-      modelValue.value = [...selectedValues.value, { type: 'custom', value }];
-    }
+    modelValue.value = [...selectedValues.value, { type: 'custom', value }];
+  }
 
-    customInput.value = '';
+  /** 取消新增 */
+  function cancelValueAdd() {
+    addingInValue.value = false;
+    valueCustomInput.value = '';
+  }
+
+  /** 点击自定义项：进入内联编辑态 */
+  async function startEdit(item: CustomField) {
+    addingInValue.value = false;
+    valueCustomInput.value = '';
+    const key = getItemKey(item);
+    editingKey.value = key;
+    editingText.value = item.value;
+    await nextTick();
+    editInputEls.get(key)?.focus();
+  }
+
+  /** 取消编辑，丢弃临时文本 */
+  function cancelEdit() {
+    editingKey.value = null;
+    editingText.value = '';
+  }
+
+  /** 回车/失焦保存编辑：写回对应自定义项，自动去空白、去重 */
+  function confirmEdit(index: number) {
+    const value = editingText.value.trim();
+    const key = editingKey.value;
+    cancelEdit();
+
+    if (!key || !value) return;
+
+    const list = [...selectedValues.value];
+    const current = list[index];
+    // 索引处必须仍是进入编辑时的那一项，避免外部变更导致误写
+    if (!isCustomValue(current) || getItemKey(current) !== key) return;
+    // 与其它项文本重复则放弃保存
+    if (list.some((item, itemIndex) => itemIndex !== index && getItemText(item) === value)) return;
+
+    list[index] = { type: 'custom', value };
+    modelValue.value = list;
   }
 
   /** 按索引删除单个已选值 */
@@ -189,13 +250,18 @@
   const sortableEl = useTemplateRef<HTMLElement>('sortableEl');
 
   /** 已选值拖拽排序：按拖拽索引重排数组 */
-  useSortableList(sortableEl, {
+  const { option: setSortableOption } = useSortableList(sortableEl, {
     onMove(from, to) {
       const list = [...selectedValues.value];
       const [moved] = list.splice(from, 1);
       list.splice(to, 0, moved);
       modelValue.value = list;
     },
+  });
+
+  /** 编辑或新增期间禁用拖拽，避免输入框与 SortableJS 抢事件 */
+  watch([addingInValue, editingKey], ([adding, editing]) => {
+    setSortableOption('disabled', adding || editing !== null);
   });
 </script>
 
@@ -208,16 +274,33 @@
     :formControl="nestedFormControl"
     @update:modelValue="onSelectionChange"
   >
-    <!-- 回显：树选项用 Tag，自定义值用普通 span，均支持单个删除 -->
+    <!-- 回显：树选项用 Tag；自定义项支持点击内联编辑；value 区域支持自定义新增 -->
     <template #value="{ placeholder }">
-      <div v-if="selectedValues.length" ref="sortableEl" class="flex flex-wrap items-center gap-1">
+      <div ref="sortableEl" class="flex flex-wrap items-center gap-1">
         <div
           v-for="(item, index) in selectedValues"
           :key="getItemKey(item)"
           data-sortable-item
           class="inline-flex cursor-grab -mt-1 -mb-1"
         >
-          <Tag v-if="isTreeValue(item)" severity="secondary" class="max-w-full">
+          <!-- 自定义项编辑态 -->
+          <InputText
+            v-if="isCustomValue(item) && editingKey === getItemKey(item)"
+            :ref="(el) => setEditInputRef(getItemKey(item), el)"
+            v-model="editingText"
+            size="small"
+            class="w-24 min-w-0 py-0!"
+            :formControl="nestedFormControl"
+            @click.stop
+            @mousedown.stop
+            @touchstart.stop
+            @keydown.enter.stop.prevent="confirmEdit(index)"
+            @keydown.esc.stop.prevent="cancelEdit"
+            @blur="confirmEdit(index)"
+          />
+
+          <!-- 树选项：Tag + 删除 -->
+          <Tag v-else-if="isTreeValue(item)" severity="secondary" class="max-w-full">
             <span class="inline-flex min-w-0 items-center gap-1">
               <span class="truncate">{{ item }}</span>
               <NeuralIcon
@@ -229,11 +312,21 @@
               />
             </span>
           </Tag>
+
+          <!-- 其它项（含自定义项）：自定义项点击文本进入编辑 + 删除 -->
           <span
             v-else
-            class="inline-flex min-w-0 items-center gap-1 text-sm px-1.5 py-0.5 rounded-md text-gray-700 dark:text-gray-200"
+            class="inline-flex min-w-0 items-center gap-1 text-xs px-1.5 py-0.5 rounded-md text-gray-700 dark:text-gray-200"
           >
-            <span class="truncate">{{ getItemText(item) }}</span>
+            <span
+              class="truncate"
+              :class="isCustomValue(item) ? 'cursor-text' : ''"
+              :title="isCustomValue(item) ? '点击编辑' : undefined"
+              @click.stop="isCustomValue(item) && startEdit(item)"
+              @mousedown.stop
+              @touchstart.stop
+              >{{ getItemText(item) }}</span
+            >
             <NeuralIcon
               name="X"
               :size="12"
@@ -243,28 +336,43 @@
             />
           </span>
         </div>
-      </div>
-      <span v-else class="text-gray-400 dark:text-gray-500">{{ placeholder }}</span>
-    </template>
 
-    <!-- 自定义添加：按钮 → 输入框（自动聚焦）→ 回车写入 -->
-    <template v-if="customOption" #footer>
-      <div class="mt-1 flex items-center gap-2 border-t border-gray-200 p-2 dark:border-gray-700">
-        <Button v-if="!adding" text size="small" @click="startAdd">
-          <NeuralIcon name="Plus" :size="14" />
-          <span>添加</span>
-        </Button>
-        <InputText
-          v-else
-          ref="inputRef"
-          v-model="customInput"
-          size="small"
-          placeholder="输入自定义选项后回车"
-          class="min-w-0 flex-1"
-          :formControl="nestedFormControl"
-          @keydown.enter.stop.prevent="confirmCustom"
-          @blur="adding = false"
-        />
+        <!-- value 区域内新增自定义项：按钮 → 输入框（自动聚焦）→ 回车/失焦写入 -->
+        <template v-if="customOption">
+          <InputText
+            v-if="addingInValue"
+            ref="valueInputRef"
+            v-model="valueCustomInput"
+            size="small"
+            placeholder="输入后回车"
+            class="w-24 min-w-0 py-0!"
+            :formControl="nestedFormControl"
+            @click.stop
+            @mousedown.stop
+            @touchstart.stop
+            @keydown.enter.stop.prevent="confirmValueAdd"
+            @keydown.esc.stop.prevent="cancelValueAdd"
+            @blur="confirmValueAdd"
+          />
+          <Button
+            v-else
+            text
+            icon-only
+            size="small"
+            class="py-0!"
+            @click.stop="startValueAdd"
+            @mousedown.stop
+            @touchstart.stop
+          >
+            <NeuralIcon name="Plus" :size="14" />
+          </Button>
+        </template>
+
+        <span
+          v-if="!selectedValues.length && !addingInValue"
+          class="text-gray-400 dark:text-gray-500"
+          >{{ placeholder }}</span
+        >
       </div>
     </template>
   </TreeSelect>

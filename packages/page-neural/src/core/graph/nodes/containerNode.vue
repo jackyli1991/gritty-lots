@@ -5,7 +5,7 @@
   import { computed } from 'vue';
 
   import { graphPageNodes } from '../actions';
-  import { BUTTON_GAP } from '../config';
+  import { BUTTON_GAP, BUTTON_HEIGHT, CARD_HEIGHT, SHELL_WIDTH } from '../config';
   import BaseNode from './baseNode.vue';
 
   defineOptions({ name: 'GraphContainerNode' });
@@ -38,8 +38,8 @@
   const shellStyle = computed(() => {
     if (!childButtonCount.value) return {};
     return {
-      width: '300px',
-      height: `${Math.max(60, childButtonCount.value * BUTTON_GAP)}px`,
+      width: SHELL_WIDTH + 'px',
+      height: `${Math.max(CARD_HEIGHT, childButtonCount.value * (BUTTON_GAP + BUTTON_HEIGHT) - BUTTON_GAP)}px`,
     };
   });
 </script>

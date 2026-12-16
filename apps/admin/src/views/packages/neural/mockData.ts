@@ -885,7 +885,137 @@ export const initialDataSources: DataSource[] = [
 ];
 
 // 节点
-export const initialNodes: GraphNode[] = [];
+export const initialNodes: GraphNode[] = [
+  { nodeId: 'node-aVQz1DeljeP1', referId: 'page-3POxwuiQjnZr' },
+  { nodeId: 'node-FF5rs8upAote', referId: 'container-Nv5tFasd7Q67' },
+  { nodeId: 'node-AzYVKH4NLddG', referId: 'data-zfrtJ-HHelzL' },
+  { nodeId: 'node-vWsaGSmsmGWG', referId: 'page-Y2AjZARtu6uX' },
+  { nodeId: 'node-WDIkM15nUvCT', referId: 'container-7q3cGbPIIEaV' },
+  { nodeId: 'node-EfwVXr0qAu2V', referId: 'container-WOaSHlKwmkL-' },
+  { nodeId: 'node-EJJyvtQsOwHj', referId: 'page-6MK8CDNpxb3x' },
+  { nodeId: 'node-B4_gkE0RSI0w', referId: 'container-l50lG6YIPAAY' },
+  { nodeId: 'node-ovIpW9ppWAIA', referId: 'container-o9TFXqQVqcVV' },
+  { nodeId: 'node-qfbSnaEYZn-_', referId: 'container-EBZO4Iqf3pqj' },
+  {
+    nodeId: 'node-MVRbGG_vfIPn',
+    referId: 'confirmButton:container-7q3cGbPIIEaV',
+    parentNode: 'node-WDIkM15nUvCT',
+  },
+  {
+    nodeId: 'node-D4PjTfCtnpUQ',
+    referId: 'button-HGyuwXj2u__e',
+    parentNode: 'node-EfwVXr0qAu2V',
+  },
+  {
+    nodeId: 'node-1m1Lsv4vrRXb',
+    referId: 'button-aBDNVsB-Zbpq',
+    parentNode: 'node-EfwVXr0qAu2V',
+  },
+  {
+    nodeId: 'node-RgMR1eOrZaQ_',
+    referId: 'button-TrIpKmsO8b2u',
+    parentNode: 'node-EfwVXr0qAu2V',
+  },
+  {
+    nodeId: 'node-1fi8KnjwnpHF',
+    referId: 'button-V9SlkwaUqWKt',
+    parentNode: 'node-EfwVXr0qAu2V',
+  },
+  {
+    nodeId: 'node-PEJVwsXrFSmD',
+    referId: 'button-KxjhjMd1lBUp',
+    parentNode: 'node-EfwVXr0qAu2V',
+  },
+  {
+    nodeId: 'node-uQ7w_TTbdDDj',
+    referId: 'button-rKEwjQeNSR8e',
+    parentNode: 'node-EfwVXr0qAu2V',
+  },
+  {
+    nodeId: 'node-ohHMk8S2wYHH',
+    referId: 'confirmButton:container-l50lG6YIPAAY',
+    parentNode: 'node-B4_gkE0RSI0w',
+  },
+  { nodeId: 'node-uu63MOSn6SmY', referId: 'data-cJp9kmq7MIU2' },
+  {
+    nodeId: 'node-sElXtdEnfhyW',
+    referId: 'button-Y4LxYmhsPCPC',
+    parentNode: 'node-ovIpW9ppWAIA',
+  },
+  {
+    nodeId: 'node-tzcKfXaiGQF4',
+    referId: 'button-P5pLd_5FPitf',
+    parentNode: 'node-ovIpW9ppWAIA',
+  },
+  { nodeId: 'node-tM0e9HwovX4_', referId: 'data-793ee1e54167' },
+  { nodeId: 'node-VdkJzYEDlzIu', referId: 'data-dd9b41dc5d98' },
+  { nodeId: 'node-U59SQhw_qeqz', referId: 'data-dcd6e8d210244' },
+  { nodeId: 'node-K2jnbsRYOHAH', referId: 'data-9jPzYAaACSMx' },
+];
 
 // 边
-export const initialEdges: GraphEdge[] = [];
+export const initialEdges: GraphEdge[] = [
+  {
+    id: 'edge-i2pyN_k0xaZL',
+    source: 'node-aVQz1DeljeP1',
+    target: 'node-FF5rs8upAote',
+  },
+  {
+    id: 'edge-3wo9VULRtgvP',
+    source: 'node-aVQz1DeljeP1',
+    target: 'node-AzYVKH4NLddG',
+    dataLink: true,
+    mode: 'source',
+  },
+  {
+    id: 'edge-9rtjpwjP1pQF',
+    source: 'node-vWsaGSmsmGWG',
+    target: 'node-WDIkM15nUvCT',
+  },
+  {
+    id: 'edge-8Y-MVj-MorIg',
+    source: 'node-vWsaGSmsmGWG',
+    target: 'node-EfwVXr0qAu2V',
+  },
+  {
+    id: 'edge-IPalAv6wlSgm',
+    source: 'node-EJJyvtQsOwHj',
+    target: 'node-B4_gkE0RSI0w',
+  },
+  {
+    id: 'edge-JvbbG7pfVVeB',
+    source: 'node-EJJyvtQsOwHj',
+    target: 'node-ovIpW9ppWAIA',
+  },
+  {
+    id: 'edge-p1HfLKaXn0Kq',
+    source: 'node-FF5rs8upAote',
+    target: 'node-aVQz1DeljeP1',
+    dataLink: true,
+    mode: 'reference',
+  },
+  {
+    id: 'edge-h_cCb0cGswA-',
+    source: 'node-FF5rs8upAote',
+    target: 'node-EJJyvtQsOwHj',
+  },
+  {
+    id: 'edge-xEIHR2I7P8da',
+    source: 'node-FF5rs8upAote',
+    target: 'node-vWsaGSmsmGWG',
+  },
+  {
+    id: 'edge-M_PKaKXifQUY',
+    source: 'node-EfwVXr0qAu2V',
+    target: 'node-AzYVKH4NLddG',
+    dataLink: true,
+    mode: 'source',
+  },
+  {
+    id: 'edge-CUPcbXYL4_jg',
+    source: 'node-ovIpW9ppWAIA',
+    target: 'node-uu63MOSn6SmY',
+    dataLink: true,
+    mode: 'source',
+  },
+];

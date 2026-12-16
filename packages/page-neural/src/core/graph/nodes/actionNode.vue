@@ -6,7 +6,7 @@
   import { computed } from 'vue';
 
   import { getGraphAction } from '../actions';
-  import { BUTTON_GAP, BUTTON_TOP } from '../config';
+  import { BUTTON_GAP, BUTTON_HEIGHT, BUTTON_TOP, SHELL_WIDTH } from '../config';
   import BaseNode from './baseNode.vue';
 
   defineOptions({ name: 'GraphActionNode' });
@@ -28,15 +28,18 @@
 
   // 嵌套的子节点数量：窗口类动作带确认 / 取消按钮子节点，需要分组框包住
   const childCount = computed(
-    () => pageNeuralStore.nodes.filter((node) => node.parentNode === props.data.nodeId).length
+    () =>
+      pageNeuralStore.nodes.filter(
+        (node) => node.parentNode === props.data.nodeId && node.referId.includes(props.data.nodeId)
+      ).length
   );
 
   // 分组框尺寸：宽度覆盖动作节点卡片与右侧子按钮，多个子按钮时高度需容纳纵向排列
   const shellStyle = computed(() => {
     if (!childCount.value) return {};
-    const height = BUTTON_TOP + childCount.value * BUTTON_GAP;
+    const height = BUTTON_TOP + childCount.value * (BUTTON_GAP + BUTTON_HEIGHT) - BUTTON_GAP;
     return {
-      width: '300px',
+      width: SHELL_WIDTH + 'px',
       ...(childCount.value > 1 ? { height: `${height}px` } : {}),
     };
   });
@@ -65,6 +68,7 @@
         :selected="data.selected"
         :icon="icon"
         theme="yellow"
+        :showTypeLabel="false"
         :handles="action?.handles"
       />
 

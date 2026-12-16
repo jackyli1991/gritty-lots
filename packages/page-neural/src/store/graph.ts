@@ -17,7 +17,7 @@ import {
   nodeTypes,
 } from '@neural/data/const';
 import { usePageNeuralStore } from '@neural/store';
-import type { GraphEntity } from '@neural/types';
+import type { GraphEntity, GraphEntityType } from '@neural/types';
 import type { GraphActionType } from '@neural/types/actions';
 import type { ActionButton } from '@neural/types/table';
 import { defineStore } from 'pinia';
@@ -41,6 +41,8 @@ export const useGraphStore = defineStore('page-neural-graph', {
   state: () => ({
     // 流程图是否全屏展示
     graphVisible: false,
+    // 当前选中的节点 id（空串表示未选中）
+    selectedNodeId: '',
   }),
   getters: {
     // 返回图节点关联实体的展示信息（页面 / 容器 / 数据源）
@@ -59,8 +61,8 @@ export const useGraphStore = defineStore('page-neural-graph', {
             typeLabel: nodeTypeNames.action,
             icon: action.icon,
             theme: action.theme ?? 'emerald',
-            subTypeLabel: action.description,
-            description: '',
+            subType: action.type,
+            description: action.description,
           };
         }
 
@@ -79,7 +81,6 @@ export const useGraphStore = defineStore('page-neural-graph', {
             icon: buttonDefinition?.icon ?? 'Box',
             theme: buttonDefinition?.theme ?? 'emerald',
             subType: childType,
-            subTypeLabel: '',
             description: '',
             button: childNode?.button ?? {},
           };
@@ -90,6 +91,11 @@ export const useGraphStore = defineStore('page-neural-graph', {
         if (page) {
           const layout = layouts.find((item) => item.id === page.layoutId);
           const pageDefinition = graphPageNodes[nodeTypes.page];
+          const direction = layout
+            ? layout.layout === 'horizontal'
+              ? '水平布局'
+              : '垂直布局'
+            : '';
           return {
             id: page.id,
             name: page.name || nodeTypeNames.page,
@@ -97,8 +103,8 @@ export const useGraphStore = defineStore('page-neural-graph', {
             typeLabel: nodeTypeNames.page,
             icon: pageDefinition?.icon ?? 'Box',
             theme: pageDefinition?.theme ?? 'emerald',
-            subTypeLabel: layout ? (layout.layout === 'horizontal' ? '水平布局' : '垂直布局') : '',
-            description: [layout ? `${layout.children.length} 个面板` : '', page.description]
+            subType: '',
+            description: [direction, `${layout?.children?.length ?? 0} 个面板`, page.description]
               .filter(Boolean)
               .join(' · '),
           };
@@ -112,7 +118,7 @@ export const useGraphStore = defineStore('page-neural-graph', {
           const typeLabel =
             containerSubTypeNames[container.subType as keyof typeof containerSubTypeNames] ??
             container.subType;
-          let subTypeLabel = '';
+          let description = '';
           if (container.subType === containerSubTypes.table) {
             const containerModel = container.props?.containerModel ?? {};
             const columnCount = Array.isArray(containerModel.columns)
@@ -124,7 +130,7 @@ export const useGraphStore = defineStore('page-neural-graph', {
             const actionBtnCount = Array.isArray(containerModel.actionBtns)
               ? containerModel.actionBtns.length
               : 0;
-            subTypeLabel = `${columnCount} 列 · ${tableBtnCount} 个按钮 · ${actionBtnCount} 个操作按钮`;
+            description = `${columnCount} 列 · ${tableBtnCount} 个按钮 · ${actionBtnCount} 个操作按钮`;
           } else if (container.subType === containerSubTypes.tabs) {
             // tabs 容器：统计 tabMaps 中不同的内容引用数量（同一内容被多个 tab 引用时只计一次）
             const tabMaps: { referenceId?: string }[] | undefined =
@@ -132,7 +138,11 @@ export const useGraphStore = defineStore('page-neural-graph', {
             const referenceCount = Array.isArray(tabMaps)
               ? new Set(tabMaps.map((tab) => tab?.referenceId).filter(Boolean)).size
               : 0;
-            subTypeLabel = `${referenceCount} 个内容引用`;
+            description = `${referenceCount} 个内容引用`;
+          } else if (container.subType === containerSubTypes.form) {
+            description = '0个表单项';
+          } else if (container.subType === containerSubTypes.normal) {
+            description = '普通容器';
           }
           return {
             id: container.id,
@@ -142,8 +152,7 @@ export const useGraphStore = defineStore('page-neural-graph', {
             icon: containerDefinition?.icon ?? 'Box',
             theme: containerDefinition?.theme ?? 'emerald',
             subType: container.subType,
-            subTypeLabel,
-            description: container.children.length ? `${container.children.length} 个子容器` : '',
+            description,
           };
         }
 
@@ -165,7 +174,7 @@ export const useGraphStore = defineStore('page-neural-graph', {
               typeLabel: nodeTypeNames.button,
               icon: button.icon ?? buttonDefinition?.icon ?? 'Box',
               theme: buttonDefinition?.theme ?? 'emerald',
-              subTypeLabel: '',
+              subType: '',
               description: c.name || nodeTypeNames.container,
               button,
             };
@@ -180,16 +189,26 @@ export const useGraphStore = defineStore('page-neural-graph', {
             id: dataSource.id,
             name: dataSource.name || nodeTypeNames.data,
             type: nodeTypes.data,
-            typeLabel: nodeTypeNames.data,
+            typeLabel: dataSource.type.toUpperCase() || nodeTypeNames.data,
             icon: dataDefinition?.icon ?? 'Box',
             theme: dataDefinition?.theme ?? 'emerald',
-            subTypeLabel: dataSource.type.toUpperCase(),
+            subType: dataSource.type,
             description: dataSource.url || dataSource.json || '',
           };
         }
 
         return undefined;
       },
+    // 节点 id → 大类（type）与小类（subType）映射：大类用于判断节点种类，小类用于句柄配置的类型匹配
+    nodeTypesMap(): Map<string, { type: GraphEntityType; subType: string }> {
+      const { nodes } = usePageNeuralStore();
+      const map = new Map<string, { type: GraphEntityType; subType: string }>();
+      for (const node of nodes) {
+        const entity = this.getGraphEntity(node.referId);
+        if (entity) map.set(node.nodeId, { type: entity.type, subType: entity.subType });
+      }
+      return map;
+    },
   },
   actions: {
     // 设置流程图显隐

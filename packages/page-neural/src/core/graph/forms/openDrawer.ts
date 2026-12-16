@@ -1,25 +1,35 @@
 import type { FormItemProps } from '@neural/components/form';
+import { getContainerData } from '@neural/core/graph/utils';
+import { useGraphStore } from '@neural/store/graph';
 import { z } from 'zod';
 
 const schema: FormItemProps[] = [
   {
     label: '标题',
     fieldName: 'header',
-    component: 'Input',
+    component: 'FieldsSelect',
     class: 'col-span-1',
     componentProps: {
-      maxlength: 20,
-      placeholder: '请输入抽屉标题',
+      customOption: true, // 允许添加自定义内容
+      placeholder: '输入内容/选择字段',
+      data: () => {
+        const graphStore = useGraphStore();
+        return getContainerData(graphStore.selectedNodeId);
+      },
     },
   },
   {
     label: '副标题',
     fieldName: 'subHeader',
-    component: 'Input',
+    component: 'FieldsSelect',
     class: 'col-span-1',
     componentProps: {
-      maxlength: 50,
-      placeholder: '请输入抽屉副标题',
+      customOption: true, // 允许添加自定义内容
+      placeholder: '输入内容/选择字段',
+      data: () => {
+        const graphStore = useGraphStore();
+        return getContainerData(graphStore.selectedNodeId);
+      },
     },
   },
   {
@@ -124,8 +134,8 @@ export default {
  */
 export function createModel(): Record<string, any> {
   return {
-    header: '',
-    subHeader: '',
+    header: [],
+    subHeader: [],
     position: 'right',
     showCloseIcon: true,
     closeBtnText: '关闭',
