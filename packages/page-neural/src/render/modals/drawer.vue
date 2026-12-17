@@ -7,7 +7,9 @@
     drawerVisible,
     currentData,
     resetDrawer,
+    drawerReferId,
   } from '@neural/render/actions/openDrawer';
+  import ReferenceRender from '@neural/render/components/referenceRender/index.vue';
   import { getFieldsData } from '@neural/render/utils/common';
   import { registerTailwindClasses } from '@neural/render/utils/runtimeTailwind';
   import Button from 'primevue/button';
@@ -65,10 +67,8 @@
       </div>
     </template>
 
-    <div
-      class="p-neural-action-drawer flex h-full items-center justify-center text-xs text-gray-400 dark:text-gray-500"
-    >
-      <!-- {{ currentData }} -->
+    <div class="p-neural-action-drawer relative h-full">
+      <ReferenceRender :reference-id="drawerReferId" />
     </div>
 
     <template v-if="hasFooter" #footer>

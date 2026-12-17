@@ -3,7 +3,7 @@ import type { Field } from '@neural/types/table';
 import { ref } from 'vue';
 
 import { runAction } from './run';
-import { getNextAction, type NextAction } from './utils';
+import { getNextAction, getReferenceReferId, type NextAction } from './utils';
 
 /** 抽屉弹出位置：左侧 / 右侧 / 顶部 / 底部 / 全屏 */
 export type DrawerPosition = 'left' | 'right' | 'top' | 'bottom' | 'full';
@@ -35,6 +35,7 @@ export const drawerModel = ref<OpenDrawerModel>({});
 
 /** 抽屉显隐：渲染层抽屉组件绑定 */
 export const drawerVisible = ref(false);
+export const drawerReferId = ref<string | undefined>(undefined);
 
 /** 当前动作节点与上下文数据：确认后继续沿图执行 */
 let currentAction: NextAction | undefined;
@@ -78,6 +79,7 @@ export function cancelDrawer() {
  */
 export function invokeOpenDrawerAction(action: NextAction, data?: Record<string, any>) {
   currentAction = action;
+  drawerReferId.value = getReferenceReferId(action.targetId);
   currentData = data;
   drawerModel.value = action.data as OpenDrawerModel;
   drawerVisible.value = true;

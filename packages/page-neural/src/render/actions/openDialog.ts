@@ -3,7 +3,7 @@ import type { Field } from '@neural/types/table';
 import { ref } from 'vue';
 
 import { runAction } from './run';
-import { getNextAction, type NextAction } from './utils';
+import { getNextAction, getReferenceReferId, type NextAction } from './utils';
 
 /** 弹窗弹出位置：屏幕居中 / 四边 / 四角 */
 export type DialogPosition =
@@ -44,6 +44,9 @@ export const dialogModel = ref<OpenDialogModel>({});
 
 /** 弹窗显隐：渲染层弹窗组件绑定 */
 export const dialogVisible = ref(false);
+
+/** 弹窗引用的内容节点 id：渲染层按类型渲染页面 / 容器 */
+export const dialogReferId = ref<string | undefined>(undefined);
 
 /** 当前动作节点与上下文数据：确认后继续沿图执行 */
 let currentAction: NextAction | undefined;
@@ -88,6 +91,7 @@ export function cancelDialog() {
 export function invokeOpenDialogAction(action: NextAction, data?: Record<string, any>) {
   currentAction = action;
   currentData = data;
+  dialogReferId.value = getReferenceReferId(action.targetId);
   dialogModel.value = action.data as OpenDialogModel;
   dialogVisible.value = true;
 }

@@ -5,9 +5,11 @@
     confirmDialog,
     currentData,
     dialogModel,
+    dialogReferId,
     dialogVisible,
     resetDialog,
   } from '@neural/render/actions/openDialog';
+  import ReferenceRender from '@neural/render/components/referenceRender/index.vue';
   import { getFieldsData } from '@neural/render/utils/common';
   import { registerTailwindClasses } from '@neural/render/utils/runtimeTailwind';
   import Button from 'primevue/button';
@@ -67,10 +69,8 @@
       </div>
     </template>
 
-    <div
-      class="p-neural-action-dialog flex min-h-30 items-center justify-center text-xs text-gray-400 dark:text-gray-500"
-    >
-      <!-- {{ currentData }} -->
+    <div class="p-neural-action-dialog relative h-full">
+      <ReferenceRender :reference-id="dialogReferId" />
     </div>
 
     <template v-if="hasFooter" #footer>

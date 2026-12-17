@@ -128,7 +128,7 @@
 <template>
   <div
     ref="floatRef"
-    class="fixed z-50 touch-none"
+    class="fixed z-5000 touch-none"
     :class="dragging ? 'cursor-grabbing' : 'cursor-grab'"
     :style="{
       left: `${pos.x}px`,

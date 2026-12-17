@@ -14,7 +14,7 @@ export interface GraphActionGroup {
 }
 
 /** 句柄配置：true 显示且不限类型；数组仅允许连接数组内的节点类型；false / 缺省隐藏 */
-export type GraphHandle = boolean | GraphEntityType[];
+export type GraphHandle = boolean | (GraphEntityType | string)[];
 
 /** 节点四向句柄配置：left / right 为结构引用，top / bottom 为数据模型引用 */
 export interface GraphHandles {
@@ -78,7 +78,7 @@ export const graphPageNodes: Record<string, GraphNodeDefinition> = {
     icon: 'Box',
     theme: 'emerald',
     handles: {
-      left: [nodeTypes.page],
+      left: [nodeTypes.page, nodeTypes.button, nodeTypes.confirmButton],
       top: true,
       right: false,
       bottom: false,
@@ -287,6 +287,15 @@ export const graphActions: GraphAction[] = [
     theme: 'yellow',
     severity: 'secondary',
     description: '重新加载表格数据',
+    handles: {
+      left: [nodeTypes.button, nodeTypes.confirmButton],
+      right: [containerSubTypes.table],
+      top: false,
+      bottom: false,
+    },
+    handleDragConnect: {
+      right: true,
+    },
   },
   {
     type: 'exportTable',

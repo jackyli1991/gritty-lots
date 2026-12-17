@@ -5,11 +5,7 @@ Tabs 容器（渲染层）
 <script setup lang="ts">
   import NeuralIcon from '@neural/components/icon';
   import { useData } from '@neural/composables/useData';
-  import { nodeTypes } from '@neural/data/const';
-  import ContainerRender from '@neural/render/container/index.vue';
-  import PageRender from '@neural/render/page/index.vue';
-  import { getNodeTypeById } from '@neural/render/utils/common';
-  import StatusPlaceholder from '@neural/shared/components/statusPlaceholder/index.vue';
+  import ReferenceRender from '@neural/render/components/referenceRender/index.vue';
   import { resolveField, getObjectValueByPath } from '@neural/shared/utils';
   import type { Container } from '@neural/types';
   import type { TabMap, TabsModelValue } from '@neural/types/tabs';
@@ -19,7 +15,7 @@ Tabs 容器（渲染层）
   import TabPanel from 'primevue/tabpanel';
   import TabPanels from 'primevue/tabpanels';
   import Tabs from 'primevue/tabs';
-  import { computed, ref, watch, h } from 'vue';
+  import { computed, ref, watch } from 'vue';
 
   defineOptions({
     name: 'TabsContainer',
@@ -100,29 +96,6 @@ Tabs 容器（渲染层）
     () => renderTabs.value.find((t) => t.value === activeTab.value)?.referenceId || ''
   );
 
-  // tab内容渲染
-  const renderTabContent = computed(() => {
-    if (!activeReferenceId.value) {
-      return h(StatusPlaceholder, {
-        class: 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2',
-        status: 'configuration',
-        text: 'tab内容为空',
-      });
-    }
-    const nodeType = getNodeTypeById(activeReferenceId.value);
-    if (nodeType === nodeTypes.container) {
-      return h(ContainerRender, { id: activeReferenceId.value });
-    } else if (nodeType === nodeTypes.page) {
-      return h(PageRender, { id: activeReferenceId.value });
-    } else {
-      return h(StatusPlaceholder, {
-        class: 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2',
-        status: 'configuration',
-        text: `未识别的tab内容类型：${activeReferenceId.value}`,
-      });
-    }
-  });
-
   // 监听数据变化，初始化默认选中项
   watch(
     renderTabs,
@@ -158,7 +131,7 @@ Tabs 容器（渲染层）
     </TabList>
     <TabPanels class="flex-1 overflow-auto">
       <TabPanel v-for="(tab, index) in renderTabs" :key="index" :value="tab.value" class="h-full">
-        <component :is="renderTabContent" />
+        <ReferenceRender :reference-id="activeReferenceId" />
       </TabPanel>
     </TabPanels>
   </Tabs>
