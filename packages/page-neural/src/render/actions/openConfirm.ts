@@ -1,4 +1,4 @@
-import { NeuralIcon } from '@neural/components';
+import NeuralIcon from '@neural/components/icon';
 import { nodeTypes } from '@neural/data/const';
 import { getFieldsData } from '@neural/render/utils/common';
 import type { Field } from '@neural/types/table';
