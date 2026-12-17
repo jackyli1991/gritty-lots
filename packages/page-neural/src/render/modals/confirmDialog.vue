@@ -17,10 +17,8 @@
   /** 根节点样式：默认最小宽度 + 动作配置的自定义类名 */
   const pt = computed<ConfirmDialogPassThroughOptions>(() => ({
     root: { class: `min-w-sm ${confirmDialogClass.value}` },
-    icon: { class: 'size-5!' },
     header: { class: 'p-3!' },
-    content: { class: 'pl-3! pr-3! pb-3!' },
-    footer: { class: 'pl-3! pr-3! pb-3!' },
+    footer: { class: 'gap-4!' },
   }));
 </script>
 

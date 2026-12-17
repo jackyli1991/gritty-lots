@@ -33,6 +33,8 @@ export interface OpenDialogModel {
   showConfirmBtn?: boolean;
   /** 确认按钮文本 */
   confirmBtnText?: string;
+  /** 确认按钮类型 */
+  confirmSeverity?: string;
   /** Tailwind 类名 */
   class?: string;
 }

@@ -1,10 +1,9 @@
 import type { FormItemProps } from '@neural/components/form';
+import { IconTips } from '@neural/core/components/IconTips';
 import { generateId } from '@neural/core/utils';
 import { nodeTypes } from '@neural/data/const';
 import { SEVERITY_OPTIONS } from '@neural/data/options';
 import type { ActionButton } from '@neural/types/table';
-import Button from 'primevue/button';
-import { h } from 'vue';
 import { z } from 'zod';
 
 const schema: FormItemProps[] = [
@@ -26,21 +25,7 @@ const schema: FormItemProps[] = [
     componentProps: {
       placeholder: '图标名称',
     },
-    tips: () => {
-      return h('span', {}, [
-        '输入',
-        h(
-          Button,
-          {
-            security: 'primary',
-            variant: 'text',
-            size: 'small',
-            onClick: () => window.open('https://lucide.dev/icons', '_blank'),
-          },
-          { default: () => 'Lucide 图标' }
-        ),
-      ]);
-    },
+    tips: IconTips,
   },
   {
     label: '类型',

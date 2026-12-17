@@ -21,4 +21,12 @@ export const defaultProps: Record<string, Record<string, any>> = {
     optionLabel: 'label',
     optionValue: 'value',
   },
+  // ToggleButton: {
+  //   size: 'small',
+  //   pt: {
+  //     root: {
+  //       style: '--p-togglebutton-sm-padding: 2px',
+  //     }
+  //   }
+  // },
 };

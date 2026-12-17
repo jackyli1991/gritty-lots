@@ -1,5 +1,6 @@
 import type { FormItemProps } from '@neural/components/form';
 import { getContainerData } from '@neural/core/graph/utils';
+import { SEVERITY_OPTIONS } from '@neural/data/options';
 import { useGraphStore } from '@neural/store/graph';
 import { z } from 'zod';
 
@@ -8,7 +9,7 @@ const schema: FormItemProps[] = [
     label: '标题',
     fieldName: 'header',
     component: 'FieldsSelect',
-    class: 'col-span-1',
+    class: 'col-span-full',
     componentProps: {
       customOption: true, // 允许添加自定义内容
       placeholder: '输入内容/选择字段',
@@ -22,7 +23,7 @@ const schema: FormItemProps[] = [
     label: '副标题',
     fieldName: 'subHeader',
     component: 'FieldsSelect',
-    class: 'col-span-1',
+    class: 'col-span-full',
     componentProps: {
       customOption: true, // 允许添加自定义内容
       placeholder: '输入内容/选择字段',
@@ -36,7 +37,7 @@ const schema: FormItemProps[] = [
     label: '弹出位置',
     fieldName: 'position',
     component: 'SelectButton',
-    class: 'col-span-1',
+    class: 'col-span-full',
     componentProps: {
       allowEmpty: false,
       options: [
@@ -59,13 +60,13 @@ const schema: FormItemProps[] = [
     },
   },
   {
-    label: '关闭按钮文本',
+    label: '',
     fieldName: 'closeBtnText',
     component: 'Input',
-    class: 'col-span-1',
+    class: 'col-span-2',
     componentProps: {
       maxlength: 12,
-      placeholder: '默认为：关闭',
+      placeholder: '请输入关闭按钮文本',
     },
     dependencies: {
       trigger: ['showCloseIcon'],
@@ -73,6 +74,13 @@ const schema: FormItemProps[] = [
         hidden: !values.showCloseIcon,
       }),
     },
+  },
+  {
+    label: '',
+    fieldName: '',
+    showLabel: false,
+    component: 'FullSeperate', // 分隔线
+    class: 'col-span-full mb-0!',
   },
   {
     label: '确认按钮',
@@ -85,13 +93,28 @@ const schema: FormItemProps[] = [
     },
   },
   {
-    label: '确认按钮文本',
+    label: '',
     fieldName: 'confirmBtnText',
     component: 'Input',
-    class: 'col-span-1',
+    class: 'col-span-2',
     componentProps: {
       maxlength: 12,
-      placeholder: '默认为：确认',
+      placeholder: '请输入确认按钮文本',
+    },
+    dependencies: {
+      trigger: ['showConfirmBtn'],
+      resolve: ({ values }: { values: Record<string, any> }) => ({
+        hidden: !values.showConfirmBtn,
+      }),
+    },
+  },
+  {
+    label: '确认按钮类型',
+    fieldName: 'confirmSeverity',
+    component: 'TagTypes',
+    class: 'col-span-full',
+    componentProps: {
+      options: SEVERITY_OPTIONS,
     },
     dependencies: {
       trigger: ['showConfirmBtn'],
@@ -104,12 +127,12 @@ const schema: FormItemProps[] = [
     label: 'Tailwind类名',
     fieldName: 'class',
     component: 'Input',
-    class: 'col-span-1',
+    class: 'col-span-full',
     componentProps: {
-      maxlength: 12,
+      maxlength: 120,
       placeholder: '请输入',
     },
-    tips: 'Tailwind类名，用于自定义抽屉样式',
+    tips: 'Tailwind类名，用于自定义样式',
   },
 ];
 
@@ -122,7 +145,7 @@ export default {
   formConfig: {
     schema,
     rules,
-    columns: 1,
+    columns: 3,
     autoComplete: true,
   },
   // 弹窗配置
@@ -141,6 +164,7 @@ export function createModel(): Record<string, any> {
     closeBtnText: '关闭',
     showConfirmBtn: true,
     confirmBtnText: '确认',
+    confirmSeverity: 'primary',
     class: '',
   };
 }

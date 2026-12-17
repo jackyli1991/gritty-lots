@@ -8,11 +8,12 @@
     currentData,
     resetDrawer,
   } from '@neural/render/actions/openDrawer';
-  import { getFieldData } from '@neural/render/utils/common';
+  import { getFieldsData } from '@neural/render/utils/common';
+  import { registerTailwindClasses } from '@neural/render/utils/runtimeTailwind';
   import Button from 'primevue/button';
   import Drawer from 'primevue/drawer';
   import type { DrawerPassThroughOptions } from 'primevue/drawer';
-  import { computed } from 'vue';
+  import { computed, watch } from 'vue';
 
   defineOptions({ name: 'RenderActionDrawer' });
 
@@ -24,8 +25,8 @@
     },
   });
 
-  const header = computed(() => getFieldData(currentData, drawerModel.value.header).fullData);
-  const subHeader = computed(() => getFieldData(currentData, drawerModel.value.subHeader).fullData);
+  const header = computed(() => getFieldsData(currentData, drawerModel.value.header));
+  const subHeader = computed(() => getFieldsData(currentData, drawerModel.value.subHeader));
 
   /** 根节点样式：动作配置的 Tailwind 类名叠加到抽屉上 */
   const pt = computed<DrawerPassThroughOptions>(() => ({
@@ -39,6 +40,13 @@
   const showCloseBtn = computed(() => drawerModel.value.showCloseIcon ?? true);
   const showConfirmBtn = computed(() => drawerModel.value.showConfirmBtn ?? true);
   const hasFooter = computed(() => showCloseBtn.value || showConfirmBtn.value);
+
+  /** 设计态配置的动态 Tailwind 类名：运行时编译成样式后实时生效 */
+  watch(
+    () => drawerModel.value.class,
+    (classNames) => registerTailwindClasses(classNames),
+    { immediate: true }
+  );
 </script>
 
 <template>
@@ -64,7 +72,7 @@
     </div>
 
     <template v-if="hasFooter" #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex justify-end gap-4">
         <Button
           v-if="showCloseBtn"
           :label="drawerModel.closeBtnText || '关闭'"
@@ -76,6 +84,7 @@
         <Button
           v-if="showConfirmBtn"
           :label="drawerModel.confirmBtnText || '确认'"
+          :severity="drawerModel.confirmSeverity || 'primary'"
           size="small"
           @click="confirmDrawer"
         />

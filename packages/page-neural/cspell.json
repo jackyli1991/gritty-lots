@@ -82,7 +82,8 @@
     "rankdir",
     "nodesep",
     "ranksep",
-    "relayout"
+    "relayout",
+    "Seperate"
   ],
   "ignoreWords": [],
   "dictionaries": ["vue", "typescript"],

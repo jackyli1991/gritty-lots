@@ -1,9 +1,10 @@
+import { NeuralIcon } from '@neural/components';
 import { nodeTypes } from '@neural/data/const';
-import { getFieldData } from '@neural/render/utils/common';
+import { getFieldsData } from '@neural/render/utils/common';
 import type { Field } from '@neural/types/table';
 import type { ConfirmationOptions } from 'primevue/confirmationoptions';
 import type { ConfirmationServiceMethods } from 'primevue/confirmationservice';
-import { ref } from 'vue';
+import { ref, h } from 'vue';
 
 import { runAction } from './run';
 import { getNextAction, type NextAction } from './utils';
@@ -28,12 +29,16 @@ export interface OpenConfirmModel {
   header?: Field[];
   /** 内容 */
   message?: Field[];
+  /** 图标 */
+  icon?: string;
   /** 弹出位置 */
   position?: ConfirmationOptions['position'];
   /** 关闭按钮文本 */
   rejectLabel?: string;
   /** 确认按钮文本 */
   acceptLabel?: string;
+  /** 确认按钮类型 */
+  acceptSeverity?: string;
   /** Tailwind 类名 */
   class?: string;
 }
@@ -61,11 +66,12 @@ export function invokeOpenConfirmAction(action: NextAction, data?: Record<string
 
   confirmService.require({
     group: CONFIRM_DIALOG_GROUP,
-    header: getFieldData(data, model.header).fullData || '确认',
-    message: getFieldData(data, model.message).fullData || '',
+    header: getFieldsData(data, model.header) || '确认',
+    message: getFieldsData(data, model.message) || '',
     position: model.position || 'center',
     rejectLabel: model.rejectLabel || '关闭',
     acceptLabel: model.acceptLabel || '确认',
+    icon: model.icon ? h(NeuralIcon, { name: model.icon || '', size: 18 }) : undefined,
     rejectProps: {
       severity: 'secondary',
       outlined: true,
@@ -73,6 +79,7 @@ export function invokeOpenConfirmAction(action: NextAction, data?: Record<string
     },
     acceptProps: {
       size: 'small',
+      severity: model.acceptSeverity || 'primary',
     },
     accept: () => {
       resetConfirmState();

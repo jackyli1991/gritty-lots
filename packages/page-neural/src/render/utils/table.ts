@@ -136,7 +136,16 @@ export function resolveFieldOriginData(
  */
 export function resolveFieldPrefix(fieldArray: Field[] | string): string {
   const field = resolveField(fieldArray);
-  if (!field) return '';
+  // 无有效字段时，全部自定义项的文本即为前缀内容（此时后缀为空）
+  if (!field) {
+    if (!Array.isArray(fieldArray)) return '';
+    let allCustom = '';
+    for (const item of fieldArray) {
+      if (isString(item)) continue;
+      allCustom += item.value.trim();
+    }
+    return allCustom;
+  }
   const fieldIndex = fieldArray.indexOf(field);
   let prefix = '';
   for (const item of fieldArray.slice(0, fieldIndex)) {
@@ -153,6 +162,7 @@ export function resolveFieldPrefix(fieldArray: Field[] | string): string {
  */
 export function resolveFieldSuffix(fieldArray: Field[] | string): string {
   const field = resolveField(fieldArray);
+  // 无有效字段时后缀为空，自定义文本已全部计入前缀
   if (!field) return '';
   const fieldIndex = fieldArray.indexOf(field);
   let suffix = '';

@@ -23,6 +23,7 @@ declare module 'vue' {
     FieldsSelect: typeof import('./src/components/fieldsSelect/fieldsSelect.vue')['default']
     Form: typeof import('./src/components/form/Form.vue')['default']
     FormItem: typeof import('./src/components/form/FormItem.vue')['default']
+    FullSeperate: typeof import('./src/components/fullSeperate/FullSeperate.vue')['default']
     Icon: typeof import('./src/components/icon/icon.vue')['default']
     Input: typeof import('./src/components/input/Input.vue')['default']
     InputNumberSelectGroup: typeof import('./src/components/InputNumberSelectGroup/InputNumberSelectGroup.vue')['default']

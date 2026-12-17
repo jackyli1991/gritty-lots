@@ -8,11 +8,12 @@
     dialogVisible,
     resetDialog,
   } from '@neural/render/actions/openDialog';
-  import { getFieldData } from '@neural/render/utils/common';
+  import { getFieldsData } from '@neural/render/utils/common';
+  import { registerTailwindClasses } from '@neural/render/utils/runtimeTailwind';
   import Button from 'primevue/button';
   import Dialog from 'primevue/dialog';
   import type { DialogPassThroughOptions } from 'primevue/dialog';
-  import { computed } from 'vue';
+  import { computed, watch } from 'vue';
 
   defineOptions({ name: 'RenderActionDialog' });
 
@@ -24,8 +25,8 @@
     },
   });
 
-  const header = computed(() => getFieldData(currentData, dialogModel.value.header).fullData);
-  const subHeader = computed(() => getFieldData(currentData, dialogModel.value.subHeader).fullData);
+  const header = computed(() => getFieldsData(currentData, dialogModel.value.header));
+  const subHeader = computed(() => getFieldsData(currentData, dialogModel.value.subHeader));
 
   /** 根节点样式：默认宽度 + 动作配置的 Tailwind 类名叠加到弹窗上 */
   const pt = computed<DialogPassThroughOptions>(() => ({
@@ -39,6 +40,13 @@
   const showCloseBtn = computed(() => dialogModel.value.showCloseIcon ?? true);
   const showConfirmBtn = computed(() => dialogModel.value.showConfirmBtn ?? true);
   const hasFooter = computed(() => showCloseBtn.value || showConfirmBtn.value);
+
+  /** 设计态配置的动态 Tailwind 类名：运行时编译成样式后实时生效 */
+  watch(
+    () => dialogModel.value.class,
+    (classNames) => registerTailwindClasses(classNames),
+    { immediate: true }
+  );
 </script>
 
 <template>
@@ -47,6 +55,7 @@
     :position="dialogModel.position || 'center'"
     :pt="pt"
     modal
+    dismissableMask
     @after-hide="resetDialog"
   >
     <template #header>
@@ -65,7 +74,7 @@
     </div>
 
     <template v-if="hasFooter" #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex justify-end gap-4">
         <Button
           v-if="showCloseBtn"
           :label="dialogModel.closeBtnText || '关闭'"
@@ -77,6 +86,7 @@
         <Button
           v-if="showConfirmBtn"
           :label="dialogModel.confirmBtnText || '确认'"
+          :severity="dialogModel.confirmSeverity || 'primary'"
           size="small"
           @click="confirmDialog"
         />
