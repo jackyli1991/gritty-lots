@@ -3,6 +3,7 @@ import type { GraphActionType } from '@neural/types/actions';
 import { invokeOpenConfirmAction } from './openConfirm';
 import { invokeOpenDialogAction } from './openDialog';
 import { invokeOpenDrawerAction } from './openDrawer';
+import { invokeSendRequestAction } from './sendRequest';
 import type { NextAction } from './utils';
 
 /** 动作执行函数：入参为动作节点与触发动作时的上下文数据 */
@@ -13,6 +14,7 @@ const actionHandlers: Partial<Record<GraphActionType, ActionHandler>> = {
   openDrawer: invokeOpenDrawerAction,
   openDialog: invokeOpenDialogAction,
   openConfirm: invokeOpenConfirmAction,
+  sendRequest: invokeSendRequestAction,
 };
 
 /** 执行下一步操作：按动作类型分发，未实现的动作仅提示，不中断流程 */

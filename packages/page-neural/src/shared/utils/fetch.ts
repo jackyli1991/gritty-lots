@@ -1,3 +1,4 @@
+import { request } from '@neural/shared/http';
 import { usePageNeuralStore } from '@neural/store';
 import type { DataSource } from '@neural/types';
 
@@ -45,20 +46,14 @@ export async function fetchDataSource(
     }
   }
 
-  const response = await fetch(url.toString(), { method, headers, body });
-  if (!response.ok) {
-    throw new Error(`请求失败：${response.status} ${response.statusText}`);
-  }
+  const data = await request<unknown>(url.toString(), {
+    method,
+    headers,
+    ...(body ? { body } : {}),
+  });
 
-  const text = await response.text();
-  try {
-    const parsed = JSON.parse(text);
-    // 配置了响应字段则取对应路径的数据，否则返回完整响应
-    return source.responseField
-      ? getObjectValueByPath(parsed, source.responseField, parsed)
-      : parsed;
-  } catch {
-    // 非 JSON 响应直接返回原文
-    return text;
-  }
+  // 配置了响应字段则取对应路径的数据，否则返回完整响应
+  return source.responseField
+    ? getObjectValueByPath(data as Record<string, any>, source.responseField, data)
+    : data;
 }

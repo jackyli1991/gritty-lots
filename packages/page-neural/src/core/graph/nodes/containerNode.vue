@@ -23,6 +23,11 @@
   // 容器子类型对应的句柄配置
   const handles = computed(() => graphPageNodes[entity.value?.subType ?? '']?.handles);
 
+  // 容器子类型对应的拖拽连线配置
+  const dragHandles = computed(
+    () => graphPageNodes[entity.value?.subType ?? '']?.handleDragConnect
+  );
+
   // 嵌套的按钮子节点数量：表格容器的按钮排列在容器卡片右侧
   const childButtonCount = computed(
     () =>
@@ -62,6 +67,7 @@
       :icon="entity.icon"
       :theme="entity.theme"
       :handles="handles"
+      :drag-handles="dragHandles"
     />
   </div>
 </template>

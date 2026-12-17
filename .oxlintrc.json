@@ -26,6 +26,12 @@
       {
         "allow": ["**/*.css", "**/*.scss", "**/*.less", "**/*.sass", "**/*.styl"]
       }
+    ],
+    "no-underscore-dangle": [
+      "error",
+      {
+        "allow": ["_data"]
+      }
     ]
   },
   "ignorePatterns": [

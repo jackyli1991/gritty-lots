@@ -32,6 +32,7 @@ export interface GraphEdge {
   source: string;
   target: string;
   dataLink?: boolean; // 数据模型引用边：默认隐藏，选中节点后按引用链路展示
+  dragLink?: boolean; // 拖拽生成的引用边：沿用动作节点主题色，可手动删除
   mode?: DataModelMode; // 数据模型引用边的获取方式（source / reference / custom）
 }
 
@@ -55,4 +56,5 @@ export interface GraphEntity {
   subType: string; // 原始子类型（容器 subType / 动作类型 / 数据源 type 等），无子类型时为空串，用于读取节点配置
   description: string; // 补充说明（页面描述 / 面板数量 / url | json）
   button?: Partial<ActionButton>; // 按钮节点的配置（仅 button 类型使用）
+  tips?: string; // 按钮节点的提示语（仅动作子按钮使用，鼠标移入时展示）
 }

@@ -83,6 +83,7 @@ export const useGraphStore = defineStore('page-neural-graph', {
             subType: childType,
             description: '',
             button: childNode?.button ?? {},
+            tips: childNode?.tips,
           };
         }
 
@@ -323,7 +324,40 @@ export const useGraphStore = defineStore('page-neural-graph', {
       return nodeId;
     },
     /**
-     * 删除画布节点及其相关连线
+     * 拖拽建立连接：把两个已有节点之间的结构引用写入连线（随节点 / 边数据一起持久化）
+     * @param sourceNodeId 拖拽起点节点 id
+     * @param targetNodeId 拖拽落点节点 id
+     * @returns 是否新增连线；节点缺失、自身连接或相同连线已存在时返回 false
+     */
+    connectGraphNodes(sourceNodeId: string, targetNodeId: string): boolean {
+      const pageNeuralStore = usePageNeuralStore();
+      if (!sourceNodeId || !targetNodeId || sourceNodeId === targetNodeId) return false;
+      const nodeIdSet = new Set(pageNeuralStore.nodes.map((node) => node.nodeId));
+      if (!nodeIdSet.has(sourceNodeId) || !nodeIdSet.has(targetNodeId)) return false;
+
+      const existed = pageNeuralStore.edges.some(
+        (edge) => !edge.dataLink && edge.source === sourceNodeId && edge.target === targetNodeId
+      );
+      if (existed) return false;
+
+      pageNeuralStore.edges.push({
+        id: generateId(nodeTypes.edge),
+        source: sourceNodeId,
+        target: targetNodeId,
+        dragLink: true,
+      });
+      return true;
+    },
+    /**
+     * 删除一条连线：拖拽生成的引用边由画布上的删除按钮调用
+     * @param edgeId 连线 id
+     */
+    removeGraphEdge(edgeId: string) {
+      const pageNeuralStore = usePageNeuralStore();
+      pageNeuralStore.edges = pageNeuralStore.edges.filter((edge) => edge.id !== edgeId);
+    },
+    /**
+     * 删除画布节点及其相关连线（含子节点、结构引用连线与数据模型引用连线）
      * @param nodeId 待删除节点的 id
      */
     removeGraphNode(nodeId: string) {
@@ -343,8 +377,15 @@ export const useGraphStore = defineStore('page-neural-graph', {
       }
 
       pageNeuralStore.nodes = pageNeuralStore.nodes.filter((node) => !removedIds.has(node.nodeId));
+
+      // 节点引用的其他节点之间的连线随节点一并删除；端点已不存在的悬空连线同样清理
+      const restNodeIds = new Set(pageNeuralStore.nodes.map((node) => node.nodeId));
       pageNeuralStore.edges = pageNeuralStore.edges.filter(
-        (edge) => !removedIds.has(edge.source) && !removedIds.has(edge.target)
+        (edge) =>
+          !removedIds.has(edge.source) &&
+          !removedIds.has(edge.target) &&
+          restNodeIds.has(edge.source) &&
+          restNodeIds.has(edge.target)
       );
     },
   },

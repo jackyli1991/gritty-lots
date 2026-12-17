@@ -1,4 +1,9 @@
 <script setup lang="ts">
+  import {
+    setHttpErrorPrompt,
+    setHttpResponseHandler,
+    type HttpResponseHandler,
+  } from '@neural/shared/http';
   import { usePageNeuralStore } from '@neural/store';
   import type {
     Container,
@@ -10,8 +15,10 @@
     RequestConfig,
   } from '@neural/types';
   import { storeToRefs } from 'pinia';
+  import { useConfirm } from 'primevue/useconfirm';
   import { computed, onMounted, watch } from 'vue';
 
+  import { CONFIRM_DIALOG_GROUP } from './actions/openConfirm';
   import ActionConfirmDialog from './modals/confirmDialog.vue';
   import ActionDialog from './modals/dialog.vue';
   import ActionDrawer from './modals/drawer.vue';
@@ -35,6 +42,8 @@
     data?: NeuralRenderData;
     /** 请求配置（写入 store，统一数据源请求与表单前缀） */
     requestConfig?: RequestConfig;
+    /** 自定义响应处理：返回业务数据走 resolve，返回 { status, code, message } 时统一提示并中断请求 */
+    responseHandler?: HttpResponseHandler;
   }>();
 
   const pageNeuralStore = usePageNeuralStore();
@@ -67,6 +76,27 @@
     (config) => pageNeuralStore.setRequestConfig(config ?? {}),
     { immediate: true, deep: true }
   );
+
+  // 自定义响应处理写入 http 模块，宿主可随时替换
+  watch(
+    () => props.responseHandler,
+    (handler) => setHttpResponseHandler(handler),
+    { immediate: true }
+  );
+
+  // 请求在组件外发起（无法 inject），统一错误提示的确认服务在此注入
+  const confirm = useConfirm();
+  setHttpErrorPrompt((payload) => {
+    confirm.require({
+      group: CONFIRM_DIALOG_GROUP,
+      header: '请求错误：' + payload.code,
+      message: payload.message,
+      acceptLabel: '知道了',
+      acceptProps: { size: 'small' },
+      // 仅作错误提示，隐藏取消按钮
+      rejectProps: { style: { display: 'none' } },
+    });
+  });
 </script>
 
 <template>

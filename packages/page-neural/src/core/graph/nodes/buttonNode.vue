@@ -4,6 +4,7 @@
   import type { GraphEntity, GraphNodeData } from '@neural/types';
   import { Handle, Position } from '@vue-flow/core';
   import Button from 'primevue/button';
+  import vTooltip from 'primevue/tooltip';
   import { computed } from 'vue';
 
   defineOptions({ name: 'GraphButtonNode' });
@@ -16,6 +17,11 @@
   const entity = computed<GraphEntity | undefined>(() =>
     graphStore.getGraphEntity(props.data.referId)
   );
+
+  /** 按钮节点未配置拖拽连线方向，连接校验恒为不通过 */
+  function rejectConnection(): boolean {
+    return false;
+  }
 </script>
 
 <template>
@@ -30,9 +36,16 @@
 
     <div class="relative rounded-md" :class="data.selected ? 'ring-2 ring-(--p-emerald-400)' : ''">
       <!-- 动作连接从按钮右侧引出 -->
-      <Handle id="structural-source" type="source" :position="Position.Right" />
+      <Handle
+        id="structural-source"
+        type="source"
+        :position="Position.Right"
+        :connectable-start="false"
+        :is-valid-connection="rejectConnection"
+      />
 
       <Button
+        v-tooltip.top="entity?.tips"
         :severity="entity?.button?.severity"
         :variant="entity?.button?.variant"
         :rounded="entity?.button?.rounded"

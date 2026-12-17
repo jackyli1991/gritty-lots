@@ -48,6 +48,17 @@ export const initialEdges: GraphEdge[] = ${JSON.stringify(unref(data.edges))}
 `;
     copy(source);
   }
+
+  /** 自定义响应处理函数 */
+  async function responseHandler(response: any, status: string) {
+    console.log('自定义响应处理函数', response, status);
+    // return {
+    //   status,
+    //   code: '40044',
+    //   message: '自定义错误信息',
+    // };
+    return response;
+  }
 </script>
 
 <template>
@@ -61,6 +72,7 @@ export const initialEdges: GraphEdge[] = ${JSON.stringify(unref(data.edges))}
       },
       baseUrl: '/baseUrl',
     }"
+    :responseHandler="responseHandler"
   />
   <GrittyNeuralGraph @save="handleSave" />
 </template>

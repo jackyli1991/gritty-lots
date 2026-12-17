@@ -83,7 +83,8 @@
     "nodesep",
     "ranksep",
     "relayout",
-    "Seperate"
+    "Seperate",
+    "ofetch"
   ],
   "ignoreWords": [],
   "dictionaries": ["vue", "typescript"],

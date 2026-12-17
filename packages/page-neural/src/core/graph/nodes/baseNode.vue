@@ -25,6 +25,8 @@
       showTypeLabel?: boolean;
       /** 四向句柄配置：未提供时沿用原有静态句柄 */
       handles?: GraphHandles;
+      /** 四向拖拽连线配置：仅配置的方向可从该句柄拖拽建立连接 */
+      dragHandles?: GraphHandles;
     }>(),
     {
       showTypeLabel: true,
@@ -45,6 +47,21 @@
   /** 指定方向的句柄是否显示：有值或为 true 时显示，否则隐藏 */
   function showHandle(side: keyof GraphHandles): boolean {
     return isHandleVisible(resolvedHandles.value[side]);
+  }
+
+  /** 指定方向的句柄是否允许拖拽连线：仅显式配置的方向可拖拽 */
+  function canDragHandle(side: keyof GraphHandles): boolean {
+    return isHandleVisible(props.dragHandles?.[side]);
+  }
+
+  /** 未配置拖拽的方向：连接校验恒为不通过，避免从该句柄拖出连线 */
+  function rejectConnection(): boolean {
+    return false;
+  }
+
+  /** 句柄的连接校验：可拖拽方向沿用全局校验，其余方向直接拒绝 */
+  function handleValidator(side: keyof GraphHandles): (() => boolean) | undefined {
+    return canDragHandle(side) ? undefined : rejectConnection;
   }
 
   /** 节点强调色：未连接的非数据源节点统一灰色，其余使用传入的主题色 */
@@ -86,27 +103,33 @@
         selected ? ['ring-2', toneClass.ring] : '',
       ]"
     >
-      <!-- 结构引用边：左右出入（按句柄配置显示） -->
+      <!-- 结构引用边：左右出入（按句柄配置显示，按拖拽配置决定能否从该句柄拖出连线） -->
       <Handle
         v-if="showHandle('left')"
         id="structural-target"
         type="target"
         :position="Position.Left"
+        :connectable-start="canDragHandle('left')"
+        :is-valid-connection="handleValidator('left')"
       />
       <Handle
         v-if="showHandle('right')"
         id="structural-source"
         type="source"
         :position="Position.Right"
+        :connectable-start="canDragHandle('right')"
+        :is-valid-connection="handleValidator('right')"
       />
 
-      <!-- 数据模型引用边：上下出入（按句柄配置显示） -->
+      <!-- 数据模型引用边：上下出入（按句柄配置显示，按拖拽配置决定能否从该句柄拖出连线） -->
       <Handle
         v-if="showHandle('top')"
         id="data-link-source"
         type="source"
         :position="Position.Top"
         class="page-data-link-handle"
+        :connectable-start="canDragHandle('top')"
+        :is-valid-connection="handleValidator('top')"
       />
       <Handle
         v-if="showHandle('top')"
@@ -114,12 +137,16 @@
         type="target"
         :position="Position.Top"
         class="page-data-link-handle"
+        :connectable-start="canDragHandle('top')"
+        :is-valid-connection="handleValidator('top')"
       />
       <Handle
         v-if="showHandle('bottom')"
         id="data-link-target-bottom"
         type="target"
         :position="Position.Bottom"
+        :connectable-start="canDragHandle('bottom')"
+        :is-valid-connection="handleValidator('bottom')"
       />
 
       <div class="flex items-center gap-2 px-2 py-2 dark:border-gray-800">

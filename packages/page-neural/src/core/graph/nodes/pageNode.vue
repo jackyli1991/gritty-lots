@@ -20,6 +20,9 @@
 
   // 页面节点句柄配置
   const handles = computed(() => graphPageNodes[nodeTypes.page]?.handles);
+
+  // 页面节点拖拽连线配置
+  const dragHandles = computed(() => graphPageNodes[nodeTypes.page]?.handleDragConnect);
 </script>
 
 <template>
@@ -32,6 +35,7 @@
     :icon="entity.icon"
     :theme="entity.theme"
     :handles="handles"
+    :drag-handles="dragHandles"
     show-bg-color
   />
 </template>

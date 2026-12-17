@@ -326,7 +326,7 @@ export const initialContainers: Container[] = [
           { tabKey: 3, referenceId: '', badgeType: 'danger', icon: 'Wrench' },
           {
             tabKey: 2,
-            referenceId: 'page-6MK8CDNpxb3x',
+            referenceId: '',
             badgeType: 'warn',
             icon: 'HeartMinus',
           },

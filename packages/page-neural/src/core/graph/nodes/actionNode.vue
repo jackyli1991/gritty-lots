@@ -70,6 +70,7 @@
         theme="yellow"
         :showTypeLabel="false"
         :handles="action?.handles"
+        :drag-handles="action?.handleDragConnect"
       />
 
       <!-- 删除按钮：右上角，鼠标移入节点时显示 -->

@@ -30,6 +30,8 @@ export interface GraphChildNode {
   type: string;
   /** 按钮属性：仅按钮类子节点使用，透传给 PrimeVue Button */
   button?: Partial<ActionButton>;
+  /** 提示语：仅按钮类子节点使用，鼠标移入按钮节点时以 tooltip 展示 */
+  tips?: string;
 }
 
 /** 节点通用配置：页面 / 容器 / 动作共用 */
@@ -38,6 +40,8 @@ export interface GraphNodeDefinition {
   icon: string;
   theme?: GraphNodeTheme;
   handles?: GraphHandles;
+  /** 拖拽连线配置：按方向声明允许拖拽建立连接，未配置的方向不可拖拽；连接合法性仍按 handles 规则判断 */
+  handleDragConnect?: GraphHandles;
   childrenNode?: GraphChildNode[];
 }
 
@@ -93,11 +97,12 @@ export const graphPageNodes: Record<string, GraphNodeDefinition> = {
     },
     childrenNode: [
       {
-        label: '确认',
+        label: '提交',
         type: nodeTypes.confirmButton,
         button: {
           severity: 'primary',
         },
+        tips: '点击表单提交按钮时触发',
       },
     ], // 子节点类型
   },
@@ -122,6 +127,9 @@ export const graphPageNodes: Record<string, GraphNodeDefinition> = {
     label: '数据源',
     icon: 'Database',
     theme: 'rose',
+    handles: {
+      bottom: [nodeTypes.action],
+    },
   },
 };
 
@@ -141,6 +149,9 @@ export const graphActions: GraphAction[] = [
       top: false,
       bottom: false,
     },
+    handleDragConnect: {
+      right: true, // 允许推拽右句柄连接其他节点
+    },
     childrenNode: [
       {
         label: '确认',
@@ -148,14 +159,16 @@ export const graphActions: GraphAction[] = [
         button: {
           severity: 'primary',
         },
+        tips: '点击抽屉确认按钮时触发',
       },
       {
-        label: '取消',
+        label: '关闭',
         type: nodeTypes.cancelButton,
         button: {
           severity: 'secondary',
           variant: 'outlined',
         },
+        tips: '点击抽屉关闭按钮前触发',
       },
     ], // 子节点类型
   },
@@ -169,9 +182,12 @@ export const graphActions: GraphAction[] = [
     description: '执行时弹出对话框',
     handles: {
       left: [nodeTypes.button, nodeTypes.confirmButton, nodeTypes.cancelButton],
-      right: [nodeTypes.page],
+      right: [nodeTypes.page, nodeTypes.container],
       top: false,
       bottom: false,
+    },
+    handleDragConnect: {
+      right: true,
     },
     childrenNode: [
       {
@@ -180,14 +196,16 @@ export const graphActions: GraphAction[] = [
         button: {
           severity: 'primary',
         },
+        tips: '点击弹窗确认按钮时触发',
       },
       {
-        label: '取消',
+        label: '关闭',
         type: nodeTypes.cancelButton,
         button: {
           severity: 'secondary',
           variant: 'outlined',
         },
+        tips: '点击弹窗关闭按钮前触发',
       },
     ],
   },
@@ -212,6 +230,7 @@ export const graphActions: GraphAction[] = [
         button: {
           severity: 'primary',
         },
+        tips: '点击确认按钮时触发',
       },
       {
         label: '取消',
@@ -220,6 +239,7 @@ export const graphActions: GraphAction[] = [
           severity: 'secondary',
           variant: 'outlined',
         },
+        tips: '点击取消按钮时触发',
       },
     ], // 子节点类型
   },
@@ -233,9 +253,12 @@ export const graphActions: GraphAction[] = [
     description: '按配置发起 HTTP 请求',
     handles: {
       left: [nodeTypes.button, nodeTypes.confirmButton, nodeTypes.cancelButton],
-      right: [nodeTypes.page],
+      right: [nodeTypes.data],
       top: false,
       bottom: false,
+    },
+    handleDragConnect: {
+      right: true,
     },
     childrenNode: [
       {
@@ -244,6 +267,7 @@ export const graphActions: GraphAction[] = [
         button: {
           severity: 'primary',
         },
+        tips: '请求成功后触发',
       },
       {
         label: '请求失败',
@@ -251,6 +275,7 @@ export const graphActions: GraphAction[] = [
         button: {
           severity: 'danger',
         },
+        tips: '请求失败后触发',
       },
     ], // 子节点类型
   },

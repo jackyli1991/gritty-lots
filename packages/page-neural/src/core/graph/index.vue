@@ -6,10 +6,11 @@
     type GraphLabel,
     type NodeLabel,
   } from '@dagrejs/dagre';
+  import { useNeuralToast } from '@neural/composables/useToast';
   import { nodeTypes } from '@neural/data/const';
   import { usePageNeuralStore } from '@neural/store';
   import { useGraphStore } from '@neural/store/graph';
-  import type { GraphEntityType, GraphNode, GraphNodeData } from '@neural/types';
+  import type { GraphEdge, GraphEntityType, GraphNode, GraphNodeData } from '@neural/types';
   import type { GraphActionType } from '@neural/types/actions';
   import { Background } from '@vue-flow/background';
   import { Controls } from '@vue-flow/controls';
@@ -29,11 +30,13 @@
 
   import {
     getGraphAction,
+    getNodeDefinition,
     graphActionGroups,
     graphActions,
     graphPageNodes,
     isActionAvailableFrom,
     isHandleTypeAllowed,
+    isHandleVisible,
     type GraphHandles,
   } from './actions';
   import GraphActionsPanel from './actions/panel.vue';
@@ -53,6 +56,7 @@
     POP_EDGE,
     POP_DEFAULT_SIZE,
   } from './config';
+  import ActionLinkEdge from './edges/actionLinkEdge.vue';
   import DataLinkEdge from './edges/dataLinkEdge.vue';
   import NodeAttrsPopup from './nodeAttrsPopup.vue';
   // import RoutingEdge from './edges/routingEdge.vue';
@@ -67,8 +71,10 @@
   const pageNeuralStore = usePageNeuralStore();
   const graphStore = useGraphStore();
 
-  // 视口控制：新增动作节点后把画布聚焦到该节点
-  const { setCenter, findNode } = useVueFlow();
+  // 视口控制：新增动作节点后把画布聚焦到该节点；connectionStartHandle 用于拖拽结束时的连接提示
+  const { setCenter, findNode, connectionStartHandle } = useVueFlow();
+
+  const { neuralToastWarning } = useNeuralToast();
 
   // 当前选中节点 id（存于 graph store）：数据模型引用边按选中节点的引用链路展示
   const { selectedNodeId } = storeToRefs(graphStore);
@@ -83,9 +89,10 @@
     action: markRaw(ActionNode),
   };
 
-  // 边类型 → 渲染组件：数据模型引用边带沿虚线运动的小球
+  // 边类型 → 渲染组件：数据模型引用边带沿虚线运动的小球，动作节点拖拽边带终点删除按钮
   const edgeTypes: Record<string, any> = {
     dataLink: markRaw(DataLinkEdge),
+    actionLink: markRaw(ActionLinkEdge),
   };
 
   // 已引用节点：作为任意一条边的 target 出现
@@ -598,11 +605,14 @@
     }, []);
   });
 
-  // 普通连接线使用 zinc 色（PrimeVue 设计令牌），数据模型引用边使用与数据源节点一致的 rose 主题色
+  // 普通连接线使用 zinc 色（PrimeVue 设计令牌），数据模型引用边使用与数据源节点一致的 rose 主题色，
+  // 动作节点拖拽生成的引用边沿用动作节点的 yellow 主题色
   const EDGE_STROKE = 'var(--p-zinc-400)';
   const EDGE_MARKER_COLOR = 'var(--p-zinc-500)';
   const DATA_LINK_STROKE = 'var(--p-rose-400)';
   const DATA_LINK_MARKER_COLOR = 'var(--p-rose-500)';
+  const ACTION_LINK_STROKE = 'var(--p-yellow-400)';
+  const ACTION_LINK_MARKER_COLOR = 'var(--p-yellow-500)';
 
   // 结构引用边走左右 side handle；数据模型引用边走节点上方 handle，终点为数据源时从下方接入
   const STRUCTURAL_SOURCE_HANDLE = 'structural-source';
@@ -631,15 +641,86 @@
     return subType ? graphPageNodes[subType]?.handles : undefined;
   }
 
-  /** 连接校验：源句柄允许目标类型、目标句柄允许源类型时才允许建立连接 */
+  /** 依据节点 id 读取拖拽连线配置：动作 / 页面 / 容器取自节点配置，其余节点不可拖拽 */
+  function getNodeDragHandles(nodeId?: string | null): GraphHandles | undefined {
+    const node = pageNeuralStore.nodes.find((item) => item.nodeId === nodeId);
+    if (!node) return undefined;
+    const action = getGraphAction(node.referId);
+    if (action) return action.handleDragConnect;
+    const subType = getNodeSubType(node.nodeId);
+    return subType ? graphPageNodes[subType]?.handleDragConnect : undefined;
+  }
+
+  /** 拖拽连接校验：拖拽方向允许拖拽、且该方向的句柄配置允许目标节点种类 */
+  function canDragConnect(connection: Connection): boolean {
+    const targetSubType = connection.target ? getNodeSubType(connection.target) : undefined;
+    const sourceSide = getHandleSide(connection.sourceHandle) ?? 'right';
+    if (!isHandleVisible(getNodeDragHandles(connection.source)?.[sourceSide])) return false;
+    return isHandleTypeAllowed(getNodeHandles(connection.source)?.[sourceSide], targetSubType);
+  }
+
+  /**
+   * 连接校验：由节点引用关系生成的边按源 / 目标两侧句柄配置判断；
+   * 来源方向配置了拖拽连线时改按该方向句柄规则单侧判断，允许从配置方向拖出跨类型连接
+   */
   function isValidConnection(connection: Connection): boolean {
     const sourceSubType = connection.source ? getNodeSubType(connection.source) : undefined;
     const targetSubType = connection.target ? getNodeSubType(connection.target) : undefined;
     const sourceSide = getHandleSide(connection.sourceHandle) ?? 'right';
     const targetSide = getHandleSide(connection.targetHandle) ?? 'left';
+    if (isHandleVisible(getNodeDragHandles(connection.source)?.[sourceSide])) {
+      return isHandleTypeAllowed(getNodeHandles(connection.source)?.[sourceSide], targetSubType);
+    }
     return (
       isHandleTypeAllowed(getNodeHandles(connection.source)?.[sourceSide], targetSubType) &&
       isHandleTypeAllowed(getNodeHandles(connection.target)?.[targetSide], sourceSubType)
+    );
+  }
+
+  /** 拖拽建立连接：仅配置了拖拽的方向允许连线，写入连线后重新排布节点 */
+  function handleConnect(connection: Connection) {
+    if (!canDragConnect(connection)) return;
+    if (graphStore.connectGraphNodes(connection.source, connection.target)) relayout();
+  }
+
+  /** 节点名称：动作取动作 label，其余取节点定义的 label，未命中时回退实体名称 */
+  function getNodeLabel(nodeId?: string | null): string {
+    const node = pageNeuralStore.nodes.find((item) => item.nodeId === nodeId);
+    if (!node) return '';
+    const action = getGraphAction(node.referId);
+    if (action) return action.label;
+    const subType = getNodeSubType(node.nodeId);
+    const definitionLabel = subType ? getNodeDefinition(subType)?.label : '';
+    return definitionLabel || graphStore.getGraphEntity(node.referId)?.name || '';
+  }
+
+  /**
+   * 拖拽结束：连接被校验拒绝时提示来源节点不能引用目标节点
+   * 非法连接不会触发 connect 事件，只能在此按拖拽起点与落点补充提示
+   */
+  function handleConnectEnd(event?: MouseEvent) {
+    const startHandle = connectionStartHandle.value;
+    // 仅处理 source 句柄发起的拖拽，且该方向必须配置了拖拽连线
+    if (!event || !startHandle || startHandle.type !== 'source') return;
+    const sourceSide = getHandleSide(startHandle.id);
+    if (!sourceSide || !isHandleVisible(getNodeDragHandles(startHandle.nodeId)?.[sourceSide])) {
+      return;
+    }
+
+    // 落点节点：按指针位置反查画布节点
+    const targetEl = document
+      .elementFromPoint(event.clientX, event.clientY)
+      ?.closest<HTMLElement>('.vue-flow__node[data-id]');
+    const targetNodeId = targetEl?.dataset.id;
+    if (!targetNodeId || targetNodeId === startHandle.nodeId) return;
+
+    // 目标类型在拖拽方向的允许列表内时说明是合法连接（由 connect 处理），无需提示
+    const targetSubType = getNodeSubType(targetNodeId);
+    if (isHandleTypeAllowed(getNodeHandles(startHandle.nodeId)?.[sourceSide], targetSubType))
+      return;
+
+    neuralToastWarning(
+      `${getNodeLabel(startHandle.nodeId)} 不能引用 ${getNodeLabel(targetNodeId)}`
     );
   }
 
@@ -786,6 +867,22 @@
     tryCenter();
   }
 
+  /**
+   * 结构引用边文字：页面 → 容器为面板关系，容器 → 页面 / 容器为引用关系，
+   * 按钮 → 动作显示动作所属分类名称
+   */
+  function getEdgeLabel(edge: GraphEdge): string {
+    if (getNodeType(edge.target) === nodeTypes.action)
+      return getActionGroupLabel(edge.target) ?? '';
+    if (
+      getNodeType(edge.source) === nodeTypes.page &&
+      getNodeType(edge.target) === nodeTypes.container
+    ) {
+      return '面板';
+    }
+    return '引用';
+  }
+
   const edges = computed<Edge[]>(() =>
     pageNeuralStore.edges
       // 数据模型引用边仅在选中节点的引用链路上展示
@@ -794,8 +891,12 @@
         id: edge.id,
         source: edge.source,
         target: edge.target,
-        type: edge.dataLink ? 'dataLink' : 'default',
-        data: edge.dataLink ? { mode: edge.mode } : undefined,
+        type: edge.dataLink ? 'dataLink' : edge.dragLink ? 'actionLink' : 'default',
+        data: edge.dataLink
+          ? { mode: edge.mode }
+          : edge.dragLink
+            ? { label: getEdgeLabel(edge) }
+            : undefined,
         sourceHandle: edge.dataLink ? DATA_LINK_SOURCE_HANDLE : STRUCTURAL_SOURCE_HANDLE,
         targetHandle: edge.dataLink
           ? getNodeType(edge.target) === nodeTypes.data
@@ -804,35 +905,38 @@
           : STRUCTURAL_TARGET_HANDLE,
         markerEnd: {
           type: MarkerType.ArrowClosed,
-          color: edge.dataLink ? DATA_LINK_MARKER_COLOR : EDGE_MARKER_COLOR,
+          color: edge.dataLink
+            ? DATA_LINK_MARKER_COLOR
+            : edge.dragLink
+              ? ACTION_LINK_MARKER_COLOR
+              : EDGE_MARKER_COLOR,
         },
         style: {
-          stroke: edge.dataLink ? DATA_LINK_STROKE : EDGE_STROKE,
+          stroke: edge.dataLink
+            ? DATA_LINK_STROKE
+            : edge.dragLink
+              ? ACTION_LINK_STROKE
+              : EDGE_STROKE,
           ...(edge.dataLink ? { strokeDasharray: '6 4' } : {}),
         },
+        // 拖拽生成的引用边使用自定义边组件（中点文字 + 终点删除按钮）
         ...(edge.dataLink
           ? { animated: true }
-          : {
-              // 结构引用边文字：页面 → 容器为面板关系，容器 → 页面 / 容器为引用关系，
-              // 按钮 → 动作显示动作所属分类名称
-              label:
-                getNodeType(edge.target) === nodeTypes.action
-                  ? getActionGroupLabel(edge.target)
-                  : getNodeType(edge.source) === nodeTypes.page &&
-                      getNodeType(edge.target) === nodeTypes.container
-                    ? '面板'
-                    : '引用',
-              labelStyle: {
-                fill: 'var(--p-text-muted-color)',
-                fontSize: '10px',
-              },
-              labelBgStyle: {
-                fill: 'var(--p-content-background)',
-                fillOpacity: 1,
-              },
-              labelBgPadding: [4, 2] as [number, number],
-              labelBgBorderRadius: 4,
-            }),
+          : edge.dragLink
+            ? {}
+            : {
+                label: getEdgeLabel(edge),
+                labelStyle: {
+                  fill: 'var(--p-text-muted-color)',
+                  fontSize: '10px',
+                },
+                labelBgStyle: {
+                  fill: 'var(--p-content-background)',
+                  fillOpacity: 1,
+                },
+                labelBgPadding: [4, 2] as [number, number],
+                labelBgBorderRadius: 4,
+              }),
       }))
   );
 
@@ -872,6 +976,8 @@
       :min-zoom="0.2"
       :max-zoom="2"
       @node-click="handleNodeClick"
+      @connect="handleConnect"
+      @connect-end="handleConnectEnd"
       @node-drag="updateActionsPanelPosition"
       @node-drag-stop="handleNodeDragStop"
       @move="updateActionsPanelPosition"
