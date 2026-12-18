@@ -4,7 +4,6 @@
 -->
 <script setup lang="ts">
   import NeuralIcon from '@neural/components/icon';
-  import { useData } from '@neural/composables/useData';
   import { getColumnMeta, isDataColumn } from '@neural/data/table';
   import RenderButton from '@neural/render/materials/button.vue';
   import ActionColumn from '@neural/render/table/cells/action/index.vue';
@@ -16,8 +15,9 @@
     resolveFieldSuffix,
   } from '@neural/render/utils/table';
   import StatusPlaceholder from '@neural/shared/components/statusPlaceholder/index.vue';
+  import { dataKey, fetchRaw, queryClient, useEntityData } from '@neural/shared/query';
   import { resolveColumnProps } from '@neural/shared/table';
-  import { useDataSourceStore } from '@neural/store/dataSource';
+  import { pickByResponseField } from '@neural/shared/utils';
   import type { Container } from '@neural/types';
   import type { TableColumn, TableColumnRender, TableModelValue } from '@neural/types/table';
   import Button from 'primevue/button';
@@ -37,7 +37,6 @@
 
   const props = defineProps<ContainerProps>();
 
-  const dataSourceStore = useDataSourceStore();
   const dataTableRef = useTemplateRef<typeof DataTable>('dataTable');
 
   /** 容器级配置（列 / 空文案 / 选择模式 等） */
@@ -60,7 +59,7 @@
     return getExtraFieldData(totalField.value) ?? 0;
   });
 
-  const { data, loading, getExtraFieldData, fetchData } = useData(props.container, {
+  const { data, loading, getExtraFieldData, fetchData } = useEntityData(() => props.container, {
     params: () => ({
       [pageField.value]: pageStartWith.value,
       [pageSizeField.value]: rows.value,
@@ -75,28 +74,35 @@
     return [];
   });
 
-  /** 表格层统一预取列数据源，单元格只读缓存，避免每个单元格重复请求 */
+  /** 表格层统一预取列数据源，结果写入 queryClient（自动去重 / GC），避免每个单元格重复请求 */
+  const columnDataMap = ref<Record<string, Record<string, any> | null>>({});
   watch(
     columns,
-    (list) => {
-      list.forEach((col) => {
-        // 渲染层：直接判断 col.dataModel 是否存在
-        if (!col.dataModel) return;
-        void dataSourceStore.fetchDataByModel(col.id, col.dataModel);
-      });
+    async (list) => {
+      const next: Record<string, Record<string, any> | null> = {};
+      await Promise.all(
+        list
+          .filter((col) => col.dataModel)
+          .map(async (col) => {
+            const model = col.dataModel!;
+            try {
+              const raw = await queryClient.query({
+                queryKey: dataKey(col.id, model),
+                queryFn: ({ signal }) => fetchRaw(model, {}, signal),
+              });
+              next[col.id] = pickByResponseField(raw, model.responseField) as Record<
+                string,
+                any
+              > | null;
+            } catch {
+              next[col.id] = null;
+            }
+          })
+      );
+      columnDataMap.value = next;
     },
     { immediate: true, deep: true }
   );
-
-  /** 每个配置了数据源的列，按列 id 读取一次解析结果，供单元格直接消费 */
-  const columnDataMap = computed<Record<string, Record<string, any> | null>>(() => {
-    const map: Record<string, Record<string, any> | null> = {};
-    columns.value.forEach((col) => {
-      if (!col.dataModel) return;
-      map[col.id] = dataSourceStore.applyDataByModel(col.id, col.dataModel);
-    });
-    return map;
-  });
 
   /** 渲染用列：仅给带数据源的列注入 options，其余列保持原引用以减少重渲染 */
   const renderColumns = computed<TableColumnRender[]>(() =>

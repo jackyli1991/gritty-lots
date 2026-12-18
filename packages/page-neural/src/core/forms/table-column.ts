@@ -1,10 +1,10 @@
 import type { FormItemProps } from '@neural/components/form';
-import { useApplyData } from '@neural/composables/useData';
 import { COLUMN_FORM_SCHEMA, COLUMN_DEFAULTS } from '@neural/core/tableCells/register';
 import { generateId } from '@neural/core/utils';
 import { nodeTypes } from '@neural/data/const';
 import { ALIGN_OPTIONS, FIXED_OPTIONS } from '@neural/data/options';
 import { ALL_TYPE_VALUES, TABLE_COLUMN_TYPE_LABEL } from '@neural/data/table';
+import { fetchEntityDataSync } from '@neural/shared/query';
 import { usePageNeuralStore } from '@neural/store';
 import type { TableColumn, TableColumnType } from '@neural/types/table';
 import { cloneDeep } from 'lodash-es';
@@ -42,15 +42,14 @@ export const tableColumnSchema: FormItemProps[] = [
       // filter: true,
       // filterInputAutoFocus: true,
       data: () => {
-        const pageNeuralStore = usePageNeuralStore();
-
-        const activeContainer = pageNeuralStore.selectedContainer;
+        const activeContainer = usePageNeuralStore().selectedContainer;
         if (!activeContainer) return {};
-        const { data: containerData } = useApplyData(activeContainer);
+        const data = fetchEntityDataSync(
+          activeContainer.id,
+          activeContainer.props?.dataModel as any
+        );
         // 传入数组项用于获取字段
-        return Array.isArray(containerData.value) && containerData.value.length > 0
-          ? containerData.value[0]
-          : {};
+        return Array.isArray(data) && data.length > 0 ? data[0] : {};
       },
     },
     dependencies: {

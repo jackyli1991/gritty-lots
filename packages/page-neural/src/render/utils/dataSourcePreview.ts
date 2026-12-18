@@ -1,5 +1,5 @@
+import { resolveEntityDataModel, fetchEntityDataSync } from '@neural/shared/query';
 import { usePageNeuralStore } from '@neural/store';
-import { useDataSourceStore } from '@neural/store/dataSource';
 import type { DataSource } from '@neural/types';
 
 /** 数据源选择值 */
@@ -34,5 +34,7 @@ export function resolveDataSourcePreview(selection: DataSourcePreviewSelection):
   }
 
   // 层级来源：取引用链落点实体的原始数据，由调用方再按当前实体的 responseField 解析
-  return useDataSourceStore().getRawData(selection.originId);
+  // 传空 dataModel 避免套用引用目标自身的 responseField，保持与旧 getRawData 语义一致
+  const model = resolveEntityDataModel(selection.originId);
+  return fetchEntityDataSync(selection.originId, model, { responseField: undefined });
 }

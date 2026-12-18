@@ -1,7 +1,7 @@
-/** 数据模型的获取方式，与 shared/utils/fetch 保持一致 */
+/** 数据模型的获取方式，与 shared/query/fetch 保持一致 */
 export type DataModelMode = 'reference' | 'source' | 'custom';
 
-/** 数据模型配置的扁平字段（共享定义，避免 fetch ↔ store 循环依赖） */
+/** 数据模型配置的扁平字段（共享定义，避免 query/fetch ↔ store 循环依赖） */
 export interface DataModelOptions {
   /** 获取方式；缺省时按已有字段推断 */
   mode?: DataModelMode;

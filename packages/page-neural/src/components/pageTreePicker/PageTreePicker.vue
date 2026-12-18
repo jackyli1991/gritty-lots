@@ -1,8 +1,8 @@
 <script setup lang="ts">
   import { nodeTypes, nodeTypeNames } from '@neural/data/const';
   import { nestedFormControl } from '@neural/data/form';
+  import { resolveDataModelMode } from '@neural/shared/query';
   import { usePageNeuralStore } from '@neural/store';
-  import { resolveDataModelMode } from '@neural/store/dataSource';
   import type { Container, DataModelOptions, LayoutSplitterNode } from '@neural/types';
   import { storeToRefs } from 'pinia';
   import Tag from 'primevue/tag';

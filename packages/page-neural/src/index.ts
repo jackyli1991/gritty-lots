@@ -11,11 +11,15 @@ import { registerTableColumn } from './data/table.ts';
 import { themeMode } from './data/theme.ts';
 import { mergeI18nMessages } from './i18n/index.ts';
 import NeuralRender from './render/index.vue';
+import { installQueryPlugin, QueryDevtools } from './shared/query';
 /* oxlint-disable import/no-unassigned-import */
 import './render/table/register';
 
 export default {
   install(app: any, options: any) {
+    // 注册 TanStack Query（全局单例 QueryClient），数据层统一由 queryKey 寻址
+    installQueryPlugin(app);
+
     app.component('GrittyNeuralGraph', NeuralGraph);
     app.component('GrittyNeuralRender', NeuralRender);
 
@@ -92,3 +96,6 @@ export type { TableColumnMeta } from './data/table';
 
 // 渲染层入口（纯渲染，无编辑能力）
 export { NeuralRender };
+
+// TanStack Query Devtools（开发环境可用，宿主也可按需 <QueryDevtools /> 放置）
+export { QueryDevtools };

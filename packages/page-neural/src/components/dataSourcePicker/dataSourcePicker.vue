@@ -5,8 +5,8 @@
   import MethodTag from '@neural/core/components/MethodTag.vue';
   import { nestedFormControl } from '@neural/data/form';
   import { DATA_MODEL_MODE_OPTIONS } from '@neural/data/options';
+  import { fetchPreviewData, resolveDataModelMode } from '@neural/shared/query';
   import { usePageNeuralStore } from '@neural/store';
-  import { resolveDataModelMode, useDataSourceStore } from '@neural/store/dataSource';
   import type { DataModelMode, DataModelOptions } from '@neural/types';
   import type { DataSource } from '@neural/types';
   import Button from 'primevue/button';
@@ -43,9 +43,6 @@
   const appendTo = useOverlayAppendTo();
 
   const pageNeuralStore = usePageNeuralStore();
-
-  /** 数据源缓存与取数 store，预览复用它保证与渲染时一致 */
-  const dataSourceStore = useDataSourceStore();
 
   /** 当前模式，空配置默认展示数据源 */
   const mode = computed<DataModelMode>(() => resolveDataModelMode(props.modelValue) || 'source');
@@ -141,18 +138,14 @@
     }
   });
 
-  /** 预览使用的独立缓存键，避免覆盖真实实体（页面 / 容器 / 节点）的数据缓存 */
-  const PREVIEW_ORIGIN_ID = '__data-source-preview__';
-
-  /** 按当前模式预览数据：统一走数据源 store 的取数与解析，保证与渲染时一致 */
+  /** 按当前模式预览数据：一次性取数，不污染真实实体缓存 */
   async function openPreview() {
     const dataModel: DataModelOptions = { ...props.modelValue, mode: mode.value };
     previewData.value = null;
     previewVisible.value = true;
     previewLoading.value = true;
     try {
-      await dataSourceStore.fetchDataByModel(PREVIEW_ORIGIN_ID, dataModel, { force: true });
-      previewData.value = dataSourceStore.applyDataByModel(PREVIEW_ORIGIN_ID, dataModel);
+      previewData.value = await fetchPreviewData(dataModel);
     } catch {
       previewData.value = null;
     } finally {

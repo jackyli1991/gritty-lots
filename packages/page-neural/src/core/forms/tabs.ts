@@ -1,33 +1,28 @@
 import { NeuralIcon } from '@neural/components';
 import type { FormItemProps } from '@neural/components/form';
-import { useApplyData } from '@neural/composables/useData';
+import { fetchEntityDataSync } from '@neural/shared/query';
 import { resolveField } from '@neural/shared/utils';
 // import type { TableColumn } from '@neural/types/table';
 import { usePageNeuralStore } from '@neural/store';
 import type { TabsModelValue } from '@neural/types/tabs';
-import type { ComputedRef } from 'vue';
 import { h } from 'vue';
 import { z } from 'zod';
 
-// tab数据源列表
-function tabsList(): ComputedRef<Record<string, unknown>[]> {
-  const pageNeuralStore = usePageNeuralStore();
-  const activeContainer = pageNeuralStore.selectedContainer;
-  if (!activeContainer) return [] as unknown as ComputedRef<Record<string, unknown>[]>;
-  const { data } = useApplyData(activeContainer);
-  return data as unknown as ComputedRef<Record<string, unknown>[]>;
+/** 当前选中容器的数据源列表（同步读 queryClient，避免在非 setup 环境调用 composable） */
+function tabsList(): Record<string, unknown>[] {
+  const activeContainer = usePageNeuralStore().selectedContainer;
+  if (!activeContainer) return [];
+  const data = fetchEntityDataSync(activeContainer.id, activeContainer.props?.dataModel as any);
+  return Array.isArray(data) ? (data as Record<string, unknown>[]) : [];
 }
 
 // tab数据源列表中字段汇总
 function tabsData() {
-  const containerData = tabsList();
-  const obj = {};
+  const obj: Record<string, unknown> = {};
   // 确保包含所有字段
-  if (Array.isArray(containerData.value)) {
-    containerData.value.forEach((item) => {
-      Object.assign(obj, item);
-    });
-  }
+  tabsList().forEach((item) => {
+    Object.assign(obj, item);
+  });
   return obj;
 }
 
@@ -113,7 +108,7 @@ function buildSchema(): FormItemProps[] {
               // 根据配置的nameField 和 valueField 生成options选项
               const labelField = resolveField(values.nameField);
               const valueField = resolveField(values.valueField);
-              const tabOptions = tabs.value?.map((item, index) => ({
+              const tabOptions = tabs.map((item, index) => ({
                 label: item[labelField || 'label'],
                 value: valueField ? item[valueField] : index,
               }));

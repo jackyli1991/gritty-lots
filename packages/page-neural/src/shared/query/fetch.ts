@@ -1,8 +1,7 @@
 import { request } from '@neural/shared/http';
+import { getObjectValueByPath } from '@neural/shared/utils/object';
 import { usePageNeuralStore } from '@neural/store';
 import type { DataSource } from '@neural/types';
-
-import { getObjectValueByPath } from './object';
 
 /**
  * 请求数据源并返回解析后的数据
@@ -13,7 +12,8 @@ import { getObjectValueByPath } from './object';
  */
 export async function fetchDataSource(
   source: DataSource,
-  params: Record<string, string> = {}
+  params: Record<string, string> = {},
+  options: { signal?: AbortSignal } = {}
 ): Promise<unknown> {
   if (source.type === 'json') {
     if (!source.json) return null;
@@ -50,6 +50,7 @@ export async function fetchDataSource(
     method,
     headers,
     ...(body ? { body } : {}),
+    ...(options.signal ? { signal: options.signal } : {}),
   });
 
   // 配置了响应字段则取对应路径的数据，否则返回完整响应

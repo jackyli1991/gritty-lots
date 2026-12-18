@@ -89,7 +89,7 @@
      visited?: Set<string>;
    }
    ```
-2. 新增辅助函数 `findEntityDataModel(id)`，按 `页面 → 容器 → 节点` 顺序读取 `props.dataModel`（节点数组按 `{ id?: string; props?: Record<string, any> }` 断言）。
+2. 新增辅助函数 `resolveEntityDataModel(id)`，按 `页面 → 容器 → 节点` 顺序读取 `props.dataModel`（节点数组按 `{ id?: string; props?: Record<string, any> }` 断言）。
 3. `fetchDataByModel` 增加第四个参数 `options: FetchDataOptions = {}`，并加入环检测：
    ```ts
    const { force = false } = options;
@@ -102,7 +102,7 @@
    if (mode === 'reference') {
      this.setReference(originId, dataModel.referenceId);
      if (force && dataModel.referenceId) {
-       const referencedModel = findEntityDataModel(dataModel.referenceId);
+       const referencedModel = resolveEntityDataModel(dataModel.referenceId);
        if (referencedModel) {
          await this.fetchDataByModel(dataModel.referenceId, referencedModel, params, {
            force: true,

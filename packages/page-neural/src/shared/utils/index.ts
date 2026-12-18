@@ -1,4 +1,4 @@
-import type { DataModelOptions, DataModelMode, EnumOption } from '@neural/types';
+import type { EnumOption } from '@neural/types';
 import type { Field } from '@neural/types/table';
 import { isString } from 'lodash-es';
 
@@ -6,14 +6,14 @@ import { getObjectValueByPath } from './object';
 
 export * from './object';
 
-/** 解析数据模型的获取方式 */
-export function resolveDataModelMode(dataModel?: DataModelOptions | null): DataModelMode | '' {
-  if (!dataModel) return '';
-  if (dataModel.mode) return dataModel.mode;
-  if (dataModel.sourceId) return 'source';
-  if (dataModel.customJson) return 'custom';
-  if (dataModel.referenceId) return 'reference';
-  return '';
+/** 解析 JSON，空值或非法 JSON 返回 null */
+export function parseJson(json?: string): unknown {
+  if (!json?.trim()) return null;
+  try {
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
 }
 
 /** 按 responseField 从数据中提取指定字段；未配置或数据非对象时返回原数据 */
@@ -26,6 +26,12 @@ export function pickByResponseField(data: unknown, responseField?: string): unkn
 export function resolveField(fieldArray: Field[] | string): string | undefined {
   if (!fieldArray) return undefined;
   return isString(fieldArray) ? fieldArray : fieldArray.find((item) => isString(item));
+}
+
+/** 从 raw 按路径取额外字段（如 total），支持 a.b 形式 */
+export function getExtraFromRaw(raw: unknown, field: string): any {
+  if (!field || !raw || typeof raw !== 'object') return null;
+  return getObjectValueByPath(raw as Record<string, unknown>, field);
 }
 
 /**

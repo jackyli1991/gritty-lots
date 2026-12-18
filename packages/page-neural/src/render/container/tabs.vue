@@ -4,8 +4,8 @@ Tabs 容器（渲染层）
 -->
 <script setup lang="ts">
   import NeuralIcon from '@neural/components/icon';
-  import { useData } from '@neural/composables/useData';
   import ReferenceRender from '@neural/render/components/referenceRender/index.vue';
+  import { useEntityData } from '@neural/shared/query';
   import { resolveField, getObjectValueByPath } from '@neural/shared/utils';
   import type { Container } from '@neural/types';
   import type { TabMap, TabsModelValue } from '@neural/types/tabs';
@@ -38,7 +38,7 @@ Tabs 容器（渲染层）
   const valueField = computed(() => resolveField(containerModel.value.valueField));
   const numField = computed(() => resolveField(containerModel.value.numField) || '');
 
-  const { data: sourceData } = useData(props.container, {});
+  const { data: sourceData } = useEntityData(() => props.container);
 
   /** 标签页数据，统一为对象数组以便模板安全取值 */
   const data = computed<Record<string, any>[]>(() =>

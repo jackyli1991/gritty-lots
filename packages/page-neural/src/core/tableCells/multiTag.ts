@@ -1,7 +1,7 @@
 import type { FormItemProps } from '@neural/components/form';
 import { dataModel } from '@neural/data/dataModel';
+import { fetchPreviewData } from '@neural/shared/query';
 import { normalizeEnumOptions } from '@neural/shared/utils';
-import { useDataSourceStore } from '@neural/store/dataSource';
 import type { TableColumn } from '@neural/types/table';
 
 // 多字段列自定义表单配置
@@ -20,13 +20,9 @@ export const formSchema: FormItemProps[] = [
     class: 'col-span-full',
     componentProps: {
       columns: async ({ values }) => {
-        const PREVIEW_ORIGIN_ID = '__data-source-preview__';
-        const dataSourceStore = useDataSourceStore();
         let options = [];
         try {
-          await dataSourceStore.fetchDataByModel(PREVIEW_ORIGIN_ID, values.dataModel);
-          options =
-            (await dataSourceStore.applyDataByModel(PREVIEW_ORIGIN_ID, values.dataModel)) || [];
+          options = ((await fetchPreviewData(values.dataModel)) as any[]) || [];
         } catch {
           options = [];
         }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { isDataModelValid } from '@neural/core/utils';
   import { DATA_MODEL_MODE_OPTIONS } from '@neural/data/options';
-  import { resolveDataModelMode } from '@neural/shared/utils';
+  import { resolveDataModelMode } from '@neural/shared/query';
   import { usePageNeuralStore } from '@neural/store';
   import type { DataModelMode, DataModelOptions } from '@neural/types';
   import { computed } from 'vue';

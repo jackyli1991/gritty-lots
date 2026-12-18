@@ -7,7 +7,7 @@
   import { createRequest } from '@neural/core/forms/request';
   import { generateId } from '@neural/core/utils';
   import { nodeTypes } from '@neural/data/const';
-  import { fetchDataSource } from '@neural/shared/utils/fetch';
+  import { fetchDataSource } from '@neural/shared/query';
   import { usePageNeuralStore } from '@neural/store';
   import type { DataSource } from '@neural/types';
   import Button from 'primevue/button';
