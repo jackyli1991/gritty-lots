@@ -9,6 +9,7 @@ import {
 } from '@neural/core/graph/actions';
 import { buildGraphData } from '@neural/core/graph/buildGraph';
 import { createActionModelFunc } from '@neural/core/graph/forms';
+import { isDataModelValid } from '@neural/core/utils';
 import { generateId } from '@neural/core/utils/uuid';
 import {
   containerSubTypeNames,
@@ -108,6 +109,7 @@ export const useGraphStore = defineStore('page-neural-graph', {
             description: [direction, `${layout?.children?.length ?? 0} 个面板`, page.description]
               .filter(Boolean)
               .join(' · '),
+            hasDataModel: isDataModelValid(page.props?.dataModel),
           };
         }
 
@@ -154,6 +156,7 @@ export const useGraphStore = defineStore('page-neural-graph', {
             theme: containerDefinition?.theme ?? 'emerald',
             subType: container.subType,
             description,
+            hasDataModel: isDataModelValid(container.props?.dataModel),
           };
         }
 

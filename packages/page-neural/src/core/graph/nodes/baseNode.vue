@@ -149,7 +149,19 @@
         :is-valid-connection="handleValidator('bottom')"
       />
 
-      <div class="flex items-center gap-2 px-2 py-2 dark:border-gray-800">
+      <!-- 已绑定数据源：右上角展示数据源图标 -->
+      <NeuralIcon
+        v-if="entity.hasDataModel"
+        name="Database"
+        :size="12"
+        class="absolute right-2 top-2 shrink-0 text-(--p-rose-500)"
+        @click.stop
+      />
+
+      <div
+        class="flex items-center gap-2 px-2 py-2 dark:border-gray-800"
+        :class="entity.hasDataModel ? 'pr-6' : ''"
+      >
         <NeuralIcon
           v-if="icon"
           :name="icon"

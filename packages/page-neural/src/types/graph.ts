@@ -55,6 +55,7 @@ export interface GraphEntity {
   theme: GraphNodeTheme; // 节点主题色（来自 graphPageNodes 配置，缺省取节点类型默认主题）
   subType: string; // 原始子类型（容器 subType / 动作类型 / 数据源 type 等），无子类型时为空串，用于读取节点配置
   description: string; // 补充说明（页面描述 / 面板数量 / url | json）
+  hasDataModel?: boolean; // 是否已绑定数据源（仅页面 / 容器）
   button?: Partial<ActionButton>; // 按钮节点的配置（仅 button 类型使用）
   tips?: string; // 按钮节点的提示语（仅动作子按钮使用，鼠标移入时展示）
 }

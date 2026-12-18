@@ -30,7 +30,7 @@ ReferenceRender 引用渲染（渲染层）
     if (!props.referenceId) {
       return {
         component: StatusPlaceholder,
-        props: { class: PLACEHOLDER_CLASS, status: 'configuration', text: '无引用内容' },
+        props: { class: PLACEHOLDER_CLASS, status: 'configuration', text: '无内容' },
       };
     }
 
