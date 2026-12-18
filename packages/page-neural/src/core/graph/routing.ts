@@ -178,7 +178,7 @@ function findRoute(options: FindRouteOptions): RoutePoint[] | null {
     const row = Math.floor(Math.floor(cursor / 2) / cols);
     points.push({ x: xs[col], y: ys[row] });
   }
-  return points.reverse();
+  return points.toReversed();
 
   /** 网格点 + 方向 → 状态索引 */
   function toState(col: number, row: number, direction: number): number {
@@ -237,7 +237,7 @@ function simplifyPoints(points: RoutePoint[]): RoutePoint[] {
 
 /** 去重并升序排列 */
 function toSortedUnique(values: number[]): number[] {
-  return [...new Set(values)].sort((a, b) => a - b);
+  return [...new Set(values)].toSorted((a, b) => a - b);
 }
 
 /** 简易二叉最小堆，用于寻路的优先队列 */

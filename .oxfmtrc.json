@@ -16,5 +16,6 @@
   "experimentalSortImports": true,
   "experimentalSortPackageJson": true,
   "ignorePath": ".gitignore",
-  "ignorePatterns": ["node_modules", ".ua/**", "dist/**"]
+  // unplugin-vue-components 生成物，格式由生成器决定，不参与校验
+  "ignorePatterns": ["node_modules", ".ua/**", "dist/**", "**/components.d.ts"]
 }

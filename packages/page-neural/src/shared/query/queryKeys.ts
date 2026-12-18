@@ -13,7 +13,7 @@ function stableSerialize(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(stableSerialize).join(',')}]`;
   const record = value as Record<string, unknown>;
   return `{${Object.keys(record)
-    .sort()
+    .toSorted()
     .map((key) => `${JSON.stringify(key)}:${stableSerialize(record[key])}`)
     .join(',')}}`;
 }

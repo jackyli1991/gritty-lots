@@ -63,7 +63,7 @@ export function resolveTableProps(model: TableModelValue) {
     pt.pcPaginator.root.class = 'justify-center!';
   }
   // 分页器-模板选项：先排序，再取 paginatorTemplateOptions 中对应的 field 字段拼接
-  const paginatorTemplateArr = model.paginatorTemplate?.sort((a, b) => a - b) || [];
+  const paginatorTemplateArr = model.paginatorTemplate?.toSorted((a, b) => a - b) || [];
   const paginatorTemplate = paginatorTemplateArr
     .map((item) => paginatorTemplateOptions.find((opt) => opt.value === item)?.field || '')
     .join(' ');
@@ -97,7 +97,7 @@ export function resolveTableProps(model: TableModelValue) {
     rows: model.rows,
     alwaysShowPaginator: model.alwaysShowPaginator,
     pageLinkSize: model.pageLinkSize,
-    rowsPerPageOptions: model.rowsPerPageOptions?.sort((a, b) => a - b) || [],
+    rowsPerPageOptions: model.rowsPerPageOptions?.toSorted((a, b) => a - b) || [],
     paginatorPosition,
     paginatorTemplate,
     currentPageReportTemplate,
