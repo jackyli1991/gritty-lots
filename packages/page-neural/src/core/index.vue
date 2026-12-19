@@ -84,7 +84,7 @@
         <Transition name="toolbar-left">
           <div
             v-if="neuralGraphEditable"
-            class="flex h-9 items-center gap-4 rounded-full pl-4 pr-10 shadow-[0_18px_45px_-10px_rgba(0,0,0,0.75)] ring-1 ring-white/10 backdrop-blur-md"
+            class="flex h-9 items-center gap-4 rounded-full pl-4 pr-10 bg-white shadow-[0_18px_45px_-10px_rgba(0,0,0,0.75)] ring-1 ring-white/10 backdrop-blur-md"
           >
             <PageToolbar />
           </div>
@@ -105,7 +105,7 @@
         <Transition name="toolbar-right">
           <div
             v-if="neuralGraphEditable"
-            class="flex h-9 items-center gap-4 rounded-full pl-10 pr-4 shadow-[0_18px_45px_-10px_rgba(0,0,0,0.75)] ring-1 ring-white/10 backdrop-blur-md"
+            class="flex h-9 items-center gap-4 rounded-full pl-10 pr-4 bg-white shadow-[0_18px_45px_-10px_rgba(0,0,0,0.75)] ring-1 ring-white/10 backdrop-blur-md"
           >
             <!-- 容器工具条 -->
             <ContainerToolbar v-if="selectedPage?.layoutLock" />

@@ -2,7 +2,8 @@
   import { getEnumLabel } from '@neural/render/utils/common';
   import type { TableColumnRender } from '@neural/types/table';
   import Tag from 'primevue/tag';
-  import { computed } from 'vue';
+  import { computed, inject } from 'vue';
+  import type { ComputedRef } from 'vue';
 
   import { useColumnData } from '../../useColumnData';
 
@@ -20,13 +21,17 @@
     () => props.column
   );
 
-  // 列数据源由表格容器统一预取并通过 column.options 注入，单元格只读该数据
-  const data = computed(() => props.column.options ?? null);
+  const getColumnOptions = inject<
+    (columnGetter: () => TableColumnRender) => ComputedRef<Record<string, any> | null>
+  >('table-column-options', () => computed(() => null));
+
+  /** 该列共享的 options（表格层按列惰性取数，同列所有单元格共用一份） */
+  const options = getColumnOptions(() => props.column);
 
   /** 列绑定字段的展示文本：从枚举数据（label/value）中匹配，未命中时回退原始值 */
-  const text = computed(() => {
-    return getEnumLabel(data.value, fieldData.value) ?? String(fieldData.value);
-  });
+  const text = computed(
+    () => getEnumLabel(options.value, fieldData.value) ?? String(fieldData.value)
+  );
 
   /** 自定义枚举标签类型映射：[{ value: '1', severity: 'info' }] */
   const severityMaps = computed<{ value?: unknown; severity?: string }[]>(() =>

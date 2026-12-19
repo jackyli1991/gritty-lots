@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import StatusPlaceholder from '@neural/shared/components/statusPlaceholder/index.vue';
   import {
     setHttpErrorPrompt,
     setHttpResponseHandler,
@@ -106,5 +107,11 @@
     <ActionConfirmDialog />
     <ActionDrawer />
     <ActionDialog />
+    <StatusPlaceholder
+      v-if="!rootPage"
+      class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+      status="rocket"
+      text="浩瀚天地，大有可为"
+    />
   </div>
 </template>

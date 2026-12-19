@@ -10,12 +10,14 @@
 
   import configurationImg from './configuration.png';
   import emptyImg from './empty.png';
+  import rocketImg from './rocket.png';
   import searchImg from './search.png';
 
   const maps: Record<string, string> = {
     empty: emptyImg,
     configuration: configurationImg,
     search: searchImg,
+    rocket: rocketImg,
   };
 
   const props = defineProps({

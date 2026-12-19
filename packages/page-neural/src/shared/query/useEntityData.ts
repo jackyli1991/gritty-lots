@@ -113,10 +113,12 @@ export function useEntityData(
     if (!entityId.value) return;
     paramOverride.value = { ...override };
     const key = dataKey(entityId.value, activeModel.value, allParams.value);
+    const force = loadOptions.force === true;
     await queryClient.query({
       queryKey: key,
-      queryFn: ({ signal }) => fetchRaw(activeModel.value, allParams.value, signal),
-      ...(loadOptions.force ? { staleTime: 0 } : {}),
+      queryFn: ({ signal }) =>
+        fetchRaw(activeModel.value, allParams.value, signal, undefined, force),
+      ...(force ? { staleTime: 0 } : {}),
     });
   }
 

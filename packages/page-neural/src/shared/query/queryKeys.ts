@@ -47,7 +47,7 @@ function sourceFingerprint(source?: DataSource): string {
 }
 
 /**
- * 实体数据的唯一寻址键（六段数组，全为原始值，交给 TanStack 稳定哈希）。
+ * 实体数据的唯一寻址键（七段数组，全为原始值，交给 TanStack 稳定哈希）。
  * - 相同 key 天然共享，不同 key 天然隔离：串台在寻址层被消除。
  * - responseField 刻意不进 key：改字段只触发 select 重算，不发请求。
  */
@@ -69,7 +69,15 @@ export function dataKey(
     source: sourceFingerprint(source),
   });
   const mergedParams = { ...dataModel.params, ...params };
-  return ['neural-data', entityId, mode, configHash, stableHash(mergedParams), 'raw'];
+  return [
+    'neural-data',
+    entityId,
+    mode,
+    mode === 'source' ? dataModel.sourceId : dataModel.referenceId,
+    configHash,
+    stableHash(mergedParams),
+    'raw',
+  ];
 }
 
 /**

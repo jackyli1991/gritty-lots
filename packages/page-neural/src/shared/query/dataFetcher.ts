@@ -45,13 +45,15 @@ export function resolveEntityDataModel(id: string): DataModelOptions | undefined
  * @param params 数据模型参数
  * @param signal 取消信号
  * @param visited 已访问实体 id 集合，避免循环引用
+ * @param force 强制刷新：引用模式下沿链跳过缓存，让落点实体重新请求
  * @returns 原始数据
  */
 export async function fetchRaw(
   model: DataModelOptions | undefined,
   params: Record<string, unknown> = {},
   signal?: AbortSignal,
-  visited: Set<string> = new Set()
+  visited: Set<string> = new Set(),
+  force = false
 ): Promise<unknown> {
   const dataModel = model ?? {};
   const mode = resolveDataModelMode(dataModel);
@@ -66,8 +68,7 @@ export async function fetchRaw(
   if (mode === 'reference') {
     const referenceId = dataModel.referenceId;
     if (!referenceId || visited.has(referenceId)) return null;
-    visited.add(referenceId);
-    return resolveReferenceRawById(referenceId, signal, visited);
+    return resolveReferenceRawById(referenceId, signal, visited, params, force);
   }
 
   // source：JSON 数据源实时解析 / HTTP 数据源发起请求
@@ -82,23 +83,33 @@ export async function fetchRaw(
 /**
  * 解析引用链落点实体的 raw。
  * 命中 queryClient 缓存直接复用；未命中按规范 key 请求（同链多引用自动去重）。
+ * @param id 引用实体 id
+ * @param signal 取消信号
+ * @param visited 已访问实体 id 集合，避免循环引用
+ * @param params 透传给落点实体的取数参数
+ * @param force 强制刷新：跳过缓存读取并沿链重新请求，让落点数据真正更新
  */
 export async function resolveReferenceRawById(
   id: string,
   signal?: AbortSignal,
-  visited: Set<string> = new Set()
+  visited: Set<string> = new Set(),
+  params: Record<string, unknown> = {},
+  force = false
 ): Promise<unknown> {
   if (!id || visited.has(id)) return null;
   visited.add(id);
   const model = resolveEntityDataModel(id);
   if (!model) return null;
-  const key = dataKey(id, model);
-  const cached = queryClient.getQueryData(key);
-  if (cached !== undefined) return cached;
+  const key = dataKey(id, model, params);
+  if (!force) {
+    const cached = queryClient.getQueryData(key);
+    if (cached !== undefined) return cached;
+  }
   return queryClient.query({
     queryKey: key,
     queryFn: ({ signal: innerSignal }) =>
-      fetchRaw(model, model.params ?? {}, signal ?? innerSignal, visited),
+      fetchRaw(model, { ...model.params, ...params }, signal ?? innerSignal, visited, force),
+    ...(force ? { staleTime: 0 } : {}),
   });
 }
 
