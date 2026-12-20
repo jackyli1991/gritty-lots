@@ -303,7 +303,7 @@ export const initialContainers: Container[] = [
             severityMaps: [],
             dataModel: {
               mode: 'reference',
-              referenceId: 'page-Gc6khkNj3Unj',
+              referenceId: 'container-Ds2RDZVrfF85',
               responseField: 'nav.dict.dept_list',
             },
           },

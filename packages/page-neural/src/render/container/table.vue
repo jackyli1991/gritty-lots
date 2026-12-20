@@ -93,44 +93,6 @@
     return [];
   });
 
-  /** 表格层统一预取列数据源，结果写入 queryClient（自动去重 / GC），避免每个单元格重复请求 */
-  // const columnDataMap = ref<Record<string, Record<string, any> | null>>({});
-  // watch(
-  //   columns,
-  //   async (list) => {
-  //     const next: Record<string, Record<string, any> | null> = {};
-  //     await Promise.all(
-  //       list
-  //         .filter((col) => col.dataModel)
-  //         .map(async (col) => {
-  //           const model = col.dataModel!;
-  //           try {
-  //             const raw = await queryClient.query({
-  //               queryKey: dataKey(col.id, model),
-  //               queryFn: ({ signal }) => fetchRaw(model, {}, signal),
-  //             });
-  //             next[col.id] = pickByResponseField(raw, model.responseField) as Record<
-  //               string,
-  //               any
-  //             > | null;
-  //           } catch {
-  //             next[col.id] = null;
-  //           }
-  //         })
-  //     );
-  //     columnDataMap.value = next;
-  //   },
-  //   { immediate: true, deep: true }
-  // );
-
-  /** 渲染用列：仅给带数据源的列注入 options，其余列保持原引用以减少重渲染 */
-  // const renderColumns = computed<TableColumnRender[]>(() =>
-  //   columns.value.map((col) => {
-  //     if (!(col.id in columnDataMap.value)) return col;
-  //     return { ...col, options: columnDataMap.value[col.id] };
-  //   })
-  // );
-
   /** 列取数任务：同列所有单元格共享的异步计算值，未被读取时不发请求 */
   type ColumnOptionsTask = ComputedRef<Record<string, any> | null>;
 
@@ -205,6 +167,7 @@
   ): Promise<Record<string, any> | null> {
     if (!model) return null;
     // 读取令牌建立依赖：引用源数据落地时本任务重算
+    // 这行只读不写，纯粹为了让`loadColumnOptions` 所在的`computedAsync` 收集到这个 ref 作为依赖
     void columnOptionsVersion.value;
 
     const prefix = resolveReferencePrefix(model);
@@ -227,6 +190,7 @@
   /** 订阅缓存：引用源数据落定后推进令牌，让引用列任务重算并读到最新数据 */
   const stopColumnOptionsSubscribe = queryClient.getQueryCache().subscribe((event) => {
     if (event.type !== 'updated' || event.query.state.status !== 'success') return;
+    // console.log('updated', event.query.queryKey);
     if (!isReferenceColumnKey(event.query.queryKey)) return;
     columnOptionsVersion.value += 1;
   });
