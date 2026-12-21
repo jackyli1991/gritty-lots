@@ -5,7 +5,7 @@
   import MethodTag from '@neural/core/components/MethodTag.vue';
   import { nestedFormControl } from '@neural/data/form';
   import { DATA_MODEL_MODE_OPTIONS } from '@neural/data/options';
-  import { fetchPreviewData, resolveDataModelMode } from '@neural/shared/query';
+  import { resolveDataModelData, resolveDataModelMode } from '@neural/shared/query';
   import { usePageNeuralStore } from '@neural/store';
   import type { DataModelMode, DataModelOptions } from '@neural/types';
   import type { DataSource } from '@neural/types';
@@ -138,6 +138,9 @@
     }
   });
 
+  /** 预览数据序列号 */
+  let previewSeq = 0;
+
   /** 按当前模式预览数据：一次性取数，不污染真实实体缓存 */
   async function openPreview() {
     const dataModel: DataModelOptions = { ...props.modelValue, mode: mode.value };
@@ -145,7 +148,8 @@
     previewVisible.value = true;
     previewLoading.value = true;
     try {
-      previewData.value = await fetchPreviewData(dataModel);
+      const id = `preview-${Date.now()}-${++previewSeq}`;
+      previewData.value = await resolveDataModelData(id, dataModel);
     } catch {
       previewData.value = null;
     } finally {

@@ -1,5 +1,5 @@
 import { containerSubTypes } from '@neural/data/const';
-import { fetchEntityDataSync } from '@neural/shared/query';
+import { resolveDataModelData } from '@neural/shared/query';
 import { usePageNeuralStore } from '@neural/store';
 import type { Container, GraphNode } from '@neural/types';
 import type { ActionButton } from '@neural/types/table';
@@ -41,7 +41,7 @@ export function getContainerData(nodeId: string): Record<string, unknown> {
     const container = getActionButtonContainer(node, nodeById, containers);
     if (container) {
       // 表格数据按行返回，取第一条用于获取字段
-      const data = fetchEntityDataSync(container.id, container.props?.dataModel as any);
+      const data = resolveDataModelData(container.id, container.props?.dataModel as any);
       return Array.isArray(data) && data.length > 0 ? (data[0] as Record<string, unknown>) : {};
     }
 

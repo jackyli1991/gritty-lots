@@ -1,6 +1,7 @@
 import { pickByResponseField, parseJson } from '@neural/shared/utils';
 import { usePageNeuralStore } from '@neural/store';
 import type { DataModelOptions, DataModelMode } from '@neural/types';
+import type { QueryKey } from '@tanstack/vue-query';
 
 import { fetchDataSource } from './fetch';
 import { queryClient } from './queryClient';
@@ -36,6 +37,86 @@ export function resolveEntityDataModel(id: string): DataModelOptions | undefined
   const container = store.getContainer(id);
   if (container) return container.props?.dataModel as DataModelOptions | undefined;
   return undefined;
+}
+
+/**
+ * 普通模式的宽松匹配前缀：dataKey 前 4 段 ['neural-data', referenceId, refMode, fourth]。
+ * @param id 实体 id
+ * @param model 数据模型配置
+ * @returns 松松匹配前缀，若不存在则返回 null
+ */
+export function resolvePartialPrefix(id: string, model?: DataModelOptions | null): QueryKey | null {
+  const refMode = resolveDataModelMode(model);
+  if (!refMode || refMode === 'reference') return null;
+  const prefix: QueryKey = ['neural-data', id, refMode];
+  const targetId = refMode === 'source' ? model?.sourceId : model?.referenceId;
+  return targetId ? [...prefix, targetId] : prefix;
+}
+
+/**
+ * 引用模式的宽松匹配前缀：dataKey 前 4 段 ['neural-data', referenceId, refMode, fourth]。
+ * 读取方按前缀匹配缓存实例，不区分 params / configHash，避免为拿同一份数据重复请求。
+ * refMode / fourth 由被引用实体自身的 dataModel 推导；引用目标配置缺失时退化为 2 段前缀。
+ * @param model 当前实体的数据模型配置
+ * @returns 引用模式返回前缀，其余模式返回 null
+ */
+export function resolveReferencePrefix(model?: DataModelOptions | null): QueryKey | null {
+  if (!model || resolveDataModelMode(model) !== 'reference' || !model.referenceId) return null;
+  const referenceId = model.referenceId;
+  const refModel = resolveEntityDataModel(referenceId);
+  const refMode = resolveDataModelMode(refModel);
+  if (!refMode) return ['neural-data', referenceId];
+  const prefix: QueryKey = ['neural-data', referenceId, refMode];
+  const targetId = refMode === 'source' ? refModel?.sourceId : refModel?.referenceId;
+  return targetId ? [...prefix, targetId] : prefix;
+}
+
+/**
+ * 按宽松前缀同步读取缓存
+ * @param prefix 宽松匹配前缀
+ * @param responseField 需要按路径提取的字段
+ * @returns 命中前缀、最近更新且已有数据的一条；未命中返回 null
+ */
+export function readCachedDataByPrefix(prefix: QueryKey, responseField?: string): unknown {
+  const [latest] = queryClient
+    .getQueryCache()
+    .findAll({ queryKey: prefix })
+    .filter((query) => query.state.data !== undefined)
+    .toSorted((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt);
+  if (!latest) return null;
+  return pickByResponseField(latest.state.data, responseField) ?? null;
+}
+
+/**
+ * 读取数据模型的数据（包含缓存和请求）。
+ * 本函数会根据数据模型的类型，从缓存中读取或发起请求。
+ * - 引用模式：按宽松前缀匹配被引用实体的任一缓存实例
+ * - 发起请求：按实体 id 获取原始数据
+ * @param entityId 实体 id（列 / 容器 / 页面）；引用模式不参与匹配
+ * @param model 数据模型配置
+ * @returns 已按 responseField 解析的缓存数据；未命中返回 null
+ */
+export async function resolveDataModelData(
+  entityId: string,
+  model?: DataModelOptions | null
+): Promise<Record<string, any> | null> {
+  if (!model) return null;
+  const prefix = resolveReferencePrefix(model);
+  if (prefix) {
+    console.log('引用模式-宽松前缀-读取缓存', prefix);
+    const cached = readCachedDataByPrefix(prefix, model?.responseField);
+    if (cached !== null) return cached as Record<string, any>;
+  }
+  try {
+    console.log('普通模式-按实体 id-发起请求', entityId, model);
+    const raw = await queryClient.query({
+      queryKey: dataKey(entityId, model),
+      queryFn: ({ signal }) => fetchRaw(model, {}, signal),
+    });
+    return (pickByResponseField(raw, model.responseField) ?? null) as Record<string, any> | null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -111,32 +192,6 @@ export async function resolveReferenceRawById(
       fetchRaw(model, { ...model.params, ...params }, signal ?? innerSignal, visited, force),
     ...(force ? { staleTime: 0 } : {}),
   });
-}
-
-/**
- * 同步读取实体已解析数据（用于非组件 setup 场景，如图编辑器的字段推导）。
- * 先按规范 key 精确读取；未命中时在同一实体的缓存中找任意实例（如带翻页参数的表格）。
- */
-export function fetchEntityDataSync(
-  entityId: string,
-  model: DataModelOptions | undefined,
-  params: Record<string, unknown> = {}
-): unknown {
-  if (!entityId) return null;
-  const key = dataKey(entityId, model, params);
-  let raw = queryClient.getQueryData(key);
-  if (raw === undefined) {
-    const candidates = queryClient.getQueryCache().findAll({ queryKey: ['neural-data', entityId] });
-    for (const query of candidates) {
-      const data = query.state.data;
-      if (data !== undefined) {
-        raw = data;
-        break;
-      }
-    }
-  }
-  if (raw === undefined || raw === null) return null;
-  return pickByResponseField(raw, model?.responseField);
 }
 
 let previewSeq = 0;

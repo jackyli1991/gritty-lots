@@ -4,9 +4,11 @@ export { fetchDataSource } from './fetch';
 export {
   resolveDataModelMode,
   resolveEntityDataModel,
+  resolveReferencePrefix,
+  resolvePartialPrefix,
+  readCachedDataByPrefix,
+  resolveDataModelData,
   fetchRaw,
-  resolveReferenceRawById,
-  fetchEntityDataSync,
   fetchPreviewData,
 } from './dataFetcher';
 export { useEntityData } from './useEntityData';

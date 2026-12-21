@@ -16,15 +16,12 @@
   } from '@neural/render/utils/table';
   import StatusPlaceholder from '@neural/shared/components/statusPlaceholder/index.vue';
   import {
-    dataKey,
-    fetchRaw,
     queryClient,
-    resolveDataModelMode,
-    resolveEntityDataModel,
+    resolveReferencePrefix,
     useEntityData,
+    resolveDataModelData,
   } from '@neural/shared/query';
   import { resolveColumnProps } from '@neural/shared/table';
-  import { pickByResponseField } from '@neural/shared/utils';
   import type { Container, DataModelOptions } from '@neural/types';
   import type { TableColumn, TableColumnRender, TableModelValue } from '@neural/types/table';
   import type { QueryKey } from '@tanstack/vue-query';
@@ -115,38 +112,6 @@
   /** 引用源数据落地令牌：命中引用列前缀的缓存更新时自增，驱动任务重算读取最新缓存 */
   const columnOptionsVersion = ref(0);
 
-  /**
-   * 引用列的宽松匹配前缀：dataKey 前 4 段 ['neural-data', referenceId, refMode, fourth]。
-   * refMode / fourth 由被引用实体自身的 dataModel 推导；引用目标配置缺失时退化为 2 段前缀。
-   */
-  function resolveReferencePrefix(model?: DataModelOptions): QueryKey | null {
-    if (!model || resolveDataModelMode(model) !== 'reference' || !model.referenceId) return null;
-    const referenceId = model.referenceId;
-    const refModel = resolveEntityDataModel(referenceId);
-    const refMode = resolveDataModelMode(refModel);
-    if (!refMode) return ['neural-data', referenceId];
-    const prefix: QueryKey = ['neural-data', referenceId, refMode];
-    const targetId = refMode === 'source' ? refModel?.sourceId : refModel?.referenceId;
-    return targetId ? [...prefix, targetId] : prefix;
-  }
-
-  /** 按前缀宽松匹配缓存，取最近更新且已有数据的一条（不区分 params / configHash） */
-  function findCachedColumnOptions(
-    prefix: QueryKey,
-    responseField?: string
-  ): Record<string, any> | null {
-    const [latest] = queryClient
-      .getQueryCache()
-      .findAll({ queryKey: prefix })
-      .filter((query) => query.state.data !== undefined)
-      .toSorted((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt);
-    if (!latest) return null;
-    return (pickByResponseField(latest.state.data, responseField) ?? null) as Record<
-      string,
-      any
-    > | null;
-  }
-
   /** 该 queryKey 是否命中任一引用列的宽松前缀 */
   function isReferenceColumnKey(key: QueryKey): boolean {
     if (key[0] !== 'neural-data') return false;
@@ -170,21 +135,8 @@
     // 这行只读不写，纯粹为了让`loadColumnOptions` 所在的`computedAsync` 收集到这个 ref 作为依赖
     void columnOptionsVersion.value;
 
-    const prefix = resolveReferencePrefix(model);
-    if (prefix) {
-      const cached = findCachedColumnOptions(prefix, model.responseField);
-      if (cached !== null) return cached;
-    }
-
-    try {
-      const raw = await queryClient.query({
-        queryKey: dataKey(colId, model),
-        queryFn: ({ signal }) => fetchRaw(model, {}, signal),
-      });
-      return (pickByResponseField(raw, model.responseField) ?? null) as Record<string, any> | null;
-    } catch {
-      return null;
-    }
+    // 根据 dataModel 取数
+    return await resolveDataModelData(colId, model);
   }
 
   /** 订阅缓存：引用源数据落定后推进令牌，让引用列任务重算并读到最新数据 */

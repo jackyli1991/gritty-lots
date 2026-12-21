@@ -1,6 +1,6 @@
 import { NeuralIcon } from '@neural/components';
 import type { FormItemProps } from '@neural/components/form';
-import { fetchEntityDataSync } from '@neural/shared/query';
+import { resolveDataModelData } from '@neural/shared/query';
 import { resolveField } from '@neural/shared/utils';
 // import type { TableColumn } from '@neural/types/table';
 import { usePageNeuralStore } from '@neural/store';
@@ -12,7 +12,7 @@ import { z } from 'zod';
 function tabsList(): Record<string, unknown>[] {
   const activeContainer = usePageNeuralStore().selectedContainer;
   if (!activeContainer) return [];
-  const data = fetchEntityDataSync(activeContainer.id, activeContainer.props?.dataModel as any);
+  const data = resolveDataModelData(activeContainer.id, activeContainer.props?.dataModel as any);
   return Array.isArray(data) ? (data as Record<string, unknown>[]) : [];
 }
 
