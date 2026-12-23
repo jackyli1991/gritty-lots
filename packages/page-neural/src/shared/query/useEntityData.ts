@@ -7,9 +7,22 @@ import { useDebounceFn } from '@vueuse/core';
 import type { ComputedRef, MaybeRefOrGetter } from 'vue';
 import { computed, shallowRef, toValue, watch } from 'vue';
 
-import { fetchRaw } from './dataFetcher';
+import {
+  fetchRaw,
+  fetchTargetRaw,
+  readCachedRawByPrefix,
+  resolveDataModelMode,
+  resolveDataTarget,
+  resolveTargetPrefix,
+} from './dataFetcher';
 import { queryClient } from './queryClient';
-import { dataKey } from './queryKeys';
+import { dataKey, resolvedTargetKey } from './queryKeys';
+import {
+  effectiveContext,
+  injectedReferenceContext,
+  resolveInjectedContext,
+  type ReferenceContext,
+} from './referenceContext';
 
 type Entity = Container | Page | TableColumn | undefined;
 
@@ -20,6 +33,8 @@ export interface UseEntityDataOptions {
   debounceMs?: number;
   /** 请求参数，会覆盖 dataModel.params 的同名字段 */
   params?: MaybeRefOrGetter<Record<string, any>>;
+  /** 相对引用符号解析上下文；缺省时读取祖先注入并回退到 store */
+  context?: MaybeRefOrGetter<ReferenceContext>;
 }
 
 export interface FetchDataOptions {
@@ -28,9 +43,9 @@ export interface FetchDataOptions {
 }
 
 export interface UseEntityDataReturn {
-  /** 已按 responseField 解析的数据 */
+  /** 已按 responseField 解析的数据（reference / source / custom 均生效） */
   data: ComputedRef<any>;
-  /** 未套 responseField 的原始数据（引用模式为引用链落点 raw） */
+  /** 未套 responseField 的原始数据（引用模式为落点 raw） */
   raw: ComputedRef<unknown>;
   /** 是否有请求在飞行中（含后台刷新） */
   loading: ComputedRef<boolean>;
@@ -44,7 +59,7 @@ export interface UseEntityDataReturn {
 
 /**
  * 实例级数据订阅：对外接口与旧 useData 三件套一致，内部改用 TanStack Query 缓存。
- * 数据寻址完全由 queryKey 决定，与组件树、provide/inject 无关。
+ * 引用模式先解析到页面数据源 / 宿主容器落点，与页面 immediate 加载共享同一缓存实例。
  */
 export function useEntityData(
   entity: MaybeRefOrGetter<Entity>,
@@ -59,6 +74,12 @@ export function useEntityData(
   });
   const baseParams = computed<Record<string, any>>(() =>
     options.params ? (toValue(options.params) ?? {}) : {}
+  );
+  const injectedContext = injectedReferenceContext();
+  const context = computed<ReferenceContext>(() =>
+    options.context
+      ? effectiveContext(toValue(options.context))
+      : resolveInjectedContext(injectedContext)
   );
 
   /**
@@ -92,13 +113,21 @@ export function useEntityData(
   const allParams = computed(() => ({ ...baseParams.value, ...paramOverride.value }));
 
   const queryKey = computed<QueryKey>(() =>
-    dataKey(entityId.value, activeModel.value, allParams.value)
+    dataKey(entityId.value, activeModel.value, allParams.value, context.value)
   );
 
+  const hasModel = computed(() => !!resolveDataModelMode(activeModel.value));
   const query = useQuery({
     queryKey,
-    queryFn: ({ signal }) => fetchRaw(activeModel.value, allParams.value, signal),
-    enabled: computed(() => !!entityId.value && autoRefresh),
+    queryFn: ({ signal }) =>
+      fetchRaw(activeModel.value, {
+        entityId: entityId.value,
+        params: allParams.value,
+        signal,
+        context: context.value,
+        preferCache: true,
+      }),
+    enabled: computed(() => !!entityId.value && autoRefresh && hasModel.value),
   });
 
   const raw = computed(() => query.data.value ?? null);
@@ -112,12 +141,22 @@ export function useEntityData(
   ): Promise<void> {
     if (!entityId.value) return;
     paramOverride.value = { ...override };
-    const key = dataKey(entityId.value, activeModel.value, allParams.value);
+    const target = resolveDataTarget(
+      entityId.value,
+      activeModel.value,
+      allParams.value,
+      context.value
+    );
+    if (!target) return;
     const force = loadOptions.force === true;
+    if (!force && target.reference) {
+      // 引用模式优先命中缓存，命中则不再重复请求
+      const cached = readCachedRawByPrefix(resolveTargetPrefix(target));
+      if (cached !== null) return;
+    }
     await queryClient.query({
-      queryKey: key,
-      queryFn: ({ signal }) =>
-        fetchRaw(activeModel.value, allParams.value, signal, undefined, force),
+      queryKey: resolvedTargetKey(target),
+      queryFn: ({ signal }) => fetchTargetRaw(target, { signal }),
       ...(force ? { staleTime: 0 } : {}),
     });
   }

@@ -48,9 +48,8 @@
   const renderComponent: EditComponentMap = {
     Select: ({ row, column }: { row: Record<string, any>; column: TableColumn }) => {
       const value = row[column.field as string];
-      const option = column.editConfig?.options?.find(
-        (m: { value: string; label: string }) => m.value === value
-      );
+      const { options } = column.editConfig || {};
+      const option = options?.find((m: { value: string; label: string }) => m.value === value);
       return h('div', {}, option ? `${option?.label || ''}(${value})` : placeholder);
     },
     TagTypes: ({ row, column }: { row: Record<string, any>; column: TableColumn }) => {
@@ -80,9 +79,29 @@
 
   const modelValue = defineModel<Record<string, unknown>[]>('modelValue');
 
+  /** 自定义新增行回调的入参 */
+  interface AddRowContext {
+    /** 当前所有行（快照） */
+    rows: Record<string, unknown>[];
+    /** 按列配置生成的默认空行 */
+    defaultRow: Record<string, unknown>;
+  }
+
   const props = defineProps<{
     /** 列配置数组，或返回列配置的函数（支持异步） */
     columns: TableColumn[] | (() => TableColumn[] | Promise<TableColumn[]>);
+    /**
+     * 自定义新增行行为：
+     * 返回一行 / 多行时按返回值追加，返回 null / undefined 时不追加；未配置时追加默认空行
+     */
+    customAddRow?: (
+      context: AddRowContext
+    ) =>
+      | Record<string, unknown>
+      | Record<string, unknown>[]
+      | null
+      | undefined
+      | Promise<Record<string, unknown> | Record<string, unknown>[] | null | undefined>;
   }>();
 
   // ---------- 工具方法 ----------
@@ -194,12 +213,22 @@
   }
 
   /**
-   * 在表格末尾追加一行空数据。
+   * 在表格末尾追加数据行。
+   * 配置了 customAddRow 时以其返回值为准；否则追加按列配置生成的空行。
    * 通过替换整个数组引用触发 v-model 更新，避免直接修改 reactive 数组的歧义。
    */
-  function addRow(): void {
-    const next = [...(modelValue.value ?? []), buildEmptyRow()];
-    modelValue.value = next;
+  async function addRow(): Promise<void> {
+    const rows = modelValue.value ?? [];
+    const defaultRow = buildEmptyRow();
+    let nextRows: Record<string, unknown>[] = [defaultRow];
+
+    if (props.customAddRow) {
+      const result = await props.customAddRow({ rows: [...rows], defaultRow });
+      if (result == null) return;
+      nextRows = Array.isArray(result) ? result : [result];
+    }
+
+    modelValue.value = [...rows, ...nextRows];
   }
 
   /**
@@ -307,11 +336,10 @@
       </Column>
 
       <!-- 操作列：删除当前行 -->
-      <Column v-bind="actionColumnProps">
+      <Column v-bind="actionColumnProps" style="width: 40px">
         <template #body="{ index }">
-          <Button severity="danger" text rounded size="small" @click="deleteRow(index)">
-            <NeuralIcon name="Trash2" />
-            <span>删除</span>
+          <Button severity="danger" text size="small" icon-only @click="deleteRow(index)">
+            <NeuralIcon name="Trash2" :size="14" />
           </Button>
         </template>
       </Column>

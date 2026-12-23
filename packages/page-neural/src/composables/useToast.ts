@@ -63,3 +63,5 @@ export function useNeuralToast() {
     neuralToastInfo,
   };
 }
+
+export type useNeuralToastType = (options: ToastMessageOptions) => void;

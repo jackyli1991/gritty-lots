@@ -19,5 +19,6 @@
 <template>
   <div class="p-neural-container-normal w-full h-full">
     <slot></slot>
+    {{ container.props.dataModel }}
   </div>
 </template>

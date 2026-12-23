@@ -1,10 +1,10 @@
 <script setup lang="ts">
   import LayoutRender from '@neural/render/layout/index.vue';
-  import { useEntityData } from '@neural/shared/query';
+  import { fetchPageDataSource, provideReferenceContext, stableHash } from '@neural/shared/query';
   import { usePageNeuralStore } from '@neural/store';
   import type { LayoutSplitterNode, Page } from '@neural/types';
   import { storeToRefs } from 'pinia';
-  import { computed } from 'vue';
+  import { computed, watch } from 'vue';
 
   defineOptions({ name: 'NeuralPage' });
 
@@ -19,8 +19,25 @@
   const renderPage = computed<Page | undefined>(() =>
     props.id ? pageNeuralStore.getPage(props.id) : undefined
   );
-  // 订阅页面自身 dataModel：引用模式下供后代按 queryKey 命中共享数据
-  useEntityData(() => renderPage.value);
+
+  /** 页面级立即调用的数据源；其余数据源在首次被 @page 引用时才加载 */
+  const immediateSources = computed(() =>
+    (renderPage.value?.props?.dataSourceList ?? []).filter((item) => item.immediate)
+  );
+
+  watch(
+    [() => renderPage.value?.id, () => stableHash(immediateSources.value)],
+    ([pageId]) => {
+      if (!pageId) return;
+      immediateSources.value.forEach((item) => {
+        void fetchPageDataSource(pageId, item, { preferCache: true });
+      });
+    },
+    { immediate: true }
+  );
+
+  // 向下提供当前页面 id，供后代 @page 解析；嵌套引用页会各自覆盖为自身 id
+  provideReferenceContext(() => ({ pageId: renderPage.value?.id }));
 
   // 页面渲染布局
   const renderLayout = computed<LayoutSplitterNode | undefined>(() => {

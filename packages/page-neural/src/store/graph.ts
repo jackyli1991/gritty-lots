@@ -109,7 +109,7 @@ export const useGraphStore = defineStore('page-neural-graph', {
             description: [direction, `${layout?.children?.length ?? 0} 个面板`, page.description]
               .filter(Boolean)
               .join(' · '),
-            hasDataModel: isDataModelValid(page.props?.dataModel),
+            hasDataModel: (page.props?.dataSourceList?.length ?? 0) > 0,
           };
         }
 

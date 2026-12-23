@@ -17,11 +17,16 @@ export async function fetchDataSource(
 ): Promise<unknown> {
   if (source.type === 'json') {
     if (!source.json) return null;
+    let data: unknown;
     try {
-      return JSON.parse(source.json);
+      data = JSON.parse(source.json);
     } catch {
       throw new Error('JSON 数据源解析失败');
     }
+    // 与 HTTP 数据源一致：JSON 数据源也可配置 responseField 解析对应字段
+    return source.responseField
+      ? getObjectValueByPath(data as Record<string, any>, source.responseField, data)
+      : data;
   }
 
   const method = (source.method || 'GET').toUpperCase();

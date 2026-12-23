@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { generateContainerStyle, generateContainerClass } from '@neural/render/utils';
+  import { injectedReferenceContext, provideReferenceContext } from '@neural/shared/query';
   import { usePageNeuralStore } from '@neural/store';
   import { storeToRefs } from 'pinia';
   import type { Component } from 'vue';
@@ -34,6 +35,14 @@
   };
 
   const container = computed(() => pageNeuralStore.getContainer(props.id || ''));
+
+  // 向下提供当前容器 id 供后代 @current 解析，并继承祖先 pageId；
+  // 嵌套容器以自身 id 覆盖，保证 @current 指向最近宿主容器。
+  const parentContext = injectedReferenceContext();
+  provideReferenceContext(() => ({
+    ...parentContext(),
+    containerId: props.id || undefined,
+  }));
 
   // 未登记子类型（如 root）统一回退普通容器
   const containerComponent = computed(

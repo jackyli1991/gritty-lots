@@ -1,3 +1,5 @@
+import type { OpenModal } from '@neural/composables/userModal';
+import type { useNeuralToastType } from '@neural/composables/useToast';
 import type { FormInstance } from '@primevue/forms';
 import type { Component } from 'vue';
 
@@ -9,6 +11,8 @@ export interface FormDependencyContext {
   values: Record<string, any>; // 最新表单数据
   schema: FormItemProps; // 当前表单项配置
   formContextApi: FormInstance; // 表单实例
+  openModal: OpenModal | null; // 弹窗实例，用于打开自定义弹窗
+  neuralToast: useNeuralToastType; // 用于显示通知的函数
 }
 
 /** 表单项联动配置 */

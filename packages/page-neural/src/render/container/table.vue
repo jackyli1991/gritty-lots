@@ -16,10 +16,13 @@
   } from '@neural/render/utils/table';
   import StatusPlaceholder from '@neural/shared/components/statusPlaceholder/index.vue';
   import {
+    injectedReferenceContext,
+    matchesQueryPrefix,
     queryClient,
-    resolveReferencePrefix,
-    useEntityData,
     resolveDataModelData,
+    resolveInjectedContext,
+    resolvePartialPrefix,
+    useEntityData,
   } from '@neural/shared/query';
   import { resolveColumnProps } from '@neural/shared/table';
   import type { Container, DataModelOptions } from '@neural/types';
@@ -75,11 +78,16 @@
     return getExtraFieldData(totalField.value) ?? 0;
   });
 
+  /** 相对引用符号解析上下文：渲染态取祖先注入的页面 / 容器 id */
+  const referenceContext = injectedReferenceContext();
+  const dataContext = computed(() => resolveInjectedContext(referenceContext));
+
   const { data, loading, getExtraFieldData, fetchData } = useEntityData(() => props.container, {
     params: () => ({
       [pageField.value]: pageStartWith.value,
       [pageSizeField.value]: rows.value,
     }),
+    context: dataContext,
   });
 
   /** 列配置数组 */
@@ -109,41 +117,41 @@
   /** 无数据源列共用空 options，避免为未配置数据的列创建任务 */
   const emptyColumnOptions: ColumnOptionsTask = computed(() => null);
 
-  /** 引用源数据落地令牌：命中引用列前缀的缓存更新时自增，驱动任务重算读取最新缓存 */
+  /** 列数据源落地令牌：命中任一列落点前缀的缓存更新时自增，驱动任务重算读取最新缓存 */
   const columnOptionsVersion = ref(0);
 
-  /** 该 queryKey 是否命中任一引用列的宽松前缀 */
-  function isReferenceColumnKey(key: QueryKey): boolean {
+  /** 该 queryKey 是否命中任一列解析后的落点前缀（页面数据源 / 容器 / 列自身） */
+  function isColumnDataKey(key: QueryKey): boolean {
     if (key[0] !== 'neural-data') return false;
     return columns.value.some((col) => {
-      const prefix = resolveReferencePrefix(col.dataModel);
-      return !!prefix && prefix.every((segment, index) => key[index] === segment);
+      const prefix = resolvePartialPrefix(col.id, col.dataModel, dataContext.value);
+      return !!prefix && matchesQueryPrefix(key, prefix);
     });
   }
 
   /**
    * 按列 dataModel 取数：
-   * - 引用列先按前 4 段宽松命中缓存，命中即复用（含被引用实体分页实例的最新数据），不再发请求
-   * - 未命中按规范 dataKey 走 queryClient.query，由 TanStack 负责去重 / 缓存 / 引用链解析
+   * - 按 @page / @current 解析到页面数据源或宿主容器落点，优先命中已有缓存实例
+   * - 未命中才按规范 dataKey 请求；三种模式均支持 responseField 解析
    */
   async function loadColumnOptions(
     colId: string,
     model?: DataModelOptions
   ): Promise<Record<string, any> | null> {
     if (!model) return null;
-    // 读取令牌建立依赖：引用源数据落地时本任务重算
+    // 读取令牌建立依赖：落点数据落地时本任务重算
     // 这行只读不写，纯粹为了让`loadColumnOptions` 所在的`computedAsync` 收集到这个 ref 作为依赖
     void columnOptionsVersion.value;
 
     // 根据 dataModel 取数
-    return await resolveDataModelData(colId, model);
+    return await resolveDataModelData(colId, model, { context: dataContext.value });
   }
 
-  /** 订阅缓存：引用源数据落定后推进令牌，让引用列任务重算并读到最新数据 */
+  /** 订阅缓存：落点数据落定后推进令牌，让列任务重算并读到最新数据 */
   const stopColumnOptionsSubscribe = queryClient.getQueryCache().subscribe((event) => {
     if (event.type !== 'updated' || event.query.state.status !== 'success') return;
     // console.log('updated', event.query.queryKey);
-    if (!isReferenceColumnKey(event.query.queryKey)) return;
+    if (!isColumnDataKey(event.query.queryKey)) return;
     columnOptionsVersion.value += 1;
   });
 

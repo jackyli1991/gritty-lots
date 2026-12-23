@@ -115,6 +115,8 @@
 </template>
 
 <script setup lang="ts">
+  import type { OpenModal } from '@neural/composables/userModal';
+  import { useNeuralToast } from '@neural/composables/useToast';
   import { defaultProps } from '@neural/data/defaultProps';
   import type { FormFieldState, FormInstance } from '@primevue/forms';
   import { Form } from '@primevue/forms';
@@ -122,7 +124,7 @@
   import Badge from 'primevue/badge';
   import Button from 'primevue/button';
   import type { Component } from 'vue';
-  import { computed, reactive, ref } from 'vue';
+  import { computed, reactive, ref, inject } from 'vue';
 
   import { useOverlayAppendTo } from '../../composables/useOverlayAppendTo';
   import FormItem from './FormItem.vue';
@@ -145,6 +147,11 @@
   }
 
   const loading = ref(false);
+
+  // 由最外层 core/index.vue 注入，此处不再创建独立弹窗实例
+  const openModal = inject<OpenModal | null>('neural-modal', null);
+
+  const { neuralToast } = useNeuralToast();
 
   /** 当前展开的 Fieldset 索引（手风琴模式：同时只展开一个） */
   const activeFieldset = ref<number | null>(0);
@@ -251,6 +258,8 @@
           values: formValues.value,
           schema: item,
           formContextApi,
+          openModal,
+          neuralToast,
         });
         dependencyOverrides[key] = result ?? {};
       } catch (error) {
@@ -416,6 +425,8 @@
             values: formValues.value,
             schema: item,
             formContextApi,
+            openModal,
+            neuralToast,
           },
           ...args
         );

@@ -48,12 +48,11 @@ function dataSourceTips(slotScope: any) {
   const openModal = inject<OpenModal | null>('neural-modal', null);
   const mode = slotScope.field.value.mode;
   if (mode === 'reference')
-    return h('div', {}, [
-      h('div', {}, '1、引用页面/容器/组件的已有数据；'),
-      h('div', {}, '2、不应用引用源的responseField解析字段，如需指定字段，可自定义responseField。'),
+    return h('div', { class: 'flex flex-col gap-1' }, [
+      h('div', {}, '1、@page 使用当前页面的数据，@current 使用所在容器的数据；'),
+      h('div', {}, '2、可自定义数据字段responseField，使用引用源的部分数据。'),
     ]);
-  if (mode === 'custom')
-    return h('div', {}, '自定义模式，需要手动输入 JSON 数据，当前配置项独享。');
+  if (mode === 'custom') return h('div', {}, '自定义模式，需要手动维护 JSON 数据。');
   return h('div', {}, [
     h('span', {}, '选择'),
     h(
@@ -81,6 +80,9 @@ function dataSourceTips(slotScope: any) {
 }
 
 function getForm(options: Record<string, any>): FormItemProps {
+  const { referenceScopes, enableResponseField, ...formOptions } = options;
+  const componentProps: Record<string, any> = referenceScopes ? { referenceScopes } : {};
+  componentProps.enableResponseField = enableResponseField ?? true;
   return {
     label: '数据源',
     formGroup: true,
@@ -89,13 +91,14 @@ function getForm(options: Record<string, any>): FormItemProps {
     children: [
       {
         label: '',
+        showLabel: false,
         fieldName: 'dataModel',
         component: 'DataSourcePicker',
         class: 'col-span-full',
-        componentProps: {},
+        componentProps,
         help: [],
         tips: dataSourceTips,
-        ...options,
+        ...formOptions,
       },
     ],
   };

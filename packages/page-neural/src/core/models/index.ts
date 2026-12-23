@@ -23,9 +23,13 @@ export { modelMaps };
  * @param fields 表单项名称数组
  * @returns 表单 schema 数组
  */
-export function getFormSchema(fields: string[]) {
+export function getFormSchema(
+  fields: string[],
+  /** 按字段名定制 getForm 参数，如 { dataModel: { referenceScopes: [] } } */
+  fieldOptions?: Record<string, Record<string, any>>
+) {
   return fields.map((item: any) => ({
-    ...modelMaps[item].getForm({}),
+    ...modelMaps[item].getForm(fieldOptions?.[item] ?? {}),
     schemaName: item,
   }));
 }

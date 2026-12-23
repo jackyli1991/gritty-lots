@@ -1,5 +1,6 @@
 export * from './dataModel';
 export * from './graph';
+import type { DataModelMode } from './dataModel';
 
 /** 枚举项：label 为展示文本，value 为匹配值 */
 export interface EnumOption {
@@ -87,6 +88,22 @@ export interface LayoutSplitterNode {
   children: LayoutPanelNode[]; // 子面板列表
 }
 
+/** 页面级数据源项：仅支持 source / custom，作为 @page 引用的落点 */
+export interface PageDataSourceItem {
+  mode: Exclude<DataModelMode, 'reference'>; // 数据源模式
+  sourceId?: string; // 数据源 id / 自定义数据唯一 id
+  customJson?: string; // 自定义 JSON 字符串内容（仅当 mode 为 custom 时）
+  params?: Record<string, any>; // HTTP 请求参数
+  immediate?: boolean; // 是否立即请求数据
+  responseField?: string; // 响应字段（可选，便于直接解析 JSON / 自定义数据）
+}
+
+// 页面属性
+export interface PageProps {
+  dataSourceList: PageDataSourceItem[]; // 数据源列表
+  backgroundModel: Record<string, any>; // 背景模型
+}
+
 // 页面
 export interface Page {
   id: string; // 页面 id
@@ -96,7 +113,7 @@ export interface Page {
   layoutLock: boolean; // 是否锁定布局
   isRoot: boolean; // 是否为根页面
   layoutId: string; // 关联的根布局 id
-  props: Record<string, any>; // 页面属性
+  props: PageProps; // 页面属性
 }
 
 // 请求配置：宿主通过渲染组件 props 传入，统一数据源请求与表单前缀

@@ -20,7 +20,6 @@
   import type { DefineComponent } from 'vue';
   import { computed, inject, useTemplateRef } from 'vue';
 
-  import DataModelInfo from './dataModelInfo.vue';
   import NodeInfo, { type NodeInfoRow } from './nodeInfo.vue';
 
   // 由最外层 core/index.vue 注入，此处不再创建独立弹窗实例
@@ -297,7 +296,12 @@
         <div class="text-sm font-medium text-gray-800 dark:text-gray-100">页面信息</div>
         <NodeInfo :rows="pageRows" @save="handleSaveRow" />
         <div class="border-t border-gray-200 dark:border-gray-700"></div>
-        <DataModelInfo :data-model="selectedPage?.props?.dataModel" />
+        <div class="flex gap-2">
+          <span class="w-16 shrink-0 text-gray-400 dark:text-gray-500">数据源</span>
+          <span class="break-all text-gray-700 dark:text-gray-200"
+            >已配置{{ selectedPage?.props.dataSourceList.length }}个</span
+          >
+        </div>
       </div>
     </Popover>
     <!-- 工具按钮 -->

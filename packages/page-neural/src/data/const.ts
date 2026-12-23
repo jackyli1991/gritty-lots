@@ -1,4 +1,4 @@
-import type { GraphEntityType } from '@neural/types';
+import type { GraphEntityType, ReferenceScope } from '@neural/types';
 
 // 容器子类型
 export const containerSubTypes = {
@@ -44,4 +44,10 @@ export const nodeTypeNames = {
   button: '按钮',
   data: '数据',
   action: '动作',
+};
+
+// 引用作用域
+export const REFERENCE_SCOPES: Record<string, ReferenceScope> = {
+  page: '@page', // 当前页面
+  current: '@current', // 当前容器
 };

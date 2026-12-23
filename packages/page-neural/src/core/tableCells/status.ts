@@ -11,7 +11,7 @@ export const formSchema: FormItemProps[] = [
     label: '枚举数据',
     component: 'DataSourcePicker',
     class: 'col-span-full',
-    componentProps: {},
+    componentProps: { referenceScopes: ['@page', '@current'] },
   },
   {
     fieldName: 'statusMaps',

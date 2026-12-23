@@ -168,7 +168,10 @@ export function buildGraphData(source: GraphSource): { nodes: GraphNode[]; edges
         connect(page.id, containerId);
       }
     }
-    connectDataModel(page.id, nodeTypes.page, page.props?.dataModel);
+    // 页面级数据源列表：仅 source 模式建立到数据源的引用边
+    for (const item of page.props?.dataSourceList ?? []) {
+      connectDataModel(page.id, nodeTypes.page, item);
+    }
   }
 
   // 容器：容器级数据模型引用 + 按句柄配置的结构引用 + 子节点
