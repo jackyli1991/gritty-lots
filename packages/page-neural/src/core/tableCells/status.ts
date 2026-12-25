@@ -1,6 +1,6 @@
 import type { FormItemProps } from '@neural/components/form';
 import { dataModel } from '@neural/data/dataModel';
-import { resolveDataModelData } from '@neural/shared/query';
+import { fetchContainerData } from '@neural/shared/query';
 import { normalizeEnumOptions } from '@neural/shared/utils';
 import type { TableColumn } from '@neural/types/table';
 
@@ -21,7 +21,7 @@ export const formSchema: FormItemProps[] = [
     componentProps: {
       columns: async ({ values }) => {
         // 优先读缓存：引用模式按宽松前缀匹配被引用实体实例，命中即不重复请求
-        let options = (await resolveDataModelData(values.id, values.dataModel)) || [];
+        let options = (await fetchContainerData(values.dataModel, { entityId: values.id })) || [];
         try {
           options = normalizeEnumOptions(options);
         } catch {

@@ -88,9 +88,9 @@ export interface LayoutSplitterNode {
   children: LayoutPanelNode[]; // 子面板列表
 }
 
-/** 页面级数据源项：仅支持 source / custom，作为 @page 引用的落点 */
+/** 页面级数据源项 */
 export interface PageDataSourceItem {
-  mode: Exclude<DataModelMode, 'reference'>; // 数据源模式
+  mode: Exclude<DataModelMode, 'reference'>; // 数据源模式 仅支持 source / custom
   sourceId?: string; // 数据源 id / 自定义数据唯一 id
   customJson?: string; // 自定义 JSON 字符串内容（仅当 mode 为 custom 时）
   params?: Record<string, any>; // HTTP 请求参数

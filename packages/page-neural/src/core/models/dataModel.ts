@@ -49,7 +49,7 @@ function dataSourceTips(slotScope: any) {
   const mode = slotScope.field.value.mode;
   if (mode === 'reference')
     return h('div', { class: 'flex flex-col gap-1' }, [
-      h('div', {}, '1、@page 使用当前页面的数据，@current 使用所在容器的数据；'),
+      h('div', {}, '1、@page 使用当前页面的数据，@current 使用所在容器/组件的数据；'),
       h('div', {}, '2、可自定义数据字段responseField，使用引用源的部分数据。'),
     ]);
   if (mode === 'custom') return h('div', {}, '自定义模式，需要手动维护 JSON 数据。');

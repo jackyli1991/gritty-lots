@@ -5,6 +5,7 @@ export {
   stableHash,
   matchesQueryPrefix,
   resolvedTargetKey,
+  resolveTargetPrefix,
 } from './queryKeys';
 export { fetchDataSource } from './fetch';
 export {
@@ -12,18 +13,12 @@ export {
   resolveEntityDataModel,
   resolvePageDataSource,
   resolveDataTarget,
-  resolveTargetPrefix,
-  resolveReferencePrefix,
-  resolvePartialPrefix,
   readCachedRawByPrefix,
-  readCachedDataByPrefix,
   fetchTargetRaw,
-  fetchRaw,
-  fetchPageDataSource,
+  fetchContainerData,
+  fetchPageData,
   fetchPreviewData,
-  resolveDataModelData,
-  type FetchRawOptions,
-  type ResolveDataModelDataOptions,
+  type FetchContainerDataOptions,
   type ResolvedDataTarget,
   type LandingMode,
 } from './dataFetcher';

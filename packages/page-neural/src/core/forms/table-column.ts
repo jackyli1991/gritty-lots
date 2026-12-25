@@ -4,9 +4,9 @@ import { generateId } from '@neural/core/utils';
 import { nodeTypes } from '@neural/data/const';
 import { ALIGN_OPTIONS, FIXED_OPTIONS } from '@neural/data/options';
 import { ALL_TYPE_VALUES, TABLE_COLUMN_TYPE_LABEL } from '@neural/data/table';
-import { resolvePartialPrefix, readCachedDataByPrefix } from '@neural/shared/query';
-import { usePageNeuralStore } from '@neural/store';
-import type { DataModelOptions } from '@neural/types';
+// import { resolvePartialPrefix } from '@neural/shared/query';
+// import { usePageNeuralStore } from '@neural/store';
+// import type { DataModelOptions } from '@neural/types';
 import type { TableColumn, TableColumnType } from '@neural/types/table';
 import { cloneDeep } from 'lodash-es';
 
@@ -43,20 +43,17 @@ export const tableColumnSchema: FormItemProps[] = [
       // filter: true,
       // filterInputAutoFocus: true,
       data: async () => {
-        const activeContainer = usePageNeuralStore().selectedContainer;
-        const model = activeContainer?.props?.dataModel as DataModelOptions | undefined;
-        if (!model || !activeContainer) {
-          return {};
-        }
-        let data: Record<string, any> | undefined = {};
-        const prefix = resolvePartialPrefix(activeContainer.id, model);
-        if (prefix) {
-          const cached = readCachedDataByPrefix(prefix, model?.responseField);
-          if (cached !== null) data = cached;
-        }
+        // const activeContainer = usePageNeuralStore().selectedContainer;
+        // const model = activeContainer?.props?.dataModel as DataModelOptions | undefined;
+        // if (!model || !activeContainer) {
+        //   return {};
+        // }
+        // let data: Record<string, any> | undefined = {};
+        // const prefix = resolvePartialPrefix(activeContainer.id, model);
 
-        // 传入数组项用于获取字段
-        return Array.isArray(data) && data.length > 0 ? data[0] : {};
+        // // 传入数组项用于获取字段
+        // return Array.isArray(data) && data.length > 0 ? data[0] : {};
+        return {};
       },
     },
     dependencies: {

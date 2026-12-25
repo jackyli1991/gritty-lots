@@ -17,17 +17,17 @@
   import StatusPlaceholder from '@neural/shared/components/statusPlaceholder/index.vue';
   import {
     injectedReferenceContext,
-    matchesQueryPrefix,
+    fetchContainerData,
+    // matchesQueryPrefix,
     queryClient,
-    resolveDataModelData,
     resolveInjectedContext,
-    resolvePartialPrefix,
+    // resolvePartialPrefix,
     useEntityData,
   } from '@neural/shared/query';
   import { resolveColumnProps } from '@neural/shared/table';
   import type { Container, DataModelOptions } from '@neural/types';
   import type { TableColumn, TableColumnRender, TableModelValue } from '@neural/types/table';
-  import type { QueryKey } from '@tanstack/vue-query';
+  // import type { QueryKey } from '@tanstack/vue-query';
   import { computedAsync } from '@vueuse/core';
   import Button from 'primevue/button';
   import Column from 'primevue/column';
@@ -121,13 +121,13 @@
   const columnOptionsVersion = ref(0);
 
   /** 该 queryKey 是否命中任一列解析后的落点前缀（页面数据源 / 容器 / 列自身） */
-  function isColumnDataKey(key: QueryKey): boolean {
-    if (key[0] !== 'neural-data') return false;
-    return columns.value.some((col) => {
-      const prefix = resolvePartialPrefix(col.id, col.dataModel, dataContext.value);
-      return !!prefix && matchesQueryPrefix(key, prefix);
-    });
-  }
+  // function isColumnDataKey(key: QueryKey): boolean {
+  //   if (key[0] !== 'neural-data') return false;
+  //   return columns.value.some((col) => {
+  //     const prefix = resolvePartialPrefix(col.id, col.dataModel, dataContext.value);
+  //     return !!prefix && matchesQueryPrefix(key, prefix);
+  //   });
+  // }
 
   /**
    * 按列 dataModel 取数：
@@ -144,14 +144,17 @@
     void columnOptionsVersion.value;
 
     // 根据 dataModel 取数
-    return await resolveDataModelData(colId, model, { context: dataContext.value });
+    return (await fetchContainerData(model, {
+      entityId: colId,
+      context: dataContext.value,
+    })) as Record<string, any> | null;
   }
 
   /** 订阅缓存：落点数据落定后推进令牌，让列任务重算并读到最新数据 */
   const stopColumnOptionsSubscribe = queryClient.getQueryCache().subscribe((event) => {
     if (event.type !== 'updated' || event.query.state.status !== 'success') return;
     // console.log('updated', event.query.queryKey);
-    if (!isColumnDataKey(event.query.queryKey)) return;
+    // if (!isColumnDataKey(event.query.queryKey)) return;
     columnOptionsVersion.value += 1;
   });
 

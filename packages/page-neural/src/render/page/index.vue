@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import LayoutRender from '@neural/render/layout/index.vue';
-  import { fetchPageDataSource, provideReferenceContext, stableHash } from '@neural/shared/query';
+  import { fetchPageData, provideReferenceContext } from '@neural/shared/query';
   import { usePageNeuralStore } from '@neural/store';
   import type { LayoutSplitterNode, Page } from '@neural/types';
   import { storeToRefs } from 'pinia';
@@ -26,11 +26,11 @@
   );
 
   watch(
-    [() => renderPage.value?.id, () => stableHash(immediateSources.value)],
+    [() => renderPage.value?.id, () => immediateSources.value],
     ([pageId]) => {
       if (!pageId) return;
       immediateSources.value.forEach((item) => {
-        void fetchPageDataSource(pageId, item, { preferCache: true });
+        void fetchPageData(pageId, item, { preferCache: true });
       });
     },
     { immediate: true }

@@ -8,7 +8,7 @@ import type { ComputedRef, MaybeRefOrGetter } from 'vue';
 import { computed, shallowRef, toValue, watch } from 'vue';
 
 import {
-  fetchRaw,
+  fetchContainerData,
   fetchTargetRaw,
   readCachedRawByPrefix,
   resolveDataModelMode,
@@ -120,12 +120,14 @@ export function useEntityData(
   const query = useQuery({
     queryKey,
     queryFn: ({ signal }) =>
-      fetchRaw(activeModel.value, {
+      fetchContainerData(activeModel.value, {
         entityId: entityId.value,
         params: allParams.value,
         signal,
         context: context.value,
         preferCache: true,
+        applyResponseField: false,
+        requestMode: 'direct',
       }),
     enabled: computed(() => !!entityId.value && autoRefresh && hasModel.value),
   });
